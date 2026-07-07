@@ -1,7 +1,7 @@
 <?php
-// Incluir archivos necesarios
-require_once '../config/database.php';
-require_once '../models/Producto.php';
+// Incluir archivos necesarios (rutas corregidas para tu estructura)
+require_once 'tienda-hosteleria/config/database.php';
+require_once 'tienda-hosteleria/models/Producto.php';
 
 class ProductoController {
     private $producto;
@@ -18,11 +18,11 @@ class ProductoController {
         $stmt = $this->producto->leerTodos();
         $num = $stmt->rowCount();
 
-        // Pasar los datos a la vista
-        require_once '../views/index.php';
+        // Pasar los datos a la vista (ruta corregida)
+        require_once 'tienda-hosteleria/views/index.php';
     }
 
-    // Aquí puedes agregar los métodos para Crear, Actualizar y Eliminar (Create, Update, Delete)
+    // Método para crear (Create)
     public function crearProducto($nombre, $descripcion, $precio, $imagen) {
         $this->producto->nombre = $nombre;
         $this->producto->descripcion = $descripcion;
