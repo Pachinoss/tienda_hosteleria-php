@@ -1,6 +1,6 @@
 <?php
 // Cargar el controlador
-require_once 'controllers/ProductoController.php';
+require_once __DIR__ . '/controllers/productoController.php';
 
 // Instanciar el controlador
  $controller = new ProductoController();
