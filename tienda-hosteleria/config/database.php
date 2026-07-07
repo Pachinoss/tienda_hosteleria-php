@@ -4,7 +4,7 @@ class Database {
     private $host = "127.0.0.1";
     private $db_name = "db_tienda";
     private $username = "root";
-    private $password = "";
+    private $password = "231988aA";
     public $conn;
 
     // Obtener la conexión a la base de datos
