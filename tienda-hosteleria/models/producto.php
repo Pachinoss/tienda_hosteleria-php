@@ -24,6 +24,28 @@ class Producto {
         $stmt->execute();
         return $stmt;
     }
+    // ==========================================
+    // READ (Leer un solo producto por su ID)
+    // ==========================================
+
+    public function leerUno() {
+        $query = "SELECT * FROM " . $this->table_name . " WHERE id = ? LIMIT 0,1";
+        $stmt = $this->conn->prepare($query);
+        $stmt->bindParam(1, $this->id);
+        $stmt->execute();
+
+        $row = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        if($row) {
+            $this->nombre = $row['nombre'];
+            $this->precio = $row['precio'];
+            $this->imagen = $row['imagen'];
+            $this->descripcion = $row['descripcion'];
+            return true;
+        }
+        return false;
+    }
+
 
     // ==========================================
     // CRUD: CREATE (Crear un nuevo producto)

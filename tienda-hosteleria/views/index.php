@@ -27,8 +27,7 @@ require_once 'layout_header.php';
                             <h5 class='card-title'>{$nombre}</h5>
                             <p class='card-text text-muted'>{$descripcion}</p>
                             <h4 class='text-success'>\${$precio}</h4>
-                            <a href='#' class='btn btn-warning mt-3 w-100'>Añadir al Carrito</a>
-                        </div>
+                        <a href='index.php?action=add_carrito&id={$id}' class='btn btn-warning mt-3 w-100'>Añadir al Carrito</a>                        </div>
                     </div>
                 </div>";
             }

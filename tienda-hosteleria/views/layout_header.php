@@ -24,7 +24,16 @@
             <ul class="navbar-nav ms-auto">
                 <li class="nav-item"><a class="nav-link active" href="#">Inicio</a></li>
                 <li class="nav-item"><a class="nav-link" href="#">Productos</a></li>
-                <li class="nav-item"><a class="nav-link" href="#">🛒 Carrito (0)</a></li>
+                <li class="nav-item"><a class="nav-link" href="#">🛒 Carrito (
+                    <?php 
+                    // Contar productos en el carrito
+                    if(isset($_SESSION['carrito'])) {
+                        echo array_sum(array_column($_SESSION['carrito'], 'cantidad'));
+                    } else {
+                        echo "0";
+                    }
+                    ?>
+                )</a></li>
             </ul>
         </div>
     </div>
