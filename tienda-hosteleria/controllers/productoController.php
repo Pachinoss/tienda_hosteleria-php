@@ -1,7 +1,6 @@
 <?php
-// Incluir archivos necesarios (rutas corregidas para tu estructura)
 require_once 'tienda-hosteleria/config/database.php';
-require_once 'tienda-hosteleria/models/Producto.php';
+require_once 'tienda-hosteleria/models/producto.php';
 
 class ProductoController {
     private $producto;
@@ -13,27 +12,63 @@ class ProductoController {
         $this->producto = new Producto($this->db);
     }
 
-    // Mostrar todos los productos (Read)
-    public function index() {
+    public function listar() {
         $stmt = $this->producto->leerTodos();
-        $num = $stmt->rowCount();
-
-        // Pasar los datos a la vista (ruta corregida)
-        require_once 'tienda-hosteleria/views/index.php';
+        require_once 'tienda-hosteleria/views/listar.php';
     }
 
-    // Método para crear (Create)
-    public function crearProducto($nombre, $descripcion, $precio, $imagen) {
-        $this->producto->nombre = $nombre;
-        $this->producto->descripcion = $descripcion;
-        $this->producto->precio = $precio;
-        $this->producto->imagen = $imagen;
+    public function ver($id) {
+        $this->producto->id = $id;
+        $this->producto->leerUno();
+        require_once 'tienda-hosteleria/views/ver.php';
+    }
 
-        if($this->producto->crear()) {
-            echo "<script>alert('Producto creado correctamente');</script>";
-        } else {
-            echo "<script>alert('Error al crear el producto');</script>";
+    public function nuevo() {
+        if ($_POST) {
+            $this->producto->nombre = $_POST['nombre'];
+            $this->producto->descripcion = $_POST['descripcion'];
+            $this->producto->precio = $_POST['precio'];
+            $this->producto->imagen = $_POST['imagen'];
+            
+            if($this->producto->crear()) {
+                header("Location: index.php");
+                exit; // <--- CORRECCIÓN IMPORTANTE
+            }
         }
+        require_once 'tienda-hosteleria/views/nuevo.php';
+    }
+
+    public function editar($id) {
+        $this->producto->id = $id;
+        
+        if ($_POST) {
+            $this->producto->nombre = $_POST['nombre'];
+            $this->producto->descripcion = $_POST['descripcion'];
+            $this->producto->precio = $_POST['precio'];
+            $this->producto->imagen = $_POST['imagen'];
+            
+            if($this->producto->actualizar()) {
+                header("Location: index.php");
+                exit; // <--- CORRECCIÓN IMPORTANTE
+            }
+        } else {
+            $this->producto->leerUno(); // Cargar datos actuales solo si no es POST
+        }
+        require_once 'tienda-hosteleria/views/editar.php';
+    }
+
+    public function borrar($id) {
+        $this->producto->id = $id;
+        
+        if ($_POST) {
+            if($this->producto->eliminar()) {
+                header("Location: index.php");
+                exit; 
+            }
+        } else {
+            $this->producto->leerUno(); // Cargar para mostrar qué se borra
+        }
+        require_once 'tienda-hosteleria/views/borrar.php';
     }
 }
 ?>
