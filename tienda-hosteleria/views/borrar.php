@@ -8,8 +8,7 @@
         
         <form action="index.php?action=borrar&id=<?php echo $this->producto->id; ?>" method="POST">
             <button type="submit" class="btn btn-danger">Sí, Eliminar</button>
-            <a href="index.php" class="btn btn-secondary">Cancelar</a>
-        </form>
+            <a href="index.php?role=admin&action=listar" class="btn btn-secondary">Cancelar</a>        </form>
     </div>
 </div>
 <?php require_once 'layouts/layout_footer.php'; ?>

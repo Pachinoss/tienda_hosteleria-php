@@ -1,7 +1,6 @@
-
 <?php require_once 'layouts/layout_header.php'; ?>
 <h2>Añadir Nuevo Plato</h2>
-<form action="index.php?action=nuevo" method="POST">
+<form action="index.php?role=admin&action=nuevo" method="POST">
     <div class="mb-3">
         <label class="form-label">Nombre del Plato</label>
         <input type="text" name="nombre" class="form-control" required>
@@ -19,6 +18,6 @@
         <input type="text" name="imagen" class="form-control" placeholder="https://...">
     </div>
     <button type="submit" class="btn btn-success">Guardar Plato</button>
-    <a href="index.php" class="btn btn-secondary">Cancelar</a>
+    <a href="index.php?role=admin&action=listar" class="btn btn-secondary">Cancelar</a>
 </form>
 <?php require_once 'layouts/layout_footer.php'; ?>

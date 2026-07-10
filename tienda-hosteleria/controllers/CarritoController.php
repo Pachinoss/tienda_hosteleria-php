@@ -12,33 +12,42 @@ class CarritoController {
         $this->producto = new Producto($this->db);
     }
 
-    // Añadir producto al carrito
     public function add($id) {
         if ($id) {
             $this->producto->id = $id;
-            $this->producto->leerUno(); // Busca el producto en la BD
+            $this->producto->leerUno();
 
-            // Si el carrito no existe en la sesión, lo creamos
-            if(!isset($_SESSION['carrito'])) {
-                $_SESSION['carrito'] = array();
-            }
+            if(!isset($_SESSION['carrito'])) { $_SESSION['carrito'] = array(); }
 
-            // Si el producto ya está en el carrito, sumamos 1 a la cantidad
             if(isset($_SESSION['carrito'][$id])) {
                 $_SESSION['carrito'][$id]['cantidad']++;
             } else {
-                // Si no está, lo añadimos por primera vez
-                $item = array(
+                $_SESSION['carrito'][$id] = array(
                     'id' => $id,
                     'nombre' => $this->producto->nombre,
                     'precio' => $this->producto->precio,
+                    'imagen' => $this->producto->imagen,
                     'cantidad' => 1
                 );
-                $_SESSION['carrito'][$id] = $item;
             }
         }
-        // Redirigir de vuelta a la tienda
-        header("Location: index.php?action=index");
+        header("Location: index.php");
+        exit;
+    }
+
+    public function verCarrito() {
+        require_once 'tienda-hosteleria/views/cliente/carrito.php';
+    }
+
+    public function eliminarDeCarrito($id) {
+        if(isset($_SESSION['carrito'][$id])) { unset($_SESSION['carrito'][$id]); }
+        header("Location: index.php?action=verCarrito");
+        exit;
+    }
+
+    public function vaciarCarrito() {
+        unset($_SESSION['carrito']);
+        header("Location: index.php?action=verCarrito");
         exit;
     }
 }

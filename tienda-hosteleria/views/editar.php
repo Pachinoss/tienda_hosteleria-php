@@ -19,6 +19,5 @@
         <input type="text" name="imagen" class="form-control" value="<?php echo $this->producto->imagen; ?>">
     </div>
     <button type="submit" class="btn btn-warning">Actualizar Plato</button>
-    <a href="index.php" class="btn btn-secondary">Cancelar</a>
-</form>
+    <a href="index.php?role=admin&action=listar" class="btn btn-secondary">Cancelar</a></form>
 <?php require_once 'layouts/layout_footer.php'; ?>

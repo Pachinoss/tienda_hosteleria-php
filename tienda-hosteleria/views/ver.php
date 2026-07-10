@@ -1,4 +1,3 @@
-
 <?php require_once 'layouts/layout_header.php'; ?>
 <div class="row justify-content-center">
     <div class="col-md-8">
@@ -6,9 +5,16 @@
             <img src="<?php echo $this->producto->imagen; ?>" class="card-img-top" style="height: 400px; object-fit: cover;" alt="Imagen">
             <div class="card-body text-center">
                 <h2 class="card-title"><?php echo $this->producto->nombre; ?></h2>
-                <p class="card-text lead"><?php echo $this->producto->descripcion; ?></p>
-                <h3 class="text-success">Precio: $<?php echo $this->producto->precio; ?></h3>
-                <a href="index.php" class="btn btn-secondary mt-3">Volver a la Lista</a>
+                <p class="card-text lead fs-5"><?php echo $this->producto->descripcion; ?></p>
+                <h3 class="text-success">Precio: €<?php echo number_format($this->producto->precio, 2); ?></h3>
+                <hr>
+                
+                <!-- Si es cliente, botón de añadir al carrito -->
+                <?php if(!isset($_SESSION['logueado'])): ?>
+                    <a href="index.php?action=add&id=<?php echo $this->producto->id; ?>" class="btn btn-success btn-lg"><i class="fas fa-cart-plus"></i> Añadir al Pedido</a>
+                <?php endif; ?>
+
+                <a href="index.php" class="btn btn-secondary btn-lg">Volver a la Lista</a>
             </div>
         </div>
     </div>
