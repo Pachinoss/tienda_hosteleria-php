@@ -4,7 +4,7 @@
 <?php if(!isset($_SESSION['carrito']) || empty($_SESSION['carrito'])): ?>
     <div class="alert alert-warning text-center">
         <h4>Tu carrito está vacío</h4>
-        <a href="index.php?role=cliente&action=menu" class="btn btn-primary mt-3">Ver Menú</a>
+        <a href="index.php?action=listar" class="btn btn-primary mt-3">Ver Menú</a>
     </div>
 <?php else: ?>
     <div class="table-responsive">
@@ -52,7 +52,7 @@
 
     <div class="d-flex justify-content-between mt-3">
         <div>
-            <a href="index.php?role=cliente&action=menu" class="btn btn-outline-primary"><i class="fas fa-arrow-left"></i> Seguir Comprando</a>
+            <a href="index.php?action=listar" class="btn btn-outline-primary"><i class="fas fa-arrow-left"></i> Seguir Comprando</a>
             <a href="index.php?role=cliente&action=vaciarCarrito" class="btn btn-outline-danger" onclick="return confirm('¿Vaciar todo el carrito?')"><i class="fas fa-times"></i> Vaciar Carrito</a>
         </div>
         <button class="btn btn-success btn-lg" onclick="alert('¡Pedido procesado con éxito! (Aquí iría el checkout real)')">

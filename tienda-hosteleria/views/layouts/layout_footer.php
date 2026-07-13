@@ -1,7 +1,6 @@
-</div> <!-- Cierra el container -->
+</div> <!-- Cierra el container mt-5 -->
 
 <!-- Footer oscuro nativo de Bootstrap -->
- <br>
 <footer class="bg-dark text-white-50 pt-5 pb-2 small">
     <div class="container">
         <div class="row g-4">
@@ -43,9 +42,9 @@
             <div class="col-lg-3">
                 <h6 class="text-warning text-uppercase fw-bold mb-3" style="letter-spacing: 2px;">Horario</h6>
                 <ul class="list-unstyled d-flex flex-column gap-1">
-                    <li class="d-flex justify-content-between"><span>Lun - Vie:</span> <span class="text-white fw-bold">9:00 - 23:00</span></li>
-                    <li class="d-flex justify-content-between"><span>Sábados:</span> <span class="text-white fw-bold">9:00 - 23:00</span></li>
-                    <li class="d-flex justify-content-between"><span>Domingos:</span> <span class="text-white fw-bold">9:00 - 23:00</span></li>
+                    <li class="d-flex justify-content-between"><span>Lun - Vie:</span> <span class="text-white fw-bold">8:00 - 21:00</span></li>
+                    <li class="d-flex justify-content-between"><span>Sábados:</span> <span class="text-white fw-bold">9:00 - 22:00</span></li>
+                    <li class="d-flex justify-content-between"><span>Domingos:</span> <span class="text-white fw-bold">9:00 - 15:00</span></li>
                 </ul>
             </div>
 
@@ -61,7 +60,70 @@
 
 <!-- Scripts -->
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-<script src="./tienda-hosteleria/views/public/main.js"></script>
+<script src="tienda-hosteleria/views/public/main.js"></script>
+
+<!-- Script Carrito AJAX a prueba de errores -->
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const cartBadge = document.getElementById('cart-count-badge');
+    
+    document.querySelectorAll('.btn-add-cart').forEach(button => {
+        button.addEventListener('click', function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            e.stopImmediatePropagation(); 
+            
+            const id = this.getAttribute('data-id');
+            if(!id) return;
+
+            const url = `index.php?action=add&id=${id}&ajax=true`;
+            const originalHtml = this.innerHTML;
+            const originalClass = this.className;
+            
+            // Ponemos estado de carga
+            this.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+            this.disabled = true;
+            
+            fetch(url)
+                .then(response => {
+                    // Si el servidor da error 500, forzamos que entre al catch para no colgar el botón
+                    if (!response.ok) {
+                        return response.text().then(text => { throw new Error(text); });
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    // Éxito: Actualizamos el carrito
+                    if (data.count > 0) { 
+                        cartBadge.style.display = 'inline'; 
+                        cartBadge.innerText = data.count; 
+                    } else { 
+                        cartBadge.style.display = 'none'; 
+                    }
+                    
+                    // Ponemos el tick verde
+                    this.innerHTML = '<i class="fas fa-check"></i>';
+                    this.disabled = false;
+                    this.classList.remove('btn-warning'); 
+                    this.classList.add('btn-outline-success');
+                    
+                    // Volvemos a la normalidad
+                    setTimeout(() => { 
+                        this.innerHTML = originalHtml; 
+                        this.className = originalClass;
+                    }, 1500);
+                })
+                .catch(error => {
+                    // Si hay CUALQUIER error, lo mostramos en consola y restauramos el botón
+                    console.error("Error al añadir al carrito:", error);
+                    this.innerHTML = originalHtml; 
+                    this.disabled = false;
+                    this.className = originalClass;
+                });
+        }, true); // Prioridad máxima
+    });
+});
+</script>
 
 </body>
 </html>

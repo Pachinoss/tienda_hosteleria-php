@@ -14,7 +14,7 @@
                     <a href="index.php?action=add&id=<?php echo $this->producto->id; ?>" class="btn btn-success btn-lg"><i class="fas fa-cart-plus"></i> Añadir al Pedido</a>
                 <?php endif; ?>
 
-                <a href="index.php" class="btn btn-secondary btn-lg">Volver a la Lista</a>
+                <a href="index.php?action=listar" class="btn btn-secondary btn-lg">Volver a la Lista</a>
             </div>
         </div>
     </div>
