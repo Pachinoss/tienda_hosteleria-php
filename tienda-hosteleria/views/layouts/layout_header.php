@@ -1,8 +1,13 @@
 <?php
-// Lógica para saber en qué página estamos y mostrar/ocultar el carrito
  $current_action = isset($_GET['action']) ? $_GET['action'] : 'inicio';
-// Mostramos el carrito en todo menos en el inicio y en el login
  $mostrar_carrito = !in_array($current_action, ['inicio', 'login', 'logout']);
+// ---Calcular los items del carrito ---
+ $cantidad_carrito = 0;
+if(isset($_SESSION['carrito'])) {
+    foreach($_SESSION['carrito'] as $item) {
+        $cantidad_carrito += $item['cantidad'];
+    }
+}
 ?>
 <!DOCTYPE html>
 <html lang="es">
@@ -15,73 +20,58 @@
     <link rel="stylesheet" href="tienda-hosteleria/views/public/style.css">
 </head>
 <body>
-<nav class="navbar navbar-expand-lg navbar-dark bg-danger">
+
+<!-- bg-dark para fondo oscuro, border-bottom border-warning para la línea dorada -->
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark border-bottom border-warning border-1 py-3">
     <div class="container">
-        <a class="navbar-brand d-flex align-items-center" href="index.php">
-            <img src="https://p16-common-sign.tiktokcdn-eu.com/tos-no1a-avt-0068c001-no/53390ff137b9f7ffc669cf69cac8cb28~tplv-tiktokx-cropcenter:1080:1080.jpeg?dr=10399&refresh_token=65d9dc43&x-expires=1783954800&x-signature=XGfsFdASTIdZTWmcBL58RzxMf28%3D&t=4d5b0474&ps=13740610&shp=a5d48078&shcp=81f88b70&idc=no1a" alt="Logo" width="40" height="40" class="rounded-circle me-2">
-            <strong>El Buen Gusto</strong>
+        <a class="navbar-brand d-flex align-items-center text-decoration-none" href="index.php">
+            <img src="https://p16-common-sign.tiktokcdn-eu.com/tos-no1a-avt-0068c001-no/53390ff137b9f7ffc669cf69cac8cb28~tplv-tiktokx-cropcenter:1080:1080.jpeg?dr=10399&refresh_token=65d9dc43&x-expires=1783954800&x-signature=XGfsFdASTIdZTWmcBL58RzxMf28%3D&t=4d5b0474&ps=13740610&shp=a5d48078&shcp=81f88b70&idc=no1a" alt="Logo" class="rounded-circle border border-warning me-3" width="50" height="50">
+            <div class="lh-1">
+                <span class="text-white fw-bold text-uppercase fs-5">El Buen Gusto</span>
+                <br>
+                <!-- text-warning para el dorado, text-uppercase y small para el subtítulo -->
+                <span class="text-warning text-uppercase" style="font-size: 0.7rem; letter-spacing: 2px;">Cocina Colombiana</span>
+            </div>
         </a>
         
-        <!-- BOTÓN HAMBURGUESA PARA MÓVILES -->
-        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+        <button class="navbar-toggler border-warning" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
             <span class="navbar-toggler-icon"></span>
         </button>
 
         <div class="collapse navbar-collapse" id="navbarNav">
-            <ul class="navbar-nav ms-auto align-items-center">
+            <ul class="navbar-nav ms-auto align-items-center gap-2">
                 
-                <!-- 1. INICIO -->
                 <li class="nav-item">
-                    <a class="nav-link <?php echo ($current_action == 'inicio') ? 'active fw-bold' : ''; ?>" href="index.php">Inicio</a>
+                    <a class="nav-link text-white-50 text-uppercase fw-semibold small <?php echo ($current_action == 'inicio') ? 'active text-white' : ''; ?>" href="index.php">Inicio</a>
                 </li>
-
-                <!-- 2. MENÚ -->
                 <li class="nav-item">
-                    <a class="nav-link <?php echo ($current_action == 'listar') ? 'active fw-bold' : ''; ?>" href="index.php?action=listar">Menú</a>
+                    <a class="nav-link text-white-50 text-uppercase fw-semibold small <?php echo ($current_action == 'listar') ? 'active text-white' : ''; ?>" href="index.php?action=listar">Menú</a>
                 </li>
-
-                <!-- 3. SOBRE NOSOTROS -->
                 <li class="nav-item">
-                    <a class="nav-link" href="index.php#nosotros">Sobre Nosotros</a>
+                    <a class="nav-link text-white-50 text-uppercase fw-semibold small" href="index.php#nosotros">Nosotros</a>
                 </li>
-                
-                <!-- Separador visual sutil (solo en pantallas grandes) -->
-                <li class="nav-item d-none d-lg-block"><div class="vr text-white opacity-50 mx-2"></div></li>
-
-                <!-- 4. CONTÁCTANOS (CAMBIADO DE SITIO) -->
-                <li class="nav-item mt-2 mt-lg-0">
-                    <a class="nav-link" href="index.php#contacto">Contáctanos</a>
+                <li class="nav-item">
+                    <a class="nav-link text-white-50 text-uppercase fw-semibold small" href="index.php#contacto">Contacto</a>
                 </li>
 
                 <?php if(isset($_SESSION['logueado']) && $_SESSION['logueado'] == true): ?>
-                    <!-- VISTA DE DUEÑO (Oculta Acceso y Carrito normal) -->
-                    <li class="nav-item me-2 mt-2 mt-lg-0">
-                        <a href="index.php?action=nuevo" class="btn btn-warning btn-sm w-100"><i class="fas fa-plus"></i> Añadir Plato</a>
+                    <li class="nav-item ms-2">
+                        <a href="index.php?action=nuevo" class="btn btn-warning btn-sm fw-semibold shadow-sm"><i class="fas fa-plus me-1"></i>Añadir</a>
                     </li>
-                    <li class="nav-item mt-2 mt-lg-0">
-                        <a href="index.php?action=logout" class="nav-link"><i class="fas fa-sign-out-alt"></i> Cerrar Sesión</a>
+                    <li class="nav-item">
+                        <a href="index.php?action=logout" class="nav-link text-warning small">Salir</a>
                     </li>
                 <?php else: ?>
-                    <!-- 5. ACCESO (CAMBIADO DE SITIO) -->
-                    <li class="nav-item me-2 mt-2 mt-lg-0">
-                        <a href="index.php?action=login" class="btn btn-outline-light btn-sm w-100"><i class="fas fa-user-shield"></i> Acceso</a>
+                    <!-- btn-outline-warning para el botón dorado -->
+                    <li class="nav-item ms-2">
+                        <a href="index.php?action=login" class="btn btn-outline-warning btn-sm text-uppercase fw-semibold small">Acceso</a>
                     </li>
 
-                    <!-- 6. CARRITO (Solo aparece si NO estás en el Inicio) -->
                     <?php if($mostrar_carrito): ?>
-                        <li class="nav-item mt-2 mt-lg-0">
-                            <a class="nav-link position-relative" href="index.php?action=verCarrito">
-                                <i class="fas fa-shopping-cart"></i> Carrito
-                                <?php 
-                                $cantidad_carrito = 0;
-                                if(isset($_SESSION['carrito'])) {
-                                    foreach($_SESSION['carrito'] as $item) {
-                                        $cantidad_carrito += $item['cantidad'];
-                                    }
-                                }
-                                if($cantidad_carrito > 0): ?>
-                                    <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-warning text-dark"><?= $cantidad_carrito ?></span>
-                                <?php endif; ?>
+                        <li class="nav-item">
+                            <a class="nav-link text-warning fs-5 position-relative" href="index.php?action=verCarrito">
+                                <i class="fas fa-shopping-bag"></i>
+                                <span id="cart-count-badge" class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-warning text-dark" style="display: <?= $cantidad_carrito > 0 ? 'inline' : 'none' ?>;"><?= $cantidad_carrito ?></span>
                             </a>
                         </li>
                     <?php endif; ?>
@@ -92,5 +82,5 @@
     </div>
 </nav>
 <?php if($mostrar_carrito): ?>
-<div class="container mt-4">
+<div class="container mt-5">
 <?php endif; ?>

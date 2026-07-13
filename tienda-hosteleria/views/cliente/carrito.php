@@ -60,5 +60,6 @@
         </button>
     </div>
 <?php endif; ?>
+<br>
 
 <?php require_once './tienda-hosteleria/views/layouts/layout_footer.php'; ?>

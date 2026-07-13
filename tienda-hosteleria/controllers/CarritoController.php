@@ -13,6 +13,7 @@ class CarritoController {
     }
 
     // Añadir producto al carrito
+    // 3. Añadir producto al carrito
     public function add($id) {
         if ($id) {
             $this->producto->id = $id;
