@@ -3,7 +3,7 @@ session_start();
 ini_set('display_errors', 1);
 error_reporting(E_ALL);
 
-// Credenciales fijas del dueño (puedes cambiarlas)
+// Credenciales fijas del dueño
 define('USER_ADMIN', 'dueño');
 define('PASS_ADMIN', '1234');
 
@@ -30,10 +30,16 @@ require_once 'tienda-hosteleria/controllers/carritoController.php';
  $controller = new ProductoController();
  $carritoController = new CarritoController();
 
- $action = isset($_GET['action']) ? $_GET['action'] : 'listar';
+// CAMBIO AQUÍ: Por defecto carga 'inicio'
+ $action = isset($_GET['action']) ? $_GET['action'] : 'inicio'; 
  $id = isset($_GET['id']) ? $_GET['id'] : null;
 
 switch ($action) {
+    // --- NUEVA PÁGINA PRINCIPAL ---
+    case 'inicio':
+        require_once 'tienda-hosteleria/views/inicio.php';
+        break;
+
     // --- VISTAS PÚBLICAS (CUALQUIERA PUEDE VER) ---
     case 'listar':
         $controller->listar();
@@ -76,7 +82,7 @@ switch ($action) {
         break;
 
     default:
-        $controller->listar();
+        require_once 'tienda-hosteleria/views/inicio.php';
         break;
 }
 ?>

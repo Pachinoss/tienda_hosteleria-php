@@ -1,4 +1,4 @@
-<?php require_once 'layouts/layout_header.php'; ?>
+<?php require_once './tienda-hosteleria/views/layouts/layout_header.php'; ?>
 <h2 class="mb-4"><i class="fas fa-receipt"></i> Resumen de tu Pedido</h2>
 
 <?php if(!isset($_SESSION['carrito']) || empty($_SESSION['carrito'])): ?>
@@ -61,4 +61,4 @@
     </div>
 <?php endif; ?>
 
-<?php require_once 'layouts/layout_footer.php'; ?>
+<?php require_once './tienda-hosteleria/views/layouts/layout_footer.php'; ?>

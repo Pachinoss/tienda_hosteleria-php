@@ -2,7 +2,6 @@
 class Producto {
     private $conn;
     private $table_name = "db_tienda.productos";
-
     public $id;
     public $nombre;
     public $descripcion;

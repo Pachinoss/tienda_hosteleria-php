@@ -1,6 +1,6 @@
 <?php
 require_once 'tienda-hosteleria/config/database.php';
-require_once 'tienda-hosteleria/models/producto.php';
+require_once 'tienda-hosteleria/models/Producto.php';
 
 class ProductoController {
     private $producto;

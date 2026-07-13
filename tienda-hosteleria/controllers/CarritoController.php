@@ -12,6 +12,7 @@ class CarritoController {
         $this->producto = new Producto($this->db);
     }
 
+    // Añadir producto al carrito
     public function add($id) {
         if ($id) {
             $this->producto->id = $id;
@@ -31,7 +32,23 @@ class CarritoController {
                 );
             }
         }
-        header("Location: index.php");
+
+        // --- NUEVA LÓGICA AJAX ---
+        // Si la petición viene por AJAX, devolvemos el total y paramos el código
+        if (isset($_GET['ajax'])) {
+            $cantidad_total = 0;
+            if(isset($_SESSION['carrito'])) {
+                foreach($_SESSION['carrito'] as $item) {
+                    $cantidad_total += $item['cantidad'];
+                }
+            }
+            // Devolvemos un JSON con la cantidad nueva
+            echo json_encode(['count' => $cantidad_total]);
+            exit; // MUY IMPORTANTE: Que no haga el redirect de abajo
+        }
+
+        // Si por alguna razón no es AJAX (ej: JavaScript desactivado), hace lo de antes
+        header("Location: index.php?action=listar");
         exit;
     }
 
