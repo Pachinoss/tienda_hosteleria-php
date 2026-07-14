@@ -8,7 +8,7 @@
                 <p class="card-text lead fs-5"><?php echo $this->producto->descripcion; ?></p>
                 <h3 class="text-success">Precio: €<?php echo $this->producto->precio; ?></h3>
                 <hr>
-                <a href="index.php?role=cliente&action=add&id=<?php echo $this->producto->id; ?>" class="btn btn-success btn-lg"><i class="fas fa-cart-plus"></i> Añadir al Pedido</a>
+                <a href="index.php?role=cliente&action=add&id=<?php echo $this->producto->id; ?>" class="btn btn-outline-warning btn-lg"><i class="fas fa-cart-plus"></i> Añadir al Pedido</a>
                 <a href="index.php?role=cliente&action=menu" class="btn btn-secondary btn-lg">Volver al Menú</a>
             </div>
         </div>

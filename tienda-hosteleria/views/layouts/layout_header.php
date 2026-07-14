@@ -84,3 +84,4 @@ if(isset($_SESSION['carrito'])) {
 <?php if($mostrar_carrito): ?>
 <div class="container mt-5">
 <?php endif; ?>
+<br>

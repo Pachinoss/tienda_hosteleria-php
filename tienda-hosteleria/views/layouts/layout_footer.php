@@ -1,5 +1,5 @@
 </div> <!-- Cierra el container mt-5 -->
-
+<br>
 <!-- Footer oscuro nativo de Bootstrap -->
 <footer class="bg-dark text-white-50 pt-5 pb-2 small">
     <div class="container">

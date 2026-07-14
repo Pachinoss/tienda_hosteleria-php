@@ -19,7 +19,7 @@
                         <label class="form-label">Contraseña</label>
                         <input type="password" name="password" class="form-control" required>
                     </div>
-                    <button type="submit" name="btn_login" class="btn btn-primary w-100">Iniciar Sesión</button>
+                    <button type="submit" name="btn_login" class="btn btn-warning w-100">Iniciar Sesión</button>
                 </form>
                 <div class="text-center mt-3">
                     <a href="index.php" class="text-muted small">← Volver al menú público</a>
