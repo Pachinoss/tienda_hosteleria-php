@@ -75,7 +75,10 @@ switch ($action) {
         if (!isset($_SESSION['logueado'])) { header("Location: index.php"); exit; }
         $controller->borrar($id);
         break;
-        
+    case 'modo_caja':
+        if (!isset($_SESSION['logueado'])) { header("Location: index.php"); exit; }
+        require_once 'tienda-hosteleria/views/modo_caja.php';
+        break;
     // --- LOGIN ---
     case 'login':
         require_once 'tienda-hosteleria/views/login.php';

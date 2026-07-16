@@ -95,3 +95,25 @@ INSERT INTO productos (nombre, descripcion, precio, imagen, creado_en) VALUES
 ('Carimañolas', 'Masas fritas y crujientes en forma de torpedo elaboradas con yuca molida y rellenas de carne molida o queso costeño.', 5.50, 'https://commons.wikimedia.org/wiki/Special:FilePath/Carimañola.jpg?width=500', '2026-07-16 01:04:53'),
 ('Arepa con Queso', 'Arepa tradicional de maíz blanco, asada a la parrilla, untada con mantequilla y cubierta con una capa gruesa de queso fresco derretido.', 3.50, 'https://commons.wikimedia.org/wiki/Special:FilePath/Arepa_con_queso.jpg?width=500', '2026-07-16 01:04:53'),
 ('Migas de Arepa', 'Trozos de arepa blanca remojados y revueltos en sartén con huevo frito, tomate fresco y cebolla larga.', 6.00, 'https://commons.wikimedia.org/wiki/Special:FilePath/Arepa_paisa.jpg?width=500', '2026-07-16 01:04:53');
+
+
+-- mesas
+USE db_tienda;
+
+CREATE TABLE mesas (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    numero INT NOT NULL UNIQUE,
+    estado VARCHAR(20) DEFAULT 'libre' COMMENT 'libre, ocupada, reservada',
+    pedido_total DECIMAL(10,2) DEFAULT 0.00
+);
+
+-- Insertamos las 8 mesas
+INSERT INTO mesas (numero, estado, pedido_total) VALUES 
+(1, 'libre', 0.00),
+(2, 'ocupada', 22.50),
+(3, 'libre', 0.00),
+(4, 'reservada', 0.00),
+(5, 'ocupada', 15.00),
+(6, 'libre', 0.00),
+(7, 'libre', 0.00),
+(8, 'ocupada', 38.00);
