@@ -38,82 +38,89 @@ INSERT INTO productos (nombre, descripcion, precio, imagen, creado_en) VALUES
 ('Sudado de Pollo', 'Pollo cocinado en su propio jugo con un guiso de tomate y cebolla, acompañado de papa, yuca y arroz blanco.', 13.50, 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ6KLfWe7pC4dJEvVQRVeYmqS3BNzR8Aaet5JIaYZ8isM8D0V9zLcCo4YQ&amp;s=10', '2026-07-08 09:33:36'),
 ('Picada de la casa', 'La picada colombiana es un plato abundante y perfecto para compartir, con chicharrón crocante, chorizo, morcilla (rellena), papa criolla, yuca, patacones y carne de res o pollo', 22.00, 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ2FF5CB92DR5M5QoGNrsb6ukaV-UiNMtmhI3MKYMz_bBAhAWlVCqAT7DE&amp;s=10', '2026-07-08 10:53:10');
 
-
--- refrescos
-INSERT INTO productos (nombre, descripcion, precio, imagen, creado_en) VALUES
-('Colombiana', 'Refresco gaseoso sabor a cola al champaña, bebida emblemática de Colombia ideal para acompañar cualquier plato.', 2.50, 'https://commons.wikimedia.org/wiki/Special:FilePath/Colombiana_drink.jpg?width=500', '2026-07-16 12:58:45'),
-('Manzana Postobón', 'Gaseosa colombiana dulce y refrescante con un característico sabor y color a manzana rosada.', 2.50, 'https://commons.wikimedia.org/wiki/Special:FilePath/Postobon_Manzana.jpg?width=500', '2026-07-16 12:58:45'),
-('Pony Malta', 'Bebida de malta pasteurizada, dulce, nutritiva y sin alcohol. Un clásico colombiano.', 2.50, 'https://commons.wikimedia.org/wiki/Special:FilePath/Pony_Malta.jpg?width=500', '2026-07-16 12:58:45'),
-('Uva Postobón', 'Gaseosa tradicional colombiana con un intenso y dulce sabor a uva.', 2.50, 'https://commons.wikimedia.org/wiki/Special:FilePath/Grape_soda.jpg?width=500', '2026-07-16 12:58:45'),
-('Coca-Cola Sabor Original', 'Bebida carbonatada de cola, el clásico refresco mundial servido bien frío.', 2.00, 'https://commons.wikimedia.org/wiki/Special:FilePath/Coca-Cola_glass_bottle.jpg?width=500', '2026-07-16 12:58:45'),
-('Coca-Cola Zero', 'Bebida carbonatada de cola sin azúcar y sin calorías.', 2.00, 'https://commons.wikimedia.org/wiki/Special:FilePath/Coca-Cola_Zero_bottle.jpg?width=500', '2026-07-16 12:58:45'),
-('Sprite', 'Refresco carbonatado transparente con sabor cítrico a limón y lima.', 2.00, 'https://commons.wikimedia.org/wiki/Special:FilePath/Sprite_bottle.jpg?width=500', '2026-07-16 12:58:45'),
-('Jugo de Lulo', 'Jugo natural de lulo, fruta tropical con un equilibrio perfecto entre dulce y ácido. Refrescante y espeso.', 3.50, 'https://commons.wikimedia.org/wiki/Special:FilePath/Jugo_de_lulo.jpg?width=500', '2026-07-16 12:58:45'),
-('Jugo de Mora', 'Jugo natural de mora batido, espeso y dulce, un acompañante clásico en los almuerzos colombianos.', 3.50, 'https://commons.wikimedia.org/wiki/Special:FilePath/Jugo_de_mora.jpg?width=500', '2026-07-16 12:58:45'),
-('Jugo de Maracuyá', 'Jugo natural de la fruta de la pasión, refrescante, cítrico y muy tropical.', 3.50, 'https://commons.wikimedia.org/wiki/Special:FilePath/Passion_fruit_juice.jpg?width=500', '2026-07-16 12:58:45'),
-('Limonada de Coco', 'Bebida refrescante y cremosa típica de la costa, a base de zumo de limón, crema de coco y hielo frappé.', 4.50, 'https://commons.wikimedia.org/wiki/Special:FilePath/Limonada_de_coco.jpg?width=500', '2026-07-16 12:58:45'),
-('Limonada Natural', 'Clásica limonada natural preparada al momento con limones frescos y mucho hielo.', 3.00, 'https://commons.wikimedia.org/wiki/Special:FilePath/Lemonade.jpg?width=500', '2026-07-16 12:58:45'),
-('Té Helado (Ice Tea)', 'Té negro frío con sabor a limón o durazno, ideal para calmar la sed.', 2.50, 'https://commons.wikimedia.org/wiki/Special:FilePath/Iced_tea.jpg?width=500', '2026-07-16 12:58:45'),
-('Agua Mineral sin Gas', 'Botella de agua mineral pura y refrescante.', 1.50, 'https://commons.wikimedia.org/wiki/Special:FilePath/Water_bottle.jpg?width=500', '2026-07-16 12:58:45'),
-('Agua Mineral con Gas', 'Botella de agua mineral carbonatada.', 1.80, 'https://commons.wikimedia.org/wiki/Special:FilePath/Sparkling_water.jpg?width=500', '2026-07-16 12:58:45');
-
--- postres
-INSERT INTO productos (nombre, descripcion, precio, imagen, creado_en) VALUES
-('Arroz con Leche', 'Postre clásico colombiano de arroz cocinado a fuego lento en leche entera, leche condensada y canela, espolvoreado con uvas pasas.', 4.50, 'https://commons.wikimedia.org/wiki/Special:FilePath/Arroz_con_leche.jpg?width=500', '2026-07-16 13:03:42'),
-('Postre de Natas', 'Exquisito postre andino elaborado con la nata de la leche hervida, almíbar, leche condensada y uvas pasas.', 5.00, 'https://commons.wikimedia.org/wiki/Special:FilePath/Postre_de_natas.jpg?width=500', '2026-07-16 13:03:42'),
-('Brevas con Arequipe', 'Higos tiernos cocidos en almíbar, cortados por la mitad y generosamente rellenos del tradicional dulce de leche colombiano.', 4.00, 'https://commons.wikimedia.org/wiki/Special:FilePath/Brevas_con_arequipe.jpg?width=500', '2026-07-16 13:03:42'),
-('Cuajada con Melao', 'Porción de queso fresco (cuajada) bañado en un dulce y espeso jarabe de panela derretida.', 4.50, 'https://commons.wikimedia.org/wiki/Special:FilePath/Cuajada_con_melao.jpg?width=500', '2026-07-16 13:03:42'),
-('Merengón de Frutas', 'Capas crujientes de merengue horneado, rellenas de crema chantilly y frutas frescas como guanábana, fresa o melocotón.', 6.00, 'https://commons.wikimedia.org/wiki/Special:FilePath/Merengon.jpg?width=500', '2026-07-16 13:03:42'),
-('Oblea Colombiana', 'Dos galletas tipo oblea grandes y crujientes, rellenas de abundante arequipe (dulce de leche), queso rallado, crema de leche y mermelada de mora.', 3.50, 'https://commons.wikimedia.org/wiki/Special:FilePath/Obleas.jpg?width=500', '2026-07-16 13:03:42'),
-('Tres Leches', 'Bizcocho esponjoso bañado en una mezcla de leche evaporada, leche condensada y crema de leche, cubierto de merengue suave.', 5.50, 'https://commons.wikimedia.org/wiki/Special:FilePath/Tres_leches_cake.jpg?width=500', '2026-07-16 13:03:42'),
-('Casquitos de Guayaba', 'Mitades de guayaba dulce cocinadas a fuego lento en un espeso almíbar, a menudo servidas con un toque de queso fresco.', 4.00, 'https://commons.wikimedia.org/wiki/Special:FilePath/Dulce_de_guayaba.jpg?width=500', '2026-07-16 13:03:42'),
-('Plátano Calado', 'Rodajas de plátano muy maduro horneadas o cocinadas a fuego lento en almíbar de panela y canela, acompañadas de queso.', 4.50, 'https://commons.wikimedia.org/wiki/Special:FilePath/Platano_calado.jpg?width=500', '2026-07-16 13:03:42'),
-('Dulce de Papayuela', 'Trozos de papayuela (fruta andina) confitados en almíbar dulce, un clásico de la cocina cundiboyacense.', 4.00, 'https://commons.wikimedia.org/wiki/Special:FilePath/Dulce_de_papayuela.jpg?width=500', '2026-07-16 13:03:42');
-
--- panaderia
-INSERT INTO productos (nombre, descripcion, precio, imagen, creado_en) VALUES
-('Pandebono', 'Panecillo horneado a base de almidón de yuca, maíz y queso, con una textura suave y esponjosa por dentro.', 1.50, 'https://commons.wikimedia.org/wiki/Special:FilePath/Pandebono.jpg?width=500', '2026-07-16 01:04:23'),
-('Almojábana', 'Panecillo redondo y esponjoso horneado con harina de maíz y abundante queso cuajada.', 1.50, 'https://commons.wikimedia.org/wiki/Special:FilePath/Almojabana.jpg?width=500', '2026-07-16 01:04:23'),
-('Buñuelo Colombiano', 'Bola de masa frita hecha de queso costeño molido y maicena, crujiente por fuera y suave por dentro.', 1.20, 'https://commons.wikimedia.org/wiki/Special:FilePath/Bunuelo_colombiano.jpg?width=500', '2026-07-16 01:04:23'),
-('Roscón con Bocadillo', 'Pan dulce horneado en forma de anillo, cubierto de azúcar y generosamente relleno de dulce de guayaba (bocadillo).', 2.00, 'https://commons.wikimedia.org/wiki/Special:FilePath/Roscon.jpg?width=500', '2026-07-16 01:04:23'),
-('Roscón con Arequipe', 'Pan dulce horneado en forma de anillo, espolvoreado con azúcar y relleno del tradicional dulce de leche.', 2.00, 'https://commons.wikimedia.org/wiki/Special:FilePath/Roscon_de_arequipe.jpg?width=500', '2026-07-16 01:04:23'),
-('Pan de Yuca', 'Delicioso pan en forma de herradura horneado con almidón de yuca y queso, con una corteza ligeramente tostada.', 1.50, 'https://commons.wikimedia.org/wiki/Special:FilePath/Pan_de_yuca.jpg?width=500', '2026-07-16 01:04:23'),
-('Pastel de Gloria', 'Pastelito de masa de hojaldre relleno de dulce de guayaba y queso, cubierto con una fina capa de azúcar.', 2.50, 'https://commons.wikimedia.org/wiki/Special:FilePath/Pastel_de_gloria.jpg?width=500', '2026-07-16 01:04:23'),
-('Pan Blandito', 'El clásico pan colombiano de panadería, suave, esponjoso y ligeramente dulce, con una corteza delgada.', 1.00, 'https://commons.wikimedia.org/wiki/Special:FilePath/Pan_blandito.jpg?width=500', '2026-07-16 01:04:23'),
-('Cucas', 'Galletas tradicionales horneadas a base de panela, con un sabor rústico a melaza y especias.', 1.00, 'https://commons.wikimedia.org/wiki/Special:FilePath/Galletas_cucas.jpg?width=500', '2026-07-16 01:04:23'),
-('Mantecada', 'Bizcocho suave y poroso elaborado con harina de maíz, mantequilla y un toque de aguardiente que le da un sabor único.', 3.00, 'https://commons.wikimedia.org/wiki/Special:FilePath/Mantecada.jpg?width=500', '2026-07-16 01:04:23');
-
--- desayunos
-INSERT INTO productos (nombre, descripcion, precio, imagen, creado_en) VALUES
-('Calentado Tradicional', 'Mezcla frita de arroz y frijoles del día anterior, acompañada de huevo frito, arepa, chicharrón y tajadas de plátano maduro.', 12.00, 'https://commons.wikimedia.org/wiki/Special:FilePath/Calentado_colombiano.jpg?width=500', '2026-07-16 01:04:53'),
-('Changua Bogotana', 'Sopa reconfortante de leche con cilantro, cebolla, calados (pan tostado) y huevos escalfados en el caldo.', 8.50, 'https://commons.wikimedia.org/wiki/Special:FilePath/Changua.jpg?width=500', '2026-07-16 01:04:53'),
-('Huevos Pericos', 'Huevos revueltos preparados con un sofrito tradicional de cebolla larga y tomate rojo, acompañados de arepa blanca.', 6.50, 'https://commons.wikimedia.org/wiki/Special:FilePath/Huevos_pericos.jpg?width=500', '2026-07-16 01:04:53'),
-('Cayeye Costeño', 'Puré suave de guineo verde (banano) mezclado con mantequilla, coronado con abundante queso costeño rallado y salsa de hogao.', 7.00, 'https://commons.wikimedia.org/wiki/Special:FilePath/Cayeye.jpg?width=500', '2026-07-16 01:04:53'),
-('Bistec a Caballo', 'Corte jugoso de res a la plancha bañado en salsa criolla con un par de huevos fritos encima, servido con arepa blanca.', 14.00, 'https://commons.wikimedia.org/wiki/Special:FilePath/Bistec_a_caballo.jpg?width=500', '2026-07-16 01:04:53'),
-('Arepa Boyacense', 'Arepa dulce de maíz amarillo, asada a la plancha y rellena en el centro con abundante queso campesino.', 4.00, 'https://commons.wikimedia.org/wiki/Special:FilePath/Arepa_boyacense.jpg?width=500', '2026-07-16 01:04:53'),
-('Desayuno de Tamal', 'Generosa porción de tamal tradicional acompañado de una taza de chocolate caliente espumoso y pan de bono.', 13.50, 'https://commons.wikimedia.org/wiki/Special:FilePath/Tamal_con_chocolate.jpg?width=500', '2026-07-16 01:04:53'),
-('Carimañolas', 'Masas fritas y crujientes en forma de torpedo elaboradas con yuca molida y rellenas de carne molida o queso costeño.', 5.50, 'https://commons.wikimedia.org/wiki/Special:FilePath/Carimañola.jpg?width=500', '2026-07-16 01:04:53'),
-('Arepa con Queso', 'Arepa tradicional de maíz blanco, asada a la parrilla, untada con mantequilla y cubierta con una capa gruesa de queso fresco derretido.', 3.50, 'https://commons.wikimedia.org/wiki/Special:FilePath/Arepa_con_queso.jpg?width=500', '2026-07-16 01:04:53'),
-('Migas de Arepa', 'Trozos de arepa blanca remojados y revueltos en sartén con huevo frito, tomate fresco y cebolla larga.', 6.00, 'https://commons.wikimedia.org/wiki/Special:FilePath/Arepa_paisa.jpg?width=500', '2026-07-16 01:04:53');
-
-
--- mesas
-USE db_tienda;
-
-CREATE TABLE mesas (
+-- Tabla de mesas (NUEVA)
+CREATE TABLE IF NOT EXISTS mesas (
     id INT AUTO_INCREMENT PRIMARY KEY,
     numero INT NOT NULL UNIQUE,
     estado VARCHAR(20) DEFAULT 'libre' COMMENT 'libre, ocupada, reservada',
     pedido_total DECIMAL(10,2) DEFAULT 0.00
 );
 
--- Insertamos las 8 mesas
+-- Insertamos 8 mesas, todas LIBRES
 INSERT INTO mesas (numero, estado, pedido_total) VALUES 
 (1, 'libre', 0.00),
-(2, 'ocupada', 22.50),
+(2, 'libre', 0.00),
 (3, 'libre', 0.00),
-(4, 'reservada', 0.00),
-(5, 'ocupada', 15.00),
+(4, 'libre', 0.00),
+(5, 'libre', 0.00),
 (6, 'libre', 0.00),
 (7, 'libre', 0.00),
-(8, 'ocupada', 38.00);
+(8, 'libre', 0.00);
+
+
+-- 1. AÑADIMOS LA NUEVA COLUMNA 'CATEGORÍA' A LA TABLA PRODUCTOS
+ALTER TABLE db_tienda.productos ADD COLUMN categoria VARCHAR(50) NOT NULL DEFAULT 'platos_principales' AFTER descripcion;
+
+-- 2. ACTUALIZAMOS LOS PRODUCTOS ANTIGUOS (Los primeros 21 platos) PARA QUE TENGAN SU CATEGORÍA CORRECTA
+UPDATE db_tienda.productos SET categoria = 'platos_principales' WHERE id <= 21;
+
+-- ==========================================
+-- 3. INSERTAMOS LOS NUEVOS PRODUCTOS
+-- ==========================================
+
+-- REFRESCOS
+INSERT INTO productos (nombre, descripcion, precio, imagen, creado_en, categoria) VALUES
+('Colombiana', 'Refresco gaseoso sabor a cola al champaña, bebida emblemática de Colombia ideal para acompañar cualquier plato.', 2.50, 'https://upload.wikimedia.org/wikipedia/commons/thumb/4/4a/Colombiana_drink.jpg/500px-Colombiana_drink.jpg', '2026-07-16 12:58:45', 'refrescos'),
+('Manzana Postobón', 'Gaseosa colombiana dulce y refrescante con un característico sabor y color a manzana rosada.', 2.50, 'https://upload.wikimedia.org/wikipedia/commons/thumb/0/0f/Postobon_Manzana.jpg/500px-Postobon_Manzana.jpg', '2026-07-16 12:58:45', 'refrescos'),
+('Pony Malta', 'Bebida de malta pasteurizada, dulce, nutritiva y sin alcohol. Un clásico colombiano.', 2.50, 'https://upload.wikimedia.org/wikipedia/commons/thumb/4/4a/Pony_Malta.jpg/500px-Pony_Malta.jpg', '2026-07-16 12:58:45', 'refrescos'),
+('Uva Postobón', 'Gaseosa tradicional colombiana con un intenso y dulce sabor a uva.', 2.50, 'https://upload.wikimedia.org/wikipedia/commons/thumb/7/7e/Grape_soda.jpg/500px-Grape_soda.jpg', '2026-07-16 12:58:45', 'refrescos'),
+('Coca-Cola Sabor Original', 'Bebida carbonatada de cola, el clásico refresco mundial servido bien frío.', 2.00, 'https://upload.wikimedia.org/wikipedia/commons/thumb/8/84/Coca-Cola_glass_bottle.jpg/500px-Coca-Cola_glass_bottle.jpg', '2026-07-16 12:58:45', 'refrescos'),
+('Coca-Cola Zero', 'Bebida carbonatada de cola sin azúcar y sin calorías.', 2.00, 'https://upload.wikimedia.org/wikipedia/commons/thumb/f/f5/Coca-Cola_Zero_bottle.jpg/500px-Coca-Cola_Zero_bottle.jpg', '2026-07-16 12:58:45', 'refrescos'),
+('Sprite', 'Refresco carbonatado transparente con sabor cítrico a limón y lima.', 2.00, 'https://upload.wikimedia.org/wikipedia/commons/thumb/8/8f/Sprite_bottle.jpg/500px-Sprite_bottle.jpg', '2026-07-16 12:58:45', 'refrescos'),
+('Jugo de Lulo', 'Jugo natural de lulo, fruta tropical con un equilibrio perfecto entre dulce y ácido. Refrescante y espeso.', 3.50, 'https://upload.wikimedia.org/wikipedia/commons/thumb/1/1b/Lulo_juice.jpg/500px-Lulo_juice.jpg', '2026-07-16 12:58:45', 'jugos'),
+('Jugo de Mora', 'Jugo natural de mora batido, espeso y dulce, un acompañante clásico en los almuerzos colombianos.', 3.50, 'https://upload.wikimedia.org/wikipedia/commons/thumb/6/6f/Mora_juice.jpg/500px-Mora_juice.jpg', '2026-07-16 12:58:45', 'jugos'),
+('Jugo de Maracuyá', 'Jugo natural de la fruta de la pasión, refrescante, cítrico y muy tropical.', 3.50, 'https://upload.wikimedia.org/wikipedia/commons/thumb/e/ef/Passion_fruit_juice.jpg/500px-Passion_fruit_juice.jpg', '2026-07-16 12:58:45', 'jugos'),
+('Limonada de Coco', 'Bebida refrescante y cremosa típica de la costa, a base de zumo de limón, crema de coco y hielo frappé.', 4.50, 'https://upload.wikimedia.org/wikipedia/commons/thumb/2/2c/Coconut_lemonade.jpg/500px-Coconut_lemonade.jpg', '2026-07-16 12:58:45', 'jugos'),
+('Limonada Natural', 'Clásica limonada natural preparada al momento con limones frescos y mucho hielo.', 3.00, 'https://upload.wikimedia.org/wikipedia/commons/thumb/d/d4/Lemonade.jpg/500px-Lemonade.jpg', '2026-07-16 12:58:45', 'jugos'),
+('Té Helado (Ice Tea)', 'Té negro frío con sabor a limón o durazno, ideal para calmar la sed.', 2.50, 'https://upload.wikimedia.org/wikipedia/commons/thumb/6/6c/Iced_tea.jpg/500px-Iced_tea.jpg', '2026-07-16 12:58:45', 'refrescos'),
+('Agua Mineral sin Gas', 'Botella de agua mineral pura y refrescante.', 1.50, 'https://upload.wikimedia.org/wikipedia/commons/thumb/6/6e/Water_bottle.jpg/500px-Water_bottle.jpg', '2026-07-16 12:58:45', 'refrescos'),
+('Agua Mineral con Gas', 'Botella de agua mineral carbonatada.', 1.80, 'https://upload.wikimedia.org/wikipedia/commons/thumb/c/c2/Sparkling_water.jpg/500px-Sparkling_water.jpg', '2026-07-16 12:58:45', 'refrescos');
+
+-- POSTRES
+INSERT INTO productos (nombre, descripcion, precio, imagen, creado_en, categoria) VALUES
+('Arroz con Leche', 'Postre clásico colombiano de arroz cocinado a fuego lento en leche entera, leche condensada y canela.', 4.50, 'https://upload.wikimedia.org/wikipedia/commons/thumb/f/f8/Arroz_con_leche.jpg/500px-Arroz_con_leche.jpg', '2026-07-16 13:03:42', 'postres'),
+('Postre de Natas', 'Exquisito postre andino elaborado con la nata de la leche hervida, almíbar, leche condensada y uvas pasas.', 5.00, 'https://upload.wikimedia.org/wikipedia/commons/thumb/5/5a/Postre_de_natas.jpg/500px-Postre_de_natas.jpg', '2026-07-16 13:03:42', 'postres'),
+('Brevas con Arequipe', 'Higos tiernos cocidos en almíbar, cortados por la mitad y rellenos del tradicional dulce de leche colombiano.', 4.00, 'https://upload.wikimedia.org/wikipedia/commons/thumb/2/28/Brevas_con_arequipe.jpg/500px-Brevas_con_arequipe.jpg', '2026-07-16 13:03:42', 'postres'),
+('Cuajada con Melao', 'Porción de queso fresco (cuajada) bañado en un dulce y espeso jarabe de panela derretida.', 4.50, 'https://upload.wikimedia.org/wikipedia/commons/thumb/7/78/Cuajada_con_melao.jpg/500px-Cuajada_con_melao.jpg', '2026-07-16 13:03:42', 'postres'),
+('Merengón de Frutas', 'Capas crujientes de merengue horneado, rellenas de crema chantilly y frutas frescas.', 6.00, 'https://upload.wikimedia.org/wikipedia/commons/thumb/0/0b/Merengon.jpg/500px-Merengon.jpg', '2026-07-16 13:03:42', 'postres'),
+('Oblea Colombiana', 'Dos galletas tipo oblea crujientes, rellenas de arequipe, queso rallado, crema y mermelada de mora.', 3.50, 'https://upload.wikimedia.org/wikipedia/commons/thumb/7/73/Obleas.jpg/500px-Obleas.jpg', '2026-07-16 13:03:42', 'postres'),
+('Tres Leches', 'Bizcocho esponjoso bañado en una mezcla de leche evaporada, condensada y crema, cubierto de merengue.', 5.50, 'https://upload.wikimedia.org/wikipedia/commons/thumb/5/5c/Tres_leches_cake.jpg/500px-Tres_leches_cake.jpg', '2026-07-16 13:03:42', 'postres'),
+('Casquitos de Guayaba', 'Mitades de guayaba dulce cocinadas en un espeso almíbar, a menudo servidas con queso fresco.', 4.00, 'https://upload.wikimedia.org/wikipedia/commons/thumb/3/34/Dulce_de_guayaba.jpg/500px-Dulce_de_guayaba.jpg', '2026-07-16 13:03:42', 'postres'),
+('Plátano Calado', 'Rodajas de plátano muy maduro horneadas en almíbar de panela y canela, acompañadas de queso.', 4.50, 'https://upload.wikimedia.org/wikipedia/commons/thumb/1/1c/Platano_calado.jpg/500px-Platano_calado.jpg', '2026-07-16 13:03:42', 'postres'),
+('Dulce de Papayuela', 'Trozos de papayuela (fruta andina) confitados en almíbar dulce, un clásico de la cocina cundiboyacense.', 4.00, 'https://upload.wikimedia.org/wikipedia/commons/thumb/8/8c/Dulce_de_papayuela.jpg/500px-Dulce_de_papayuela.jpg', '2026-07-16 13:03:42', 'postres');
+
+-- PANADERÍA
+INSERT INTO productos (nombre, descripcion, precio, imagen, creado_en, categoria) VALUES
+('Pandebono', 'Panecillo horneado a base de almidón de yuca, maíz y queso, suave y esponjoso por dentro.', 1.50, 'https://upload.wikimedia.org/wikipedia/commons/thumb/a/ad/Pandebono.jpg/500px-Pandebono.jpg', '2026-07-16 01:04:23', 'panaderia'),
+('Almojábana', 'Panecillo redondo y esponjoso horneado con harina de maíz y abundante queso cuajada.', 1.50, 'https://upload.wikimedia.org/wikipedia/commons/thumb/b/b7/Almojabana.jpg/500px-Almojabana.jpg', '2026-07-16 01:04:23', 'panaderia'),
+('Buñuelo Colombiano', 'Bola de masa frita hecha de queso costeño molido y maicena, crujiente por fuera y suave por dentro.', 1.20, 'https://upload.wikimedia.org/wikipedia/commons/thumb/1/14/Bunuelo_colombiano.jpg/500px-Bunuelo_colombiano.jpg', '2026-07-16 01:04:23', 'panaderia'),
+('Roscón con Bocadillo', 'Pan dulce horneado en forma de anillo, cubierto de azúcar y generosamente relleno de dulce de guayaba.', 2.00, 'https://upload.wikimedia.org/wikipedia/commons/thumb/d/d2/Roscon.jpg/500px-Roscon.jpg', '2026-07-16 01:04:23', 'panaderia'),
+('Roscón con Arequipe', 'Pan dulce horneado en forma de anillo, espolvoreado con azúcar y relleno del tradicional dulce de leche.', 2.00, 'https://upload.wikimedia.org/wikipedia/commons/thumb/6/6a/Roscon_de_arequipe.jpg/500px-Roscon_de_arequipe.jpg', '2026-07-16 01:04:23', 'panaderia'),
+('Pan de Yuca', 'Delicioso pan en forma de herradura horneado con almidón de yuca y queso.', 1.50, 'https://upload.wikimedia.org/wikipedia/commons/thumb/d/d1/Pan_de_yuca.jpg/500px-Pan_de_yuca.jpg', '2026-07-16 01:04:23', 'panaderia'),
+('Pastel de Gloria', 'Pastelito de masa de hojaldre relleno de dulce de guayaba y queso, cubierto con una fina capa de azúcar.', 2.50, 'https://upload.wikimedia.org/wikipedia/commons/thumb/f/f0/Pastel_de_gloria.jpg/500px-Pastel_de_gloria.jpg', '2026-07-16 01:04:23', 'panaderia'),
+('Pan Blandito', 'El clásico pan colombiano de panadería, suave, esponjoso y ligeramente dulce.', 1.00, 'https://upload.wikimedia.org/wikipedia/commons/thumb/4/4c/Pan_blandito.jpg/500px-Pan_blandito.jpg', '2026-07-16 01:04:23', 'panaderia'),
+('Cucas', 'Galletas tradicionales horneadas a base de panela, con un sabor rústico a melaza y especias.', 1.00, 'https://upload.wikimedia.org/wikipedia/commons/thumb/9/94/Galletas_cucas.jpg/500px-Galletas_cucas.jpg', '2026-07-16 01:04:23', 'panaderia'),
+('Mantecada', 'Bizcocho suave y poroso elaborado con harina de maíz, mantequilla y un toque de aguardiente.', 3.00, 'https://upload.wikimedia.org/wikipedia/commons/thumb/2/29/Mantecada.jpg/500px-Mantecada.jpg', '2026-07-16 01:04:23', 'panaderia');
+
+-- DESAYUNOS
+INSERT INTO productos (nombre, descripcion, precio, imagen, creado_en, categoria) VALUES
+('Calentado Tradicional', 'Mezcla frita de arroz y frijoles del día anterior, acompañada de huevo frito, arepa, chicharrón y tajadas.', 12.00, 'https://upload.wikimedia.org/wikipedia/commons/thumb/8/86/Calentado_colombiano.jpg/500px-Calentado_colombiano.jpg', '2026-07-16 01:04:53', 'desayunos'),
+('Changua Bogotana', 'Sopa reconfortante de leche con cilantro, cebolla, calados (pan tostado) y huevos escalfados en el caldo.', 8.50, 'https://upload.wikimedia.org/wikipedia/commons/thumb/5/5e/Changua.jpg/500px-Changua.jpg', '2026-07-16 01:04:53', 'desayunos'),
+('Huevos Pericos', 'Huevos revueltos preparados con un sofrito tradicional de cebolla larga y tomate rojo, acompañados de arepa blanca.', 6.50, 'https://upload.wikimedia.org/wikipedia/commons/thumb/5/55/Huevos_pericos.jpg/500px-Huevos_pericos.jpg', '2026-07-16 01:04:53', 'desayunos'),
+('Cayeye Costeño', 'Puré suave de guineo verde (banano) mezclado con mantequilla, coronado con queso costeño rallado y salsa de hogao.', 7.00, 'https://upload.wikimedia.org/wikipedia/commons/thumb/c/c8/Cayeye.jpg/500px-Cayeye.jpg', '2026-07-16 01:04:53', 'desayunos'),
+('Bistec a Caballo', 'Corte jugoso de res a la plancha bañado en salsa criolla con huevos fritos encima, servido con arepa blanca.', 14.00, 'https://upload.wikimedia.org/wikipedia/commons/thumb/1/14/Bistec_a_caballo.jpg/500px-Bistec_a_caballo.jpg', '2026-07-16 01:04:53', 'desayunos'),
+('Arepa Boyacense', 'Arepa dulce de maíz amarillo, asada a la plancha y rellena con abundante queso campesino.', 4.00, 'https://upload.wikimedia.org/wikipedia/commons/thumb/a/a4/Arepa_boyacense.jpg/500px-Arepa_boyacense.jpg', '2026-07-16 01:04:53', 'desayunos'),
+('Desayuno de Tamal', 'Generosa porción de tamal tradicional acompañado de una taza de chocolate caliente espumoso y pan de bono.', 13.50, 'https://upload.wikimedia.org/wikipedia/commons/thumb/1/1c/Tamal_con_chocolate.jpg/500px-Tamal_con_chocolate.jpg', '2026-07-16 01:04:53', 'desayunos'),
+('Carimañolas', 'Masas fritas y crujientes en forma de torpedo elaboradas con yuca molida y rellenas de carne molida o queso.', 5.50, 'https://upload.wikimedia.org/wikipedia/commons/thumb/7/74/Carimañola.jpg/500px-Carimañola.jpg', '2026-07-16 01:04:53', 'desayunos'),
+('Arepa con Queso', 'Arepa tradicional de maíz blanco, asada a la parrilla, untada con mantequilla y cubierta de queso derretido.', 3.50, 'https://upload.wikimedia.org/wikipedia/commons/thumb/9/98/Arepa_con_queso.jpg/500px-Arepa_con_queso.jpg', '2026-07-16 01:04:53', 'desayunos'),
+('Migas de Arepa', 'Trozos de arepa blanca remojados y revueltos en sartén con huevo frito, tomate fresco y cebolla larga.', 6.00, 'https://upload.wikimedia.org/wikipedia/commons/thumb/0/03/Arepa_paisa.jpg/500px-Arepa_paisa.jpg', '2026-07-16 01:04:53', 'desayunos');
