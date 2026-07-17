@@ -124,3 +124,168 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     });
 });
+
+// ======================================================================
+// SISTEMA POS (MODO CAJA)
+// ======================================================================
+if (document.querySelector('.pos-container')) {
+    
+    // Reloj
+    setInterval(() => { 
+        const reloj = document.getElementById('reloj');
+        if(reloj) reloj.innerText = new Date().toLocaleTimeString('es-ES'); 
+    }, 1000);
+
+    // FILTRAR POR CATEGORÍA (Ahora busca el atributo data-categoria real de la BD)
+    function filtrar(categoria, btn) {
+        document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        document.querySelectorAll('.card-caja').forEach(card => {
+            // Si es 'todos' o si coincide con la categoría de la tarjeta, la muestra
+            const catCard = card.getAttribute('data-categoria');
+            card.style.display = (catCard === categoria || categoria === 'todos') ? 'block' : 'none';
+        });
+    }
+
+    // Calculadora
+    const display = document.getElementById('calc-display');
+    function añadir(v) { if(display.value === '0' && v !== '.') display.value = ''; display.value += v; }
+    function limpiar() { display.value = '0'; }
+    function calcular() {
+        try { display.value = new Function('return ' + display.value)(); } 
+        catch(e) { display.value = 'Error'; setTimeout(limpiar, 1000); }
+    }
+
+    // SELECCIONAR MESA
+    document.querySelectorAll('.mesa-card').forEach(card => {
+        card.addEventListener('click', function() {
+            const mesaId = this.getAttribute('data-id');
+            
+            fetch(`modo_caja.php?pos_action=seleccionar_mesa&id=${mesaId}`)
+                .then(r => r.json())
+                .then(data => {
+                    if(data.success) {
+                        document.querySelectorAll('.mesa-card').forEach(c => c.classList.remove('seleccionada'));
+                        this.classList.add('seleccionada');
+                        this.classList.remove('libre');
+                        this.classList.add('ocupada');
+                        this.querySelector('.mesa-estado').innerText = 'Ocupada';
+                        this.querySelector('.mesa-estado').className = 'mesa-estado text-danger';
+                        
+                        document.querySelector('.ticket-header').innerHTML = `<i class="fas fa-receipt me-1"></i> MESA Nº ${mesaId}`;
+                        document.getElementById('ticket-items').innerHTML = '<tr><td colspan="4" class="text-center text-secondary small py-3">Mesa abierta. Añade productos.</td></tr>';
+                        document.getElementById('ticket-total-amount').innerText = '€0.00';
+                    }
+                });
+        });
+    });
+
+    // AÑADIR PRODUCTO A LA MESA SELECCIONADA
+    document.querySelectorAll('.btn-add-caja').forEach(btn => {
+        btn.addEventListener('click', function(e) {
+            e.stopImmediatePropagation();
+            const productoId = this.getAttribute('data-id');
+            const original = this.innerHTML;
+            this.innerHTML = '<i class="fas fa-check text-success"></i>';
+            
+            fetch(`modo_caja.php?pos_action=add_a_mesa&id=${productoId}`)
+                .then(r => r.json())
+                .then(data => {
+                    document.getElementById('ticket-items').innerHTML = data.ticket_html;
+                    document.getElementById('ticket-total-amount').innerText = `€${data.total_mesa}`;
+                    
+                    // Actualizar precio en la mesa de la derecha
+                    const mesaSeleccionada = document.querySelector('.mesa-card.seleccionada');
+                    if(mesaSeleccionada) {
+                        let totalDiv = mesaSeleccionada.querySelector('.mesa-total');
+                        if(!totalDiv) {
+                            totalDiv = document.createElement('p');
+                            totalDiv.className = 'mesa-total';
+                            mesaSeleccionada.appendChild(totalDiv);
+                        }
+                        totalDiv.innerText = `€${data.total_mesa}`;
+                    }
+                    setTimeout(() => { this.innerHTML = original; }, 200);
+                })
+                .catch(() => { this.innerHTML = original; });
+        }, true);
+    });
+
+    // QUITAR PRODUCTO DEL TICKET
+    document.getElementById('ticket-items').addEventListener('click', function(e) {
+        if (e.target.closest('.quitar-item')) {
+            const btnQuitar = e.target.closest('.quitar-item');
+            const productoId = btnQuitar.getAttribute('data-id');
+            
+            fetch(`modo_caja.php?pos_action=quitar_de_mesa&id=${productoId}`)
+                .then(r => r.json())
+                .then(data => {
+                    document.getElementById('ticket-items').innerHTML = data.ticket_html;
+                    document.getElementById('ticket-total-amount').innerText = `€${data.total_mesa}`;
+                    
+                    const mesaSeleccionada = document.querySelector('.mesa-card.seleccionada');
+                    if(mesaSeleccionada) {
+                        let totalDiv = mesaSeleccionada.querySelector('.mesa-total');
+                        if(data.total_mesa == '0.00' && totalDiv) {
+                            totalDiv.remove();
+                        } else if(totalDiv) {
+                            totalDiv.innerText = `€${data.total_mesa}`;
+                        }
+                    }
+                });
+        }
+    });
+}
+
+//===================================================================//
+//                         script de carrito                         //
+//===================================================================//
+
+    document.addEventListener('DOMContentLoaded', function() {
+        const cartBadge = document.getElementById('cart-count-badge-kiosko');
+        
+        document.querySelectorAll('.btn-add-cart').forEach(button => {
+            button.addEventListener('click', function(e) {
+                e.preventDefault();
+                e.stopImmediatePropagation(); 
+                
+                const id = this.getAttribute('data-id');
+                if(!id) return;
+
+                const url = `index.php?action=add&id=${id}&ajax=true`;
+                const originalHtml = this.innerHTML;
+                const originalClass = this.className;
+                
+                this.innerHTML = '<i class="fas fa-check"></i> Añadido';
+                this.disabled = true;
+                this.classList.remove('btn-warning'); 
+                this.classList.add('btn-success');
+                
+                fetch(url)
+                    .then(response => {
+                        if (!response.ok) return response.text().then(text => { throw new Error(text); });
+                        return response.json();
+                    })
+                    .then(data => {
+                        if (data.count > 0) { 
+                            cartBadge.style.display = 'inline'; 
+                            cartBadge.innerText = data.count; 
+                        } else { 
+                            cartBadge.style.display = 'none'; 
+                        }
+                        
+                        setTimeout(() => { 
+                            this.innerHTML = originalHtml; 
+                            this.disabled = false;
+                            this.className = originalClass;
+                        }, 1000); // Volvió un poco más rápido para agilizar al cliente
+                    })
+                    .catch(error => {
+                        console.error("Error:", error);
+                        this.innerHTML = originalHtml; 
+                        this.disabled = false;
+                        this.className = originalClass;
+                    });
+            }, true);
+        });
+    });

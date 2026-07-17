@@ -7,7 +7,6 @@ class MesaModel {
         $this->conn = $db;
     }
 
-    // Leer todas las mesas
     public function leerTodas() {
         $query = "SELECT * FROM " . $this->table_name . " ORDER BY numero ASC";
         $stmt = $this->conn->prepare($query);
@@ -15,11 +14,17 @@ class MesaModel {
         return $stmt;
     }
     
-    // Cambiar estado de la mesa (para el futuro)
     public function cambiarEstado($id, $estado) {
         $query = "UPDATE " . $this->table_name . " SET estado = ? WHERE id = ?";
         $stmt = $this->conn->prepare($query);
         return $stmt->execute([$estado, $id]);
+    }
+
+    // NUEVO: Actualizar el dinero total de la mesa
+    public function actualizarTotal($id, $total) {
+        $query = "UPDATE " . $this->table_name . " SET pedido_total = ? WHERE id = ?";
+        $stmt = $this->conn->prepare($query);
+        return $stmt->execute([$total, $id]);
     }
 }
 ?>

@@ -10,33 +10,12 @@ body {
     margin-right: 10px; 
 }
 
-/* Reducimos la imagen para hacer la tarjeta más pequeña */
-.card-img-top { 
-    height: 140px; /* Antes era 200px */
-    object-fit: cover; 
-}
-
-/* Hacemos el cuerpo de la tarjeta más compacto */
-.card-body {
-    padding: 0.8rem;
-}
-
-/* Ajustamos tamaños de texto para que quepa todo bien */
-.card-title {
-    font-size: 0.95rem;
-    margin-bottom: 0.3rem;
-}
-.card-text {
-    font-size: 0.8rem;
-    line-height: 1.2;
-}
-
 /* ========================================== */
 /* CÓDIGO PARA CREAR 5 COLUMNAS EN PANTALLAS GRANDES */
 /* ========================================== */
 @media (min-width: 1200px) {
     .col-custom-5 {
-        flex: 0 0 20%; /* Ocupa exactamente el 20% del ancho (100 / 5 = 20) */
+        flex: 0 0 20%; 
         max-width: 20%;
     }
 }
