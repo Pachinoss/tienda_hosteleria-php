@@ -58,51 +58,39 @@
                 <i class="fas fa-arrow-left me-1"></i> Seguir Comprando
             </a>
             
-            <!-- CAMBIO AQUÍ: Botón que abre la ventana modal -->
             <button type="button" class="btn btn-outline-danger fw-semibold" data-bs-toggle="modal" data-bs-target="#modalVaciarCarrito">
                 <i class="fas fa-trash me-1"></i> Vaciar Carrito
             </button>
         </div>
         
-        <button class="btn btn-warning btn-lg text-uppercase fw-bold shadow" onclick="alert('¡Pedido procesado con éxito!')">
+        <button id="btn-confirmar-pedido" class="btn btn-warning btn-lg text-uppercase fw-bold shadow">
             <i class="fas fa-credit-card me-2"></i> Confirmar Pedido
         </button>
     </div>
 
-    <!-- ========================================== -->
-    <!-- VENTANA MODAL (TARJETA FLOTANTE)          -->
-    <!-- ========================================== -->
+    <!-- VENTANA MODAL -->
     <div class="modal fade" id="modalVaciarCarrito" tabindex="-1" aria-labelledby="modalVaciarCarritoLabel" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content border-dark shadow-lg">
-                
-                <!-- Cabecera de la tarjeta -->
                 <div class="modal-header bg-dark text-white border-bottom border-warning">
                     <h5 class="modal-title" id="modalVaciarCarritoLabel">
                         <i class="fas fa-exclamation-triangle text-warning me-2"></i>Confirmar Acción
                     </h5>
                     <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
-                
-                <!-- Cuerpo de la tarjeta -->
                 <div class="modal-body text-center py-4">
                     <i class="fas fa-shopping-cart text-muted mb-3 d-block" style="font-size: 4rem;"></i>
                     <h4 class="fw-bold text-dark">¿Estás seguro?</h4>
                     <p class="text-muted mt-2 mb-0">Esta acción eliminará todos los productos de tu pedido actual y no se podrá deshacer.</p>
                 </div>
-                
-                <!-- Pie de la tarjeta con los botones -->
                 <div class="modal-footer d-flex justify-content-center border-0 pt-0 pb-4">
-                    <!-- Botón NO -->
                     <button type="button" class="btn btn-outline-dark px-4 fw-semibold" data-bs-dismiss="modal">
                         No, cancelar
                     </button>
-                    <!-- Botón SÍ (Este es el que realmente ejecuta la acción de vaciar) -->
                     <a href="index.php?action=vaciarCarrito" class="btn btn-danger px-4 fw-semibold">
                         Sí, vaciar todo
                     </a>
                 </div>
-                
             </div>
         </div>
     </div>

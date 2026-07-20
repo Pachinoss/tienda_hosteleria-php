@@ -12,6 +12,10 @@ class ProductoController {
         $this->producto = new Producto($this->db);
     }
 
+    public function getProducto() {
+        return $this->producto;
+    }
+
     public function listar() {
         $stmt = $this->producto->leerTodos();
         require_once 'tienda-hosteleria/views/listar.php';
@@ -29,10 +33,11 @@ class ProductoController {
             $this->producto->descripcion = $_POST['descripcion'];
             $this->producto->precio = $_POST['precio'];
             $this->producto->imagen = $_POST['imagen'];
+            $this->producto->categoria = $_POST['categoria']; // NUEVO
             
             if($this->producto->crear()) {
-                header("Location: index.php");
-                exit; // <--- CORRECCIÓN IMPORTANTE
+                header("Location: index.php?action=listar");
+                exit; 
             }
         }
         require_once 'tienda-hosteleria/views/nuevo.php';
@@ -46,13 +51,14 @@ class ProductoController {
             $this->producto->descripcion = $_POST['descripcion'];
             $this->producto->precio = $_POST['precio'];
             $this->producto->imagen = $_POST['imagen'];
+            $this->producto->categoria = $_POST['categoria']; // NUEVO
             
             if($this->producto->actualizar()) {
-                header("Location: index.php");
-                exit; // <--- CORRECCIÓN IMPORTANTE
+                header("Location: index.php?action=listar");
+                exit; 
             }
         } else {
-            $this->producto->leerUno(); // Cargar datos actuales solo si no es POST
+            $this->producto->leerUno(); 
         }
         require_once 'tienda-hosteleria/views/editar.php';
     }
@@ -62,11 +68,11 @@ class ProductoController {
         
         if ($_POST) {
             if($this->producto->eliminar()) {
-                header("Location: index.php");
+                header("Location: index.php?action=listar");
                 exit; 
             }
         } else {
-            $this->producto->leerUno(); // Cargar para mostrar qué se borra
+            $this->producto->leerUno(); 
         }
         require_once 'tienda-hosteleria/views/borrar.php';
     }

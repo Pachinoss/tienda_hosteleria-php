@@ -2,7 +2,9 @@
 <div class="row justify-content-center">
     <div class="col-md-8">
         <div class="card shadow">
-                <img src="<?php echo $this->producto->imagen; ?>" class="card-img-top img-fluid" style="max-height: 450px; width: 100%; object-fit: cover;" alt="Imagen del plato">            <div class="card-body text-center">
+                <!-- Se cambió object-fit: cover por contain y se añadió un fondo sutil -->
+                <img src="<?php echo $this->producto->imagen; ?>" class="card-img-top img-fluid" style="max-height: 450px; width: 100%; object-fit: contain; background-color: #f4f6f9;" alt="Imagen del plato">            
+                <div class="card-body text-center">
                 <h2 class="card-title"><?php echo $this->producto->nombre; ?></h2>
                 <p class="card-text lead fs-5"><?php echo $this->producto->descripcion; ?></p>
                 <h3 class="text-success">Precio: €<?php echo number_format($this->producto->precio, 2); ?></h3>

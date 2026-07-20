@@ -20,11 +20,16 @@ class MesaModel {
         return $stmt->execute([$estado, $id]);
     }
 
-    // NUEVO: Actualizar el dinero total de la mesa
     public function actualizarTotal($id, $total) {
         $query = "UPDATE " . $this->table_name . " SET pedido_total = ? WHERE id = ?";
         $stmt = $this->conn->prepare($query);
         return $stmt->execute([$total, $id]);
+    }
+
+    public function liberar($id) {
+        $query = "UPDATE " . $this->table_name . " SET estado = 'libre', pedido_total = 0.00 WHERE id = ?";
+        $stmt = $this->conn->prepare($query);
+        return $stmt->execute([$id]);
     }
 }
 ?>

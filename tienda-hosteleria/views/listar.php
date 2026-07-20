@@ -1,16 +1,9 @@
 <?php
-// Verificamos si es dueño o cliente
  $es_dueno = isset($_SESSION['logueado']) && $_SESSION['logueado'] == true;
-
-// CARGAMOS EL HEADER ELEGANTE SIEMPRE (Para los dos)
 require_once 'layouts/layout_header.php'; 
 ?>
 
-<!-- ========================================== -->
-<!-- CABECERA DE LA PÁGINA (Varía según el rol)  -->
-<!-- ========================================== -->
 <?php if ($es_dueno): ?>
-    <!-- Cabecera si es PROPIETARIO -->
     <div class="alert alert-dark border border-warning py-2 small">
         <i class="fas fa-user-shield text-warning me-2"></i> Modo Administración activado.
     </div>
@@ -24,57 +17,60 @@ require_once 'layouts/layout_header.php';
         </a>
     </div>
 <?php else: ?>
-    <!-- Cabecera si es CLIENTE (Con el botón de Ver mi Pedido) -->
     <div class="text-center mb-4 mt-3">
         <span class="text-warning text-uppercase fw-bold small" style="letter-spacing: 3px;">Descubre nuestros platos</span>
         <h2 class="fw-bold display-5 text-dark mt-2">Nuestra Carta</h2>
         <hr class="mx-auto w-25 text-warning border-3 opacity-100">
         
-        <!-- Botón Ver mi Pedido -->
         <div class="d-flex justify-content-center mt-4">
             <a href="index.php?action=verCarrito" class="btn btn-warning btn-lg shadow fw-semibold px-5 py-3">
                 <i class="fas fa-shopping-bag me-2"></i> Ver mi Pedido 
-                <!-- Badge exclusivo para este botón -->
                 <span class="badge bg-dark ms-2" id="cart-count-badge-listado" style="display: none;">0</span>
             </a>
         </div>
     </div>
 <?php endif; ?>
 
+<!-- ========================================== -->
+<!-- BARRA DE FILTRO POR CATEGORÍAS             -->
+<!-- ========================================== -->
+<div class="categorias-bar-cliente d-flex justify-content-center flex-wrap gap-2 mb-4 pb-3 border-bottom">
+    <button class="btn btn-dark fw-semibold active btn-filtro-cat" onclick="filtrarCatalogo('todos', this)">Todos</button>
+    <button class="btn btn-outline-dark fw-semibold btn-filtro-cat" onclick="filtrarCatalogo('platos_principales', this)">Platos Principales</button>
+    <button class="btn btn-outline-dark fw-semibold btn-filtro-cat" onclick="filtrarCatalogo('desayunos', this)">Desayunos</button>
+    <button class="btn btn-outline-dark fw-semibold btn-filtro-cat" onclick="filtrarCatalogo('refrescos', this)">Refrescos</button>
+    <button class="btn btn-outline-dark fw-semibold btn-filtro-cat" onclick="filtrarCatalogo('jugos', this)">Jugos</button>
+    <button class="btn btn-outline-dark fw-semibold btn-filtro-cat" onclick="filtrarCatalogo('postres', this)">Postres</button>
+    <button class="btn btn-outline-dark fw-semibold btn-filtro-cat" onclick="filtrarCatalogo('panaderia', this)">Panadería</button>
+</div>
 
-<!-- ========================================== -->
-<!--//LISTADO DE PRODUCTOS (Común para los dos)//-->
-<!-- ========================================== -->
-<div class="row g-4">
+<div class="row g-4" id="contenedor-catalogo">
     <?php while ($row = $stmt->fetch(PDO::FETCH_ASSOC)): ?>
         <?php 
             extract($row); 
             $url_imagen = empty($imagen) ? "https://via.placeholder.com/400x300?text=Sin+Imagen" : $imagen; 
+            // Si la categoría viene vacía de la BD antigua, la asume por defecto
+            $cat = isset($categoria) && !empty($categoria) ? strtolower($categoria) : 'platos_principales';
         ?>
-        <div class="col-6 col-md-4 col-xl-3">
+        <!-- AÑADIMOS CLASE 'item-catalogo' Y ATRIBUTO 'data-categoria' -->
+        <div class="col-6 col-md-4 col-xl-3 item-catalogo" data-categoria="<?php echo htmlspecialchars($cat); ?>">
             <div class="card h-100 border-0 shadow">
                 <img src="<?php echo $url_imagen; ?>" class="card-img-top" alt="<?php echo htmlspecialchars($nombre); ?>" style="height: 160px; object-fit: cover;"> 
-                
                 
                 <div class="card-body d-flex flex-column">
                     <h6 class="card-title fw-bold text-dark text-uppercase small"><?php echo htmlspecialchars($nombre); ?></h6>
                     <p class="card-text text-muted flex-grow-1 small"><?php echo htmlspecialchars(substr($descripcion, 0, 60)) . "..."; ?></p>
                     
                     <div class="mb-3 mt-auto border-top pt-2">
-                        <span class="text-warning fw-bold fs-5">€<?php echo $precio; ?></span>
+                        <span class="text-warning fw-bold fs-5">€<?php echo number_format($precio, 2); ?></span>
                     </div>
                     
-                    <!-- ========================================== -->
-                    <!--// BOTONES (Cambián según el rol)        // -->
-                    <!-- ========================================== -->
                     <div class="d-flex gap-2">
                         <?php if($es_dueno): ?>
-                            <!-- Botones si es DUEÑO -->
                             <a href="index.php?action=ver&id=<?php echo $id; ?>" class="btn btn-outline-dark btn-sm flex-grow-1 fw-semibold">Ver</a>
                             <a href="index.php?action=editar&id=<?php echo $id; ?>" class="btn btn-dark btn-sm flex-grow-1 fw-semibold"><i class="fas fa-pen"></i></a>
                             <a href="index.php?action=borrar&id=<?php echo $id; ?>" class="btn btn-danger btn-sm flex-grow-1 fw-semibold"><i class="fas fa-trash"></i></a>
                         <?php else: ?>
-                            <!-- Botones si es CLIENTE -->
                             <a href="index.php?action=ver&id=<?php echo $id; ?>" class="btn btn-outline-dark btn-sm flex-grow-1 fw-semibold">Ver</a>
                             <button type="button" data-id="<?php echo $id; ?>" class="btn btn-warning btn-sm flex-grow-1 fw-semibold btn-add-cart">
                                 <i class="fas fa-cart-plus me-1"></i> Añadir
@@ -87,28 +83,19 @@ require_once 'layouts/layout_header.php';
     <?php endwhile; ?>
 </div>
 
-<!-- Script para sincronizar el numerito del carrito en este botón -->
 <script>
 setInterval(() => {
-    // Buscamos el badge del header (el que actualiza tu archivo main.js)
     const mainBadge = document.getElementById('cart-count-badge');
-    // Buscamos el badge de este botón grande
     const listBadge = document.getElementById('cart-count-badge-listado');
-    
     if(mainBadge && listBadge) {
-        // Si el del header es visible, copiamos su número y lo mostramos aquí
         if(mainBadge.style.display !== 'none') {
             listBadge.innerText = mainBadge.innerText;
             listBadge.style.display = 'inline';
         } else {
-            // Si el del header está oculto (porque es 0), ocultamos este también
             listBadge.style.display = 'none';
         }
     }
-}, 300); // Revisa cada 300 milisegundos para que parezca instantáneo
+}, 300);
 </script>
 
-<?php 
-// CARGAMOS EL FOOTER ELEGANTE SIEMPRE (Para los dos)
-require_once 'layouts/layout_footer.php'; 
-?>
+<?php require_once 'layouts/layout_footer.php'; ?>
