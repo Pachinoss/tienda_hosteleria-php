@@ -1,21 +1,3 @@
-/el_buen_gusto
-│
-├── /config
-│   └── database.php
-├── /models
-│   └── Producto.php
-├── /controllers
-│   └── ProductoController.php
-├── /views
-│   ├── layout_header.php
-│   ├── layout_footer.php
-│   ├── listar.php
-│   ├── ver.php
-│   ├── nuevo.php
-│   ├── editar.php
-│   └── borrar.php
-│
-└── index.php
 
 
 DEMO_HOSTELERIA/
@@ -37,9 +19,9 @@ DEMO_HOSTELERIA/
     │       ├── layout_footer.php
     │       └── layout_header.php
     ├── public/
-    │   ├── img/
-    │   ├── main.js
-    │   └── style.css
+    │   │   ├── img/
+    │   │   ├── main.js
+    │   │   └── style.css
     │   ├── borrar.php
     │   ├── editar.php
     │   ├── inicio.php
