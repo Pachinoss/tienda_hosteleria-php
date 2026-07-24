@@ -58,6 +58,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 })
                 .then(data => {
                     syncBadges(data.count);
+                    document.dispatchEvent(new CustomEvent('carrito-actualizado', { detail: { count: data.count } }));
                     
                     this.innerHTML = '<i class="fas fa-check"></i>';
                     this.classList.remove('disabled', 'btn-warning');
@@ -362,7 +363,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     // ========================================================
-    // 5. FORMULARIO DE SOPORTE (WEB3FORMS) SIN ALERTS
+    // 5. FORMULARIO DE SOPORTE (PROXY LOCAL)
     // ========================================================
     const formSoporte = document.getElementById('form-soporte');
     if (formSoporte) {
@@ -372,7 +373,6 @@ document.addEventListener("DOMContentLoaded", () => {
             e.preventDefault();
 
             const formData = new FormData(formSoporte);
-            formData.append("access_key", "2f6e93df-c573-4764-9783-0d0e8e8baa0f");
 
             const originalText = submitBtn.innerHTML;
             submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Enviando...';
@@ -390,7 +390,7 @@ document.addEventListener("DOMContentLoaded", () => {
             let autoCloseTimer;
 
             try {
-                const response = await fetch("https://api.web3forms.com/submit", {
+                const response = await fetch("index.php?action=soporte", {
                     method: "POST",
                     body: formData
                 });
@@ -399,13 +399,13 @@ document.addEventListener("DOMContentLoaded", () => {
 
                 if (modalSoporteInstance) modalSoporteInstance.hide();
 
-                if (response.ok) {
+                if (data.success) {
                     formSoporte.reset();
                     notifIcono.innerHTML = '<i class="fas fa-check-circle text-success" style="font-size: 4rem;"></i>';
                     notifMensaje.innerText = "¡Éxito! Tu mensaje ha sido enviado.";
                 } else {
                     notifIcono.innerHTML = '<i class="fas fa-times-circle text-danger" style="font-size: 4rem;"></i>';
-                    notifMensaje.innerText = "Error: " + data.message;
+                    notifMensaje.innerText = data.message || "Error al enviar el mensaje.";
                 }
 
             } catch (error) {
@@ -452,14 +452,74 @@ function limpiar() {
     document.getElementById('calc-display').value = '0'; 
 }
 
+function safeEvalMath(expr) {
+    expr = expr.replace(/\s/g, '');
+    if (!/^[\d+\-*/().]+$/.test(expr)) return NaN;
+
+    const tokens = [];
+    let i = 0;
+    while (i < expr.length) {
+        if ('+-*/()'.includes(expr[i])) {
+            tokens.push(expr[i]);
+            i++;
+        } else if (/\d/.test(expr[i]) || expr[i] === '.') {
+            let num = '';
+            while (i < expr.length && (/\d/.test(expr[i]) || expr[i] === '.')) { num += expr[i]; i++; }
+            tokens.push(parseFloat(num));
+        } else {
+            return NaN;
+        }
+    }
+
+    let pos = 0;
+    function peek() { return tokens[pos]; }
+    function consume() { return tokens[pos++]; }
+
+    function parseFactor() {
+        let t = peek();
+        if (typeof t === 'number') { consume(); return t; }
+        if (t === '(') {
+            consume();
+            let val = parseExpr();
+            if (peek() === ')') consume();
+            return val;
+        }
+        if (t === '-') { consume(); return -parseFactor(); }
+        return NaN;
+    }
+
+    function parseTerm() {
+        let val = parseFactor();
+        while (peek() === '*' || peek() === '/') {
+            let op = consume();
+            let right = parseFactor();
+            val = op === '*' ? val * right : val / right;
+        }
+        return val;
+    }
+
+    function parseExpr() {
+        let val = parseTerm();
+        while (peek() === '+' || peek() === '-') {
+            let op = consume();
+            let right = parseTerm();
+            val = op === '+' ? val + right : val - right;
+        }
+        return val;
+    }
+
+    let result = parseExpr();
+    return isFinite(result) ? result : NaN;
+}
+
 function calcular() {
     const display = document.getElementById('calc-display');
-    try { 
-        display.value = new Function('return ' + display.value)(); 
-    } 
-    catch(e) { 
-        display.value = 'Error'; 
-        setTimeout(limpiar, 1000); 
+    const result = safeEvalMath(display.value);
+    if (isFinite(result)) {
+        display.value = result;
+    } else {
+        display.value = 'Error';
+        setTimeout(limpiar, 1000);
     }
 }
 

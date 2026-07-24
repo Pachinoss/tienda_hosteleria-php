@@ -1,178 +1,4 @@
 <?php
-/**
- * Controlador y Vista del Modo Caja (POS)
- * Maneja tanto las peticiones AJAX en segundo plano como el renderizado de la interfaz HTML.
- */
-
-ob_start();
-
-if (isset($_GET['pos_action'])) {
-    require_once 'config/database.php';
-    require_once 'models/MesaModel.php';
-    require_once 'controllers/productoController.php';
-    
-    $database = new Database();
-    $db = $database->getConnection(); 
-
-    $mesaModel = new MesaModel($db);
-    $controller = new ProductoController();
-    $productoModel = $controller->getProducto();
-
-    /**
-     * ACCIÓN: Seleccionar Mesa
-     */
-    if ($_GET['pos_action'] == 'seleccionar_mesa') {
-        $mesa_id = $_GET['id'];
-        $stmt = $db->prepare("SELECT estado FROM mesas WHERE id = ?");
-        $stmt->execute([$mesa_id]);
-        if ($stmt->fetchColumn() == 'libre') {
-            $mesaModel->cambiarEstado($mesa_id, 'ocupada');
-        }
-        $_SESSION['mesa_id'] = $mesa_id; 
-        
-        ob_end_clean(); 
-        header('Content-Type: application/json');
-        echo json_encode(['success' => true]);
-        exit;
-    }
-
-    /**
-     * ACCIÓN: Liberar o Cobrar Mesa
-     */
-    if ($_GET['pos_action'] == 'liberar_mesa' || $_GET['pos_action'] == 'cobrar_mesa') {
-        $mesa_id = $_SESSION['mesa_id'] ?? null;
-        
-        ob_end_clean();
-        header('Content-Type: application/json');
-        
-        if ($mesa_id) {
-            $mesaModel->liberar($mesa_id);
-            unset($_SESSION['pedidos_mesas'][$mesa_id]);
-            unset($_SESSION['mesa_id']);
-            echo json_encode(['success' => true]);
-        } else {
-            echo json_encode(['success' => false, 'error' => 'No hay mesa seleccionada']);
-        }
-        exit;
-    }
-
-    /**
-     * ACCIÓN: Añadir a Mesa
-     */
-    if ($_GET['pos_action'] == 'add_a_mesa') {
-        $producto_id = $_GET['id'];
-        $mesa_id = $_SESSION['mesa_id'] ?? null;
-        
-        if (!$mesa_id) { 
-            ob_end_clean();
-            header('Content-Type: application/json');
-            echo json_encode(['error' => 'Selecciona mesa']); 
-            exit; 
-        }
-
-        $productoModel->id = $producto_id;
-        $productoModel->leerUno();
-
-        if (!isset($_SESSION['pedidos_mesas'][$mesa_id])) $_SESSION['pedidos_mesas'][$mesa_id] = array();
-
-        $found = false;
-        foreach ($_SESSION['pedidos_mesas'][$mesa_id] as $key => $item) {
-            if ($item['id'] == $producto_id) { 
-                $_SESSION['pedidos_mesas'][$mesa_id][$key]['cantidad']++; 
-                $found = true; 
-                break; 
-            }
-        }
-        
-        if (!$found) {
-            $_SESSION['pedidos_mesas'][$mesa_id][] = [
-                'id' => $producto_id, 
-                'nombre' => $productoModel->nombre, 
-                'precio' => $productoModel->precio, 
-                'cantidad' => 1
-            ];
-        }
-
-        $total_mesa = 0;
-        foreach ($_SESSION['pedidos_mesas'][$mesa_id] as $item) {
-            $total_mesa += ($item['precio'] * $item['cantidad']);
-        }
-        
-        $mesaModel->actualizarTotal($mesa_id, $total_mesa); 
-
-        ob_start();
-        foreach ($_SESSION['pedidos_mesas'][$mesa_id] as $item): ?>
-            <tr>
-                <td class="small ps-2"><?php echo htmlspecialchars($item['nombre']); ?></td>
-                <td class="text-center">x<?php echo $item['cantidad']; ?></td>
-                <td class="text-end pe-2">€<?php echo number_format($item['precio'] * $item['cantidad'], 2); ?></td>
-                <td class="text-center"><button class="btn btn-sm btn-outline-danger quitar-item" data-id="<?php echo $item['id']; ?>"><i class="fas fa-times"></i></button></td>
-            </tr>
-        <?php endforeach;
-        $ticket_html = ob_get_clean(); 
-        
-        ob_end_clean(); 
-        header('Content-Type: application/json');
-        echo json_encode(['ticket_html' => $ticket_html, 'total_mesa' => number_format($total_mesa, 2) ]);
-        exit;
-    }
-
-    /**
-     * ACCIÓN: Quitar de Mesa
-     */
-    if ($_GET['pos_action'] == 'quitar_de_mesa') {
-        $producto_id = $_GET['id'];
-        $mesa_id = $_SESSION['mesa_id'] ?? null;
-        
-        if ($mesa_id && isset($_SESSION['pedidos_mesas'][$mesa_id])) {
-            foreach ($_SESSION['pedidos_mesas'][$mesa_id] as $key => $item) {
-                if ($item['id'] == $producto_id) {
-                    if ($item['cantidad'] > 1) {
-                        $_SESSION['pedidos_mesas'][$mesa_id][$key]['cantidad']--; 
-                    } else {
-                        unset($_SESSION['pedidos_mesas'][$mesa_id][$key]);
-                    }
-                    break;
-                }
-            }
-            
-            $total_mesa = 0;
-            if (empty($_SESSION['pedidos_mesas'][$mesa_id])) {
-                unset($_SESSION['pedidos_mesas'][$mesa_id]);
-                $_SESSION['mesa_id'] = null; 
-            } else {
-                foreach ($_SESSION['pedidos_mesas'][$mesa_id] as $item) {
-                    $total_mesa += ($item['precio'] * $item['cantidad']); 
-                }
-            }
-            
-            $mesaModel->actualizarTotal($mesa_id, $total_mesa);
-
-            ob_start();
-            if (!empty($_SESSION['pedidos_mesas'][$mesa_id])) {
-                foreach ($_SESSION['pedidos_mesas'][$mesa_id] as $item): ?>
-                    <tr>
-                        <td class="small ps-2"><?php echo htmlspecialchars($item['nombre']); ?></td>
-                        <td class="text-center">x<?php echo $item['cantidad']; ?></td>
-                        <td class="text-end pe-2">€<?php echo number_format($item['precio'] * $item['cantidad'], 2); ?></td>
-                        <td class="text-center"><button class="btn btn-sm btn-outline-danger quitar-item" data-id="<?php echo $item['id']; ?>"><i class="fas fa-times"></i></button></td>
-                    </tr>
-                <?php endforeach;
-            } else {
-                echo '<tr><td colspan="4" class="text-center text-secondary small py-3">Mesa vacía</td></tr>';
-            }
-            $ticket_html = ob_get_clean();
-            
-            ob_end_clean();
-            header('Content-Type: application/json');
-            echo json_encode(['ticket_html' => $ticket_html, 'total_mesa' => number_format($total_mesa, 2)]);
-        }
-        exit;
-    }
-}
-
-ob_end_clean(); 
-
 require_once 'config/database.php';
 require_once 'models/MesaModel.php';
 require_once 'controllers/productoController.php';
@@ -221,10 +47,10 @@ $mesa_activa_id = $_SESSION['mesa_id'] ?? null;
             <div class="grid-productos">
                 <?php while ($row = $stmt->fetch(PDO::FETCH_ASSOC)): 
                     extract($row); 
-                    $url_imagen = empty($row['imagen']) ? "https://via.placeholder.com/400x300?text=Sin+Img" : $row['imagen']; 
+                    $url_imagen = empty($row['imagen']) ? "views/public/img/sin_imagen.svg" : $row['imagen']; 
                 ?>
-                    <div class="card card-caja" data-categoria="<?php echo strtolower($row['categoria']); ?>">
-                        <img src="<?php echo $url_imagen; ?>" class="card-img-top" alt="<?php echo htmlspecialchars($row['nombre']); ?>">
+                    <div class="card card-caja" data-categoria="<?php echo htmlspecialchars(strtolower($row['categoria'])); ?>">
+                        <img src="<?php echo htmlspecialchars($url_imagen); ?>" class="card-img-top" alt="<?php echo htmlspecialchars($row['nombre']); ?>">
                         <div class="card-body">
                             <p class="nombre card-title"><?php echo htmlspecialchars($row['nombre']); ?></p>
                             <div class="precio">€<?php echo number_format($row['precio'], 2); ?></div>
@@ -313,10 +139,10 @@ $mesa_activa_id = $_SESSION['mesa_id'] ?? null;
         <div class="col-mesas">
             <h6 class="text-uppercase text-warning text-center mb-3" style="letter-spacing:2px; font-size:0.8rem;"><i class="fas fa-chair me-1"></i> Mesas</h6>
             <?php while ($mesa = $stmtMesas->fetch(PDO::FETCH_ASSOC)): ?>
-                <div class="mesa-card <?php echo $mesa['estado']; ?> <?php echo ($mesa['id'] == $mesa_activa_id) ? 'seleccionada' : ''; ?>" data-id="<?php echo $mesa['id']; ?>">
-                    <p class="mesa-numero">Mesa <?php echo $mesa['numero']; ?></p>
+                <div class="mesa-card <?php echo htmlspecialchars($mesa['estado']); ?> <?php echo ($mesa['id'] == $mesa_activa_id) ? 'seleccionada' : ''; ?>" data-id="<?php echo htmlspecialchars($mesa['id']); ?>">
+                    <p class="mesa-numero">Mesa <?php echo htmlspecialchars($mesa['numero']); ?></p>
                     <p class="mesa-estado text-<?php echo $mesa['estado'] == 'libre' ? 'success' : 'danger'; ?>">
-                        <?php echo ucfirst($mesa['estado']); ?>
+                        <?php echo htmlspecialchars(ucfirst($mesa['estado'])); ?>
                     </p>
                     <?php if($mesa['estado'] == 'ocupada'): ?>
                         <p class="mesa-total">€<?php echo number_format($mesa['pedido_total'], 2); ?></p>

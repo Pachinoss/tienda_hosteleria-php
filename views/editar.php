@@ -2,7 +2,8 @@
 <div class="row justify-content-center">
     <div class="col-md-9">
         <h2 class="mb-4">Editar Plato</h2>
-        <form action="index.php?action=editar&id=<?php echo $this->producto->id; ?>" method="POST" class="bg-white p-4 shadow rounded">
+        <form action="index.php?action=editar&id=<?php echo htmlspecialchars($this->producto->id); ?>" method="POST" class="bg-white p-4 shadow rounded">
+            <input type="hidden" name="_token" value="<?php echo generarTokenCsrf(); ?>">
             <div class="mb-3">
                 <label class="form-label fw-bold">Categoría</label>
                 <select name="categoria" class="form-select" required>

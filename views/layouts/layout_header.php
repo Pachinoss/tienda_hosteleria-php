@@ -77,6 +77,16 @@ if(isset($_SESSION['carrito'])) {
         </div>
     </div>
 </nav>
+<?php 
+ $error_msg = obtenerError();
+if ($error_msg): ?>
+    <div class="container mt-3">
+        <div class="alert alert-danger alert-dismissible fade show"><?php echo htmlspecialchars($error_msg); ?>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    </div>
+<?php endif; ?>
+
 <?php if($mostrar_carrito): ?>
 <div class="container mt-5">
 <?php endif; ?>

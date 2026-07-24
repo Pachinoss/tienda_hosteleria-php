@@ -1,0 +1,14 @@
+# Proteger archivos sensibles
+<FilesMatch "\.(env|log)$">
+    Require all denied
+</FilesMatch>
+
+# Proteger directorios del sistema
+RedirectMatch 404 /\.git
+RedirectMatch 404 /config/
+RedirectMatch 404 /controllers/
+RedirectMatch 404 /models/
+RedirectMatch 404 /logs/
+
+# SEO Amigable (opcional)
+Options -Indexes

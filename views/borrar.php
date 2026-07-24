@@ -2,10 +2,11 @@
 <div class="row justify-content-center">
     <div class="col-md-6 text-center">
         <h2 class="text-danger">Confirmar Eliminación</h2>
-        <p>¿Estás seguro de que deseas eliminar el plato: <strong><?php echo $this->producto->nombre; ?></strong>?</p>
-        <img src="<?php echo $this->producto->imagen; ?>" class="img-thumbnail mb-3" style="max-height: 200px;">
+        <p>¿Estás seguro de que deseas eliminar el plato: <strong><?php echo htmlspecialchars($this->producto->nombre); ?></strong>?</p>
+        <img src="<?php echo htmlspecialchars($this->producto->imagen); ?>" class="img-thumbnail mb-3" style="max-height: 200px;">
         
-        <form action="index.php?action=borrar&id=<?php echo $this->producto->id; ?>" method="POST">
+        <form action="index.php?action=borrar&id=<?php echo htmlspecialchars($this->producto->id); ?>" method="POST">
+            <input type="hidden" name="_token" value="<?php echo generarTokenCsrf(); ?>">
             <button type="submit" class="btn btn-danger">Sí, Eliminar</button>
             <a href="index.php?action=listar" class="btn btn-secondary">Cancelar</a>        
         </form>

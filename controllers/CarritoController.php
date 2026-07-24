@@ -10,6 +10,25 @@ class CarritoController {
         $database = new Database();
         $this->db = $database->getConnection();
         $this->producto = new Producto($this->db);
+        $this->restaurarDeCookie();
+    }
+
+    private function guardarCookie() {
+        if (!empty($_SESSION['carrito'])) {
+            $data = json_encode($_SESSION['carrito']);
+            setcookie('carrito_backup', $data, time() + 86400 * 30, '/', '', false, true);
+        } else {
+            setcookie('carrito_backup', '', time() - 3600, '/');
+        }
+    }
+
+    private function restaurarDeCookie() {
+        if (empty($_SESSION['carrito']) && !empty($_COOKIE['carrito_backup'])) {
+            $data = json_decode($_COOKIE['carrito_backup'], true);
+            if (is_array($data)) {
+                $_SESSION['carrito'] = $data;
+            }
+        }
     }
 
     public function add($id) {
@@ -20,6 +39,14 @@ class CarritoController {
             if(!isset($_SESSION['carrito'])) { $_SESSION['carrito'] = array(); }
 
             if(isset($_SESSION['carrito'][$id])) {
+                if ($_SESSION['carrito'][$id]['cantidad'] >= 99) {
+                    if (isset($_GET['ajax'])) {
+                        echo json_encode(['count' => $this->contarItems(), 'error' => 'Máximo 99 unidades por producto']);
+                        exit;
+                    }
+                    header("Location: index.php?action=listar");
+                    exit;
+                }
                 $_SESSION['carrito'][$id]['cantidad']++;
             } else {
                 $_SESSION['carrito'][$id] = array(
@@ -30,16 +57,11 @@ class CarritoController {
                     'cantidad' => 1
                 );
             }
+            $this->guardarCookie();
         }
 
         if (isset($_GET['ajax'])) {
-            $cantidad_total = 0;
-            if(isset($_SESSION['carrito'])) {
-                foreach($_SESSION['carrito'] as $item) {
-                    $cantidad_total += $item['cantidad'];
-                }
-            }
-            echo json_encode(['count' => $cantidad_total]);
+            echo json_encode(['count' => $this->contarItems()]);
             exit;
         }
 
@@ -53,13 +75,25 @@ class CarritoController {
 
     public function eliminarDeCarrito($id) {
         if(isset($_SESSION['carrito'][$id])) { unset($_SESSION['carrito'][$id]); }
+        $this->guardarCookie();
         header("Location: index.php?action=verCarrito");
         exit;
     }
 
     public function vaciarCarrito() {
         unset($_SESSION['carrito']);
+        $this->guardarCookie();
         header("Location: index.php?action=verCarrito");
         exit;
+    }
+
+    private function contarItems() {
+        $total = 0;
+        if (isset($_SESSION['carrito'])) {
+            foreach ($_SESSION['carrito'] as $item) {
+                $total += $item['cantidad'];
+            }
+        }
+        return $total;
     }
 }

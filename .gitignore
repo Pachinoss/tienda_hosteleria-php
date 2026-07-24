@@ -1,0 +1,33 @@
+# Entorno
+.env
+.env.local
+.env.*.local
+
+# Dependencias (Composer)
+vendor/
+composer.lock
+
+# Archivos de base de datos (datos, no código)
+*.sql
+*.csv
+
+# Registros / Logs
+*.log
+logs/
+
+# Sistema Operativo
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# IDE / Editor
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+*.sublime-*
+
+# Node / Assets compilados (si aplica)
+node_modules/
+dist/

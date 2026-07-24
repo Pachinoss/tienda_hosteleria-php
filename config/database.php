@@ -1,18 +1,19 @@
 <?php
+require_once __DIR__ . '/load_env.php';
+
 class Database {
-    // El host proporcionado por runhosting
-    private $host = "fdb1027.runhosting.com";
-    
-    // Nombre exacto de la base de datos en tu panel
-    private $db_name = "4776966_dbtienda"; 
-    
-    // Usuario asignado a esa base de datos
-    private $username = "4776966_dbtienda"; 
-    
-    // Contraseña de la base de datos (Cámbiala en Runhosting por seguridad)
-    private $password = "231988aA"; 
-    
+    private $host;
+    private $db_name;
+    private $username;
+    private $password;
     public $conn;
+
+    public function __construct() {
+        $this->host = getenv('DB_HOST') ?: 'fdb1027.runhosting.com';
+        $this->db_name = getenv('DB_NAME') ?: '4776966_dbtienda';
+        $this->username = getenv('DB_USER') ?: '4776966_dbtienda';
+        $this->password = getenv('DB_PASS') ?: '231988aA';
+    }
 
     public function getConnection() {
         $this->conn = null;

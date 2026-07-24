@@ -3,6 +3,7 @@
     <div class="col-md-8">
         <h2 class="mb-4">Añadir Nuevo Plato</h2>
         <form action="index.php?action=nuevo" method="POST" class="bg-white p-4 shadow rounded">
+            <input type="hidden" name="_token" value="<?php echo generarTokenCsrf(); ?>">
             <div class="mb-3">
                 <label class="form-label fw-bold">Categoría</label>
                 <select name="categoria" class="form-select" required>

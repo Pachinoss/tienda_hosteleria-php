@@ -1,20 +1,25 @@
 <?php
+ini_set('session.cookie_httponly', 1);
+ini_set('session.use_only_cookies', 1);
+ini_set('display_errors', 0);
 session_start();
 
-ini_set('display_errors', 1);
-error_reporting(E_ALL);
-
-
-// Credenciales fijas del dueño
-define('USER_ADMIN', 'dueño');
-define('PASS_ADMIN', '1234');
+require_once 'config/load_env.php';
+require_once 'config/helpers.php';
 
 // Procesar Login
 if (isset($_POST['btn_login'])) {
-    if ($_POST['usuario'] === USER_ADMIN && $_POST['password'] === PASS_ADMIN) {
-        $_SESSION['logueado'] = true;
+    if (!validarTokenCsrf($_POST['_token'] ?? '')) {
+        $error_login = "Token de seguridad inválido";
     } else {
-        $error_login = "Usuario o contraseña incorrectos";
+        $admin_user = getenv('ADMIN_USER') ?: 'dueño';
+        $admin_pass = getenv('ADMIN_PASS') ?: '1234';
+
+        if ($_POST['usuario'] === $admin_user && hash_equals($admin_pass, $_POST['password'])) {
+            $_SESSION['logueado'] = true;
+        } else {
+            $error_login = "Usuario o contraseña incorrectos";
+        }
     }
 }
 
@@ -28,12 +33,27 @@ if (isset($_GET['action']) && $_GET['action'] == 'logout') {
 // Cargar controladores (Rutas relativas limpiadas para el hosting)
 require_once 'controllers/productoController.php';
 require_once 'controllers/CarritoController.php';
+require_once 'controllers/PosController.php';
 
  $controller = new ProductoController();
  $carritoController = new CarritoController();
+ $posController = new PosController();
 
  $action = isset($_GET['action']) ? $_GET['action'] : 'inicio'; 
  $id = isset($_GET['id']) ? $_GET['id'] : null;
+
+// Rutas AJAX del POS (antes de la vista HTML para evitar conflictos de salida)
+if ($action === 'modo_caja' && isset($_GET['pos_action'])) {
+    if (!isset($_SESSION['logueado'])) { header("Location: index.php"); exit; }
+
+    switch ($_GET['pos_action']) {
+        case 'seleccionar_mesa': $posController->seleccionarMesa(); break;
+        case 'liberar_mesa': $posController->liberarMesa(); break;
+        case 'cobrar_mesa': $posController->cobrarMesa(); break;
+        case 'add_a_mesa': $posController->addAMesa(); break;
+        case 'quitar_de_mesa': $posController->quitarDeMesa(); break;
+    }
+}
 
 switch ($action) {
     case 'inicio':
@@ -80,6 +100,41 @@ switch ($action) {
     case 'login':
         require_once 'views/login.php';
         break;
+
+    case 'soporte':
+        $nombre = $_POST['name'] ?? '';
+        $email = $_POST['email'] ?? '';
+        $mensaje = $_POST['message'] ?? '';
+
+        $web3forms_key = getenv('WEB3FORMS_KEY');
+        if ($web3forms_key) {
+            $ch = curl_init('https://api.web3forms.com/submit');
+            curl_setopt_array($ch, [
+                CURLOPT_POST => true,
+                CURLOPT_POSTFIELDS => http_build_query([
+                    'access_key' => $web3forms_key,
+                    'name' => $nombre,
+                    'email' => $email,
+                    'message' => $mensaje,
+                ]),
+                CURLOPT_RETURNTRANSFER => true,
+                CURLOPT_TIMEOUT => 15,
+            ]);
+            $response = curl_exec($ch);
+            $http_code = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+            curl_close($ch);
+
+            header('Content-Type: application/json');
+            if ($http_code === 200) {
+                echo json_encode(['success' => true]);
+            } else {
+                echo json_encode(['success' => false, 'message' => 'Error al enviar el mensaje']);
+            }
+        } else {
+            header('Content-Type: application/json');
+            echo json_encode(['success' => false, 'message' => 'Servicio no configurado']);
+        }
+        exit;
 
     default:
         require_once 'views/inicio.php';

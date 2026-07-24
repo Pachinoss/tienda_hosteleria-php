@@ -45,12 +45,12 @@ require_once 'views/layouts/layout_header.php';
     <?php while ($row = $stmt->fetch(PDO::FETCH_ASSOC)): ?>
         <?php 
             extract($row); 
-            $url_imagen = empty($imagen) ? "https://via.placeholder.com/400x300?text=Sin+Imagen" : $imagen; 
+            $url_imagen = empty($imagen) ? "views/public/img/sin_imagen.svg" : $imagen; 
             $cat = isset($categoria) && !empty($categoria) ? strtolower($categoria) : 'platos_principales';
         ?>
         <div class="col-6 col-md-4 col-xl-3 item-catalogo" data-categoria="<?php echo htmlspecialchars($cat); ?>">
             <div class="card h-100 border-0 shadow">
-                <img src="<?php echo $url_imagen; ?>" class="card-img-top" alt="<?php echo htmlspecialchars($nombre); ?>" style="height: 160px; object-fit: cover;"> 
+                <img src="<?php echo htmlspecialchars($url_imagen); ?>" class="card-img-top" alt="<?php echo htmlspecialchars($nombre); ?>" style="height: 160px; object-fit: cover;"> 
                 
                 <div class="card-body d-flex flex-column">
                     <h6 class="card-title fw-bold text-dark text-uppercase small"><?php echo htmlspecialchars($nombre); ?></h6>
@@ -62,12 +62,12 @@ require_once 'views/layouts/layout_header.php';
                     
                     <div class="d-flex gap-2">
                         <?php if($es_dueno): ?>
-                            <a href="index.php?action=ver&id=<?php echo $id; ?>" class="btn btn-outline-dark btn-sm flex-grow-1 fw-semibold">Ver</a>
-                            <a href="index.php?action=editar&id=<?php echo $id; ?>" class="btn btn-dark btn-sm flex-grow-1 fw-semibold"><i class="fas fa-pen"></i></a>
-                            <a href="index.php?action=borrar&id=<?php echo $id; ?>" class="btn btn-danger btn-sm flex-grow-1 fw-semibold"><i class="fas fa-trash"></i></a>
+                            <a href="index.php?action=ver&id=<?php echo htmlspecialchars($id); ?>" class="btn btn-outline-dark btn-sm flex-grow-1 fw-semibold">Ver</a>
+                            <a href="index.php?action=editar&id=<?php echo htmlspecialchars($id); ?>" class="btn btn-dark btn-sm flex-grow-1 fw-semibold"><i class="fas fa-pen"></i></a>
+                            <a href="index.php?action=borrar&id=<?php echo htmlspecialchars($id); ?>" class="btn btn-danger btn-sm flex-grow-1 fw-semibold"><i class="fas fa-trash"></i></a>
                         <?php else: ?>
-                            <a href="index.php?action=ver&id=<?php echo $id; ?>" class="btn btn-outline-dark btn-sm flex-grow-1 fw-semibold">Ver</a>
-                            <button type="button" data-id="<?php echo $id; ?>" class="btn btn-warning btn-sm flex-grow-1 fw-semibold btn-add-cart">
+                            <a href="index.php?action=ver&id=<?php echo htmlspecialchars($id); ?>" class="btn btn-outline-dark btn-sm flex-grow-1 fw-semibold">Ver</a>
+                            <button type="button" data-id="<?php echo htmlspecialchars($id); ?>" class="btn btn-warning btn-sm flex-grow-1 fw-semibold btn-add-cart">
                                 <i class="fas fa-cart-plus me-1"></i> Añadir
                             </button>
                         <?php endif; ?>
@@ -79,9 +79,9 @@ require_once 'views/layouts/layout_header.php';
 </div>
 
 <script>
-setInterval(() => {
-    const mainBadge = document.getElementById('cart-count-badge');
-    const listBadge = document.getElementById('cart-count-badge-listado');
+const listBadge = document.getElementById('cart-count-badge-listado');
+const mainBadge = document.getElementById('cart-count-badge');
+document.addEventListener('carrito-actualizado', () => {
     if(mainBadge && listBadge) {
         if(mainBadge.style.display !== 'none') {
             listBadge.innerText = mainBadge.innerText;
@@ -90,7 +90,7 @@ setInterval(() => {
             listBadge.style.display = 'none';
         }
     }
-}, 300);
+});
 </script>
 
 <?php require_once 'views/layouts/layout_footer.php'; ?>

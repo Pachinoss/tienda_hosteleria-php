@@ -11,6 +11,7 @@
                 <?php endif; ?>
                 
                 <form action="index.php?action=login" method="POST">
+                    <input type="hidden" name="_token" value="<?php echo generarTokenCsrf(); ?>">
                     <div class="mb-3">
                         <label class="form-label">Usuario</label>
                         <input type="text" name="usuario" class="form-control" required autofocus>

@@ -1,5 +1,4 @@
 <?php require_once 'views/layouts/layout_header.php'; ?>
-</div> 
 
 <div class="position-relative overflow-hidden mt-n4">
     <img src="https://images.unsplash.com/photo-1551504734-5ee1c4a1479b?q=80&w=2000&auto=format&fit=crop" class="w-100 vh-100 object-fit-cover" alt="Comida Colombiana">
@@ -46,11 +45,11 @@
                 </li>
                 <li class="mb-3 d-flex align-items-center text-muted">
                     <i class="fas fa-phone-alt text-warning me-3"></i>
-                    <span>+34 686 79 22 15</span>
+                    <a href="tel:+34686792215" class="text-muted text-decoration-none">+34 686 79 22 15</a>
                 </li>
                 <li class="mb-3 d-flex align-items-center text-muted">
                     <i class="fas fa-envelope text-warning me-3"></i>
-                    <span>joanpabloorozco@gmail.com</span>
+                    <a href="mailto:joanpabloorozco@gmail.com" class="text-muted text-decoration-none">joanpabloorozco@gmail.com</a>
                 </li>
                 <li class="d-flex align-items-center gap-3 mt-4">
                     <a href="https://www.tiktok.com/@elbuen_gusto0" target="_blank" class="text-muted fs-4 text-decoration-none"><i class="fab fa-tiktok"></i></a>

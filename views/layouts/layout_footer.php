@@ -1,4 +1,9 @@
+<?php
+ $current_action = isset($_GET['action']) ? $_GET['action'] : 'inicio';
+ $mostrar_footer_container = !in_array($current_action, ['inicio', 'login', 'logout']);
+if ($mostrar_footer_container): ?>
 </div> 
+<?php endif; ?>
 <br>
 <footer class="bg-dark text-white-50 pt-5 pb-2 small">
     <div class="container">
