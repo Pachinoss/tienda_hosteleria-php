@@ -1,0 +1,31 @@
+<?php require_once 'views/layouts/layout_header.php'; ?>
+<div class="row justify-content-center mt-5">
+    <div class="col-md-5">
+        <div class="card shadow border-0">
+            <div class="card-header bg-dark text-white text-center">
+                <h4 class="mb-0">Acceso Propietario</h4>
+            </div>
+            <div class="card-body p-4">
+                <?php if(isset($error_login)): ?>
+                    <div class="alert alert-danger"><?= $error_login ?></div>
+                <?php endif; ?>
+                
+                <form action="index.php?action=login" method="POST">
+                    <div class="mb-3">
+                        <label class="form-label">Usuario</label>
+                        <input type="text" name="usuario" class="form-control" required autofocus>
+                    </div>
+                    <div class="mb-4">
+                        <label class="form-label">Contraseña</label>
+                        <input type="password" name="password" class="form-control" required>
+                    </div>
+                    <button type="submit" name="btn_login" class="btn btn-warning w-100">Iniciar Sesión</button>
+                </form>
+                <div class="text-center mt-3">
+                    <a href="index.php" class="text-muted small">← Volver al menú público</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<?php require_once 'views/layouts/layout_footer.php'; ?>

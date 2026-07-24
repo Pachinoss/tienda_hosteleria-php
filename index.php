@@ -1,7 +1,9 @@
 <?php
 session_start();
+
 ini_set('display_errors', 1);
 error_reporting(E_ALL);
+
 
 // Credenciales fijas del dueño
 define('USER_ADMIN', 'dueño');
@@ -23,24 +25,21 @@ if (isset($_GET['action']) && $_GET['action'] == 'logout') {
     exit;
 }
 
-// Cargar controladores
-require_once 'tienda-hosteleria/controllers/productoController.php';
-require_once 'tienda-hosteleria/controllers/carritoController.php';
+// Cargar controladores (Rutas relativas limpiadas para el hosting)
+require_once 'controllers/productoController.php';
+require_once 'controllers/CarritoController.php';
 
  $controller = new ProductoController();
  $carritoController = new CarritoController();
 
-// CAMBIO AQUÍ: Por defecto carga 'inicio'
  $action = isset($_GET['action']) ? $_GET['action'] : 'inicio'; 
  $id = isset($_GET['id']) ? $_GET['id'] : null;
 
 switch ($action) {
-    // --- NUEVA PÁGINA PRINCIPAL ---
     case 'inicio':
-        require_once 'tienda-hosteleria/views/inicio.php';
+        require_once 'views/inicio.php';
         break;
 
-    // --- VISTAS PÚBLICAS (CUALQUIERA PUEDE VER) ---
     case 'listar':
         $controller->listar();
         break;
@@ -48,7 +47,6 @@ switch ($action) {
         $controller->ver($id);
         break;
 
-    // --- CARRITO (SOLO USUARIOS) ---
     case 'add':
         $carritoController->add($id);
         break;
@@ -62,7 +60,6 @@ switch ($action) {
         $carritoController->vaciarCarrito();
         break;
 
-    // --- VISTAS DEL DUEÑO (REQUIEREN LOGIN) ---
     case 'nuevo':
         if (!isset($_SESSION['logueado'])) { header("Location: index.php"); exit; }
         $controller->nuevo();
@@ -77,15 +74,14 @@ switch ($action) {
         break;
     case 'modo_caja':
         if (!isset($_SESSION['logueado'])) { header("Location: index.php"); exit; }
-        require_once 'tienda-hosteleria/views/modo_caja.php';
+        require_once 'views/modo_caja.php';
         break;
-    // --- LOGIN ---
+
     case 'login':
-        require_once 'tienda-hosteleria/views/login.php';
+        require_once 'views/login.php';
         break;
 
     default:
-        require_once 'tienda-hosteleria/views/inicio.php';
+        require_once 'views/inicio.php';
         break;
 }
-?>
