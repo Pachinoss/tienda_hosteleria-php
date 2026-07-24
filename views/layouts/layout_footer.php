@@ -30,7 +30,12 @@
                 <ul class="list-unstyled d-flex flex-column gap-2">
                     <li class="d-flex"><i class="fas fa-map-marker-alt text-warning me-2 mt-1"></i> C/ Halcón 38, Madrid</li>
                     <li class="d-flex align-items-center"><i class="fas fa-phone-alt text-warning me-2"></i> +34 686 79 22 15</li>
-                    <li class="d-flex align-items-center"><i class="fas fa-envelope text-warning me-2"></i> joanpabloorozco@gmail.com</li>
+                    <li class="d-flex align-items-center">
+                        <i class="fas fa-envelope text-warning me-2"></i> 
+                        <button type="button" class="btn btn-link text-white-50 p-0 text-decoration-none border-0 align-baseline text-start" data-bs-toggle="modal" data-bs-target="#modalSoporte">
+                            Contactar con soporte
+                        </button>
+                    </li>
                 </ul>
             </div>
 
@@ -51,6 +56,53 @@
         </div>
     </div>
 </footer>
+
+<!-- MODAL DE SOPORTE WEB3FORMS -->
+<div class="modal fade" id="modalSoporte" tabindex="-1" aria-labelledby="modalSoporteLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-warning shadow-lg">
+            <div class="modal-header bg-dark text-white border-bottom border-warning">
+                <h5 class="modal-title" id="modalSoporteLabel"><i class="fas fa-headset text-warning me-2"></i> Enviar Mensaje a Soporte</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body text-dark p-4">
+                <form id="form-soporte">
+                    <div class="mb-3">
+                        <label for="name" class="form-label fw-bold">Tu Nombre</label>
+                        <input type="text" class="form-control" name="name" required placeholder="Ej. Juan Pérez">
+                    </div>
+                    <div class="mb-3">
+                        <label for="email" class="form-label fw-bold">Tu Correo Electrónico</label>
+                        <input type="email" class="form-control" name="email" required placeholder="ejemplo@correo.com">
+                    </div>
+                    <div class="mb-4">
+                        <label for="message" class="form-label fw-bold">Mensaje</label>
+                        <textarea class="form-control" name="message" rows="4" required placeholder="¿En qué te podemos ayudar?"></textarea>
+                    </div>
+                    <div class="d-flex justify-content-end gap-2">
+                        <button type="button" class="btn btn-secondary fw-semibold" data-bs-dismiss="modal">Cancelar</button>
+                        <button type="submit" class="btn btn-warning fw-bold shadow-sm">
+                            <i class="fas fa-paper-plane me-1"></i> Enviar
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- NUEVO: MODAL DE NOTIFICACIÓN (Sustituye al Alert) -->
+<div class="modal fade" id="modalNotificacion" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+        <div class="modal-content text-center border-0 shadow-lg">
+            <div class="modal-body p-4">
+                <div id="notificacion-icono" class="mb-3"></div>
+                <h5 class="fw-bold text-dark mb-4" id="notificacion-mensaje"></h5>
+                <button type="button" class="btn btn-warning fw-bold px-4" data-bs-dismiss="modal">Aceptar</button>
+            </div>
+        </div>
+    </div>
+</div>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 <script src="views/public/main.js"></script>

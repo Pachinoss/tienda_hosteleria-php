@@ -68,7 +68,7 @@
         </button>
     </div>
 
-    <!-- VENTANA MODAL -->
+    <!-- VENTANA MODAL VACIAR CARRITO -->
     <div class="modal fade" id="modalVaciarCarrito" tabindex="-1" aria-labelledby="modalVaciarCarritoLabel" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content border-dark shadow-lg">

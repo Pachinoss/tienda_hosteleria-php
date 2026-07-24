@@ -4,8 +4,6 @@
  * Maneja tanto las peticiones AJAX en segundo plano como el renderizado de la interfaz HTML.
  */
 
-// Iniciar buffer de salida global. Esto atrapa cualquier espacio en blanco, BOM o error
-// residual generado por archivos incluidos (como database.php) antes de que corrompan el JSON.
 ob_start();
 
 if (isset($_GET['pos_action'])) {
@@ -22,7 +20,6 @@ if (isset($_GET['pos_action'])) {
 
     /**
      * ACCIÓN: Seleccionar Mesa
-     * Cambia el estado de una mesa a 'ocupada' y la asigna a la sesión actual.
      */
     if ($_GET['pos_action'] == 'seleccionar_mesa') {
         $mesa_id = $_GET['id'];
@@ -33,7 +30,6 @@ if (isset($_GET['pos_action'])) {
         }
         $_SESSION['mesa_id'] = $mesa_id; 
         
-        // Limpiar el buffer antes de imprimir JSON puro para asegurar respuesta válida
         ob_end_clean(); 
         header('Content-Type: application/json');
         echo json_encode(['success' => true]);
@@ -42,7 +38,6 @@ if (isset($_GET['pos_action'])) {
 
     /**
      * ACCIÓN: Liberar o Cobrar Mesa
-     * Finaliza la sesión de la mesa actual, borra los pedidos en caché y la marca como 'libre'.
      */
     if ($_GET['pos_action'] == 'liberar_mesa' || $_GET['pos_action'] == 'cobrar_mesa') {
         $mesa_id = $_SESSION['mesa_id'] ?? null;
@@ -63,7 +58,6 @@ if (isset($_GET['pos_action'])) {
 
     /**
      * ACCIÓN: Añadir a Mesa
-     * Agrega un producto al ticket de la mesa activa y recalcula los totales.
      */
     if ($_GET['pos_action'] == 'add_a_mesa') {
         $producto_id = $_GET['id'];
@@ -81,7 +75,6 @@ if (isset($_GET['pos_action'])) {
 
         if (!isset($_SESSION['pedidos_mesas'][$mesa_id])) $_SESSION['pedidos_mesas'][$mesa_id] = array();
 
-        // Buscar si el producto ya está en el ticket para aumentar la cantidad
         $found = false;
         foreach ($_SESSION['pedidos_mesas'][$mesa_id] as $key => $item) {
             if ($item['id'] == $producto_id) { 
@@ -91,7 +84,6 @@ if (isset($_GET['pos_action'])) {
             }
         }
         
-        // Si es nuevo en el ticket, se registra desde cero
         if (!$found) {
             $_SESSION['pedidos_mesas'][$mesa_id][] = [
                 'id' => $producto_id, 
@@ -101,7 +93,6 @@ if (isset($_GET['pos_action'])) {
             ];
         }
 
-        // Recalcular total acumulado
         $total_mesa = 0;
         foreach ($_SESSION['pedidos_mesas'][$mesa_id] as $item) {
             $total_mesa += ($item['precio'] * $item['cantidad']);
@@ -109,7 +100,6 @@ if (isset($_GET['pos_action'])) {
         
         $mesaModel->actualizarTotal($mesa_id, $total_mesa); 
 
-        // Generar el bloque HTML de la tabla temporalmente en un sub-buffer
         ob_start();
         foreach ($_SESSION['pedidos_mesas'][$mesa_id] as $item): ?>
             <tr>
@@ -119,9 +109,8 @@ if (isset($_GET['pos_action'])) {
                 <td class="text-center"><button class="btn btn-sm btn-outline-danger quitar-item" data-id="<?php echo $item['id']; ?>"><i class="fas fa-times"></i></button></td>
             </tr>
         <?php endforeach;
-        $ticket_html = ob_get_clean(); // Guardar el HTML generado
+        $ticket_html = ob_get_clean(); 
         
-        // Destruir el buffer principal de seguridad
         ob_end_clean(); 
         header('Content-Type: application/json');
         echo json_encode(['ticket_html' => $ticket_html, 'total_mesa' => number_format($total_mesa, 2) ]);
@@ -130,7 +119,6 @@ if (isset($_GET['pos_action'])) {
 
     /**
      * ACCIÓN: Quitar de Mesa
-     * Resta en 1 la cantidad de un producto o lo elimina por completo si llega a 0.
      */
     if ($_GET['pos_action'] == 'quitar_de_mesa') {
         $producto_id = $_GET['id'];
@@ -148,7 +136,6 @@ if (isset($_GET['pos_action'])) {
                 }
             }
             
-            // Recalcular y actualizar estado general
             $total_mesa = 0;
             if (empty($_SESSION['pedidos_mesas'][$mesa_id])) {
                 unset($_SESSION['pedidos_mesas'][$mesa_id]);
@@ -161,7 +148,6 @@ if (isset($_GET['pos_action'])) {
             
             $mesaModel->actualizarTotal($mesa_id, $total_mesa);
 
-            // Reconstruir visualmente la tabla del ticket
             ob_start();
             if (!empty($_SESSION['pedidos_mesas'][$mesa_id])) {
                 foreach ($_SESSION['pedidos_mesas'][$mesa_id] as $item): ?>
@@ -185,12 +171,7 @@ if (isset($_GET['pos_action'])) {
     }
 }
 
-// Limpiar el buffer inicial si la ejecución llega aquí (carga HTML normal, sin petición AJAX).
 ob_end_clean(); 
-
-// =========================================================================
-// RENDERIZADO DE LA INTERFAZ GRÁFICA (HTML)
-// =========================================================================
 
 require_once 'config/database.php';
 require_once 'models/MesaModel.php';
@@ -294,7 +275,6 @@ $mesa_activa_id = $_SESSION['mesa_id'] ?? null;
                 </span>
             </div>
 
-            <!-- BOTONES SEPARADOS: COBRAR (libera automáticamente) y LIBERAR MESA -->
             <div class="p-2 bg-dark border-top border-secondary d-flex gap-2">
                 <button type="button" id="btn-cobrar" class="btn btn-success flex-grow-1 fw-bold py-2 text-uppercase shadow-sm" style="font-size: 0.8rem;">
                     <i class="fas fa-cash-register me-1"></i> Cobrar
@@ -343,6 +323,35 @@ $mesa_activa_id = $_SESSION['mesa_id'] ?? null;
                     <?php endif; ?>
                 </div>
             <?php endwhile; ?>
+        </div>
+    </div>
+
+    <!-- MODAL DE CONFIRMACIÓN POS -->
+    <div class="modal fade" id="modalConfirmacionPos" tabindex="-1" aria-hidden="true" data-bs-backdrop="static">
+        <div class="modal-dialog modal-dialog-centered modal-sm">
+            <div class="modal-content text-center border-0 shadow-lg" style="background-color: #2c3e50; color: white;">
+                <div class="modal-body p-4">
+                    <i class="fas fa-question-circle text-warning mb-3" style="font-size: 3rem;"></i>
+                    <h5 class="fw-bold mb-3" id="texto-confirmacion-pos">¿Estás seguro?</h5>
+                    <div class="d-flex justify-content-center gap-2 mt-4">
+                        <button type="button" class="btn btn-outline-light px-3" data-bs-dismiss="modal">Cancelar</button>
+                        <button type="button" class="btn btn-warning px-3 fw-bold" id="btn-confirmar-accion-pos">Sí, proceder</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL DE NOTIFICACIÓN POS -->
+    <div class="modal fade" id="modalNotificacionPos" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-sm">
+            <div class="modal-content text-center border-0 shadow-lg" style="background-color: #2c3e50; color: white;">
+                <div class="modal-body p-4">
+                    <div id="notif-pos-icono" class="mb-3"></div>
+                    <h5 class="fw-bold mb-4" id="notif-pos-mensaje"></h5>
+                    <button type="button" class="btn btn-warning fw-bold px-4" data-bs-dismiss="modal">Aceptar</button>
+                </div>
+            </div>
         </div>
     </div>
 
