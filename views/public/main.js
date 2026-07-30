@@ -42,9 +42,10 @@ document.addEventListener("DOMContentLoaded", () => {
             e.stopImmediatePropagation();
             
             const id = this.getAttribute('data-id') || (new URL(this.href)).searchParams.get('id');
+            const mesa = this.getAttribute('data-mesa') || '';
             if(!id) return;
 
-            const url = `index.php?action=add&id=${id}&ajax=true`;
+            const url = `index.php?action=add&id=${id}&ajax=true${mesa ? '&mesa=' + mesa : ''}`;
             const originalHtml = this.innerHTML;
             const originalClass = this.className;
             

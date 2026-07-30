@@ -6,7 +6,7 @@
     <div class="alert alert-dark text-center border border-warning">
         <i class="fas fa-shopping-cart fs-1 text-muted d-block mb-3"></i>
         <h4 class="text-dark">Tu carrito está vacío</h4>
-        <a href="index.php?action=listar" class="btn btn-warning mt-3 fw-semibold text-uppercase">Ver Menú</a>
+            <a href="<?php echo (isset($_SESSION['mesa_cliente']) ? 'index.php?mesa=' . $_SESSION['mesa_cliente'] . '&amp;action=listar' : 'index.php?action=listar'); ?>" class="btn btn-warning mt-3 fw-semibold text-uppercase">Ver Menú</a>
     </div>
 <?php else: ?>
     <div class="table-responsive bg-white shadow rounded">
@@ -29,13 +29,13 @@
                     $total_general += $subtotal;
                 ?>
                     <tr class="align-middle">
-                        <td><img src="<?php echo $item['imagen']; ?>" class="img-fluid rounded" style="width: 50px; height: 50px; object-fit: cover;" alt=""></td>
+                        <td><img src="<?php echo htmlspecialchars(obtenerUrlImagen($item['imagen'])); ?>" class="img-fluid rounded" style="width: 50px; height: 50px; object-fit: cover;" alt="<?php echo htmlspecialchars($item['nombre']); ?>" loading="lazy">
                         <td class="fw-bold text-dark"><?php echo htmlspecialchars($item['nombre']); ?></td>
                         <td class="text-muted">€<?php echo number_format($item['precio'], 2); ?></td>
                         <td class="text-center fs-5 fw-bold text-dark"><?php echo $item['cantidad']; ?></td>
                         <td class="text-warning fw-bold fs-5">€<?php echo number_format($subtotal, 2); ?></td>
                         <td class="text-center">
-                            <a href="index.php?action=eliminarDeCarrito&id=<?php echo $item['id']; ?>" class="btn btn-outline-danger btn-sm" title="Eliminar">
+                            <a href="<?php echo (isset($_SESSION['mesa_cliente']) ? 'index.php?mesa=' . $_SESSION['mesa_cliente'] . '&amp;action=eliminarDeCarrito&amp;id=' : 'index.php?action=eliminarDeCarrito&id='); ?><?php echo $item['id']; ?>" class="btn btn-outline-danger btn-sm" title="Eliminar">
                                 <i class="fas fa-trash"></i>
                             </a>
                         </td>
@@ -54,13 +54,9 @@
 
     <div class="d-flex justify-content-between align-items-center mt-4">
         <div class="d-flex gap-2">
-            <a href="index.php?action=listar" class="btn btn-outline-dark fw-semibold">
+            <a href="<?php echo (isset($_SESSION['mesa_cliente']) ? 'index.php?mesa=' . $_SESSION['mesa_cliente'] . '&amp;action=listar' : 'index.php?action=listar'); ?>" class="btn btn-outline-dark fw-semibold">
                 <i class="fas fa-arrow-left me-1"></i> Seguir Comprando
             </a>
-            
-            <button type="button" class="btn btn-outline-danger fw-semibold" data-bs-toggle="modal" data-bs-target="#modalVaciarCarrito">
-                <i class="fas fa-trash me-1"></i> Vaciar Carrito
-            </button>
         </div>
         
         <button id="btn-confirmar-pedido" class="btn btn-warning btn-lg text-uppercase fw-bold shadow">
@@ -87,7 +83,7 @@
                     <button type="button" class="btn btn-outline-dark px-4 fw-semibold" data-bs-dismiss="modal">
                         No, cancelar
                     </button>
-                    <a href="index.php?action=vaciarCarrito" class="btn btn-danger px-4 fw-semibold">
+                    <a href="<?php echo (isset($_SESSION['mesa_cliente']) ? 'index.php?mesa=' . $_SESSION['mesa_cliente'] . '&amp;action=vaciarCarrito' : 'index.php?action=vaciarCarrito'); ?>" class="btn btn-danger px-4 fw-semibold">
                         Sí, vaciar todo
                     </a>
                 </div>

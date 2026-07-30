@@ -2,7 +2,7 @@
 <div class="row justify-content-center">
     <div class="col-md-8">
         <div class="card shadow">
-                <img src="<?php echo htmlspecialchars($this->producto->imagen); ?>" class="card-img-top img-fluid" style="max-height: 450px; width: 100%; object-fit: contain; background-color: #f4f6f9;" alt="Imagen del plato">            
+                <img src="<?php echo htmlspecialchars(obtenerUrlImagen($this->producto->imagen)); ?>" class="card-img-top img-fluid" style="max-height: 450px; width: 100%; object-fit: contain; background-color: #f4f6f9;" alt="<?php echo htmlspecialchars($this->producto->nombre); ?>" loading="lazy">            
                 <div class="card-body text-center">
                 <h2 class="card-title"><?php echo htmlspecialchars($this->producto->nombre); ?></h2>
                 <p class="card-text lead fs-5"><?php echo htmlspecialchars($this->producto->descripcion); ?></p>

@@ -47,10 +47,10 @@ $mesa_activa_id = $_SESSION['mesa_id'] ?? null;
             <div class="grid-productos">
                 <?php while ($row = $stmt->fetch(PDO::FETCH_ASSOC)): 
                     extract($row); 
-                    $url_imagen = empty($row['imagen']) ? "views/public/img/sin_imagen.svg" : $row['imagen']; 
+                    $url_imagen = obtenerUrlImagen($row['imagen']); 
                 ?>
                     <div class="card card-caja" data-categoria="<?php echo htmlspecialchars(strtolower($row['categoria'])); ?>">
-                        <img src="<?php echo htmlspecialchars($url_imagen); ?>" class="card-img-top" alt="<?php echo htmlspecialchars($row['nombre']); ?>">
+                        <img src="<?php echo htmlspecialchars($url_imagen); ?>" class="card-img-top" alt="<?php echo htmlspecialchars($row['nombre']); ?>" loading="lazy">
                         <div class="card-body">
                             <p class="nombre card-title"><?php echo htmlspecialchars($row['nombre']); ?></p>
                             <div class="precio">€<?php echo number_format($row['precio'], 2); ?></div>

@@ -7,7 +7,7 @@
         <h1 class="display-1 fw-bold">El Buen Gusto</h1>
         <div class="bg-warning mx-auto my-4" style="width: 80px; height: 4px;"></div>
         <p class="lead fw-light mb-4">Sabores auténticos, recetas heredadas y la pasión por la buena mesa se unen en cada uno de nuestros platos.</p>
-        <a href="index.php?action=listar" class="btn btn-outline-light btn-lg px-5 text-uppercase fw-semibold shadow-lg">
+        <a href="<?php echo (isset($_SESSION['mesa_cliente']) ? 'index.php?mesa=' . $_SESSION['mesa_cliente'] . '&amp;action=listar' : 'index.php?action=listar'); ?>" class="btn btn-outline-light btn-lg px-5 text-uppercase fw-semibold shadow-lg">
             Ver Nuestra Carta
         </a>
         <a href="#nosotros" class="position-absolute bottom-0 text-white mb-4 text-decoration-none">

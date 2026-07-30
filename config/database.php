@@ -8,17 +8,20 @@ class Database {
     private $password;
     public $conn;
 
+    private $port;
+
     public function __construct() {
-        $this->host = getenv('DB_HOST') ?: 'fdb1027.runhosting.com';
-        $this->db_name = getenv('DB_NAME') ?: '4776966_dbtienda';
-        $this->username = getenv('DB_USER') ?: '4776966_dbtienda';
-        $this->password = getenv('DB_PASS') ?: '231988aA';
+        $this->host = getenv('DB_HOST') ?: '127.0.0.1';
+        $this->port = getenv('DB_PORT') ?: '3307';
+        $this->db_name = getenv('DB_NAME') ?: 'db_tienda';
+        $this->username = getenv('DB_USER') ?: 'root';
+        $this->password = getenv('DB_PASS') ?: '';
     }
 
     public function getConnection() {
         $this->conn = null;
         try {
-            $this->conn = new PDO("mysql:host=" . $this->host . ";dbname=" . $this->db_name, $this->username, $this->password);
+            $this->conn = new PDO("mysql:host=" . $this->host . ";port=" . $this->port . ";dbname=" . $this->db_name, $this->username, $this->password);
             $this->conn->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
             $this->conn->exec("set names utf8");
         } catch(PDOException $exception) {

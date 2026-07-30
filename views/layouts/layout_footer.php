@@ -22,11 +22,12 @@ if ($mostrar_footer_container): ?>
 
             <div class="col-6 col-lg-2">
                 <h6 class="text-warning text-uppercase fw-bold mb-3" style="letter-spacing: 2px;">Menú</h6>
+                <?php $mesa_cliente = $_SESSION['mesa_cliente'] ?? null; ?>
                 <ul class="list-unstyled d-flex flex-column gap-2">
-                    <li><a href="index.php" class="text-decoration-none text-white-50">Inicio</a></li>
-                    <li><a href="index.php?action=listar" class="text-decoration-none text-white-50">Nuestra Carta</a></li>
-                    <li><a href="index.php#nosotros" class="text-decoration-none text-white-50">Nosotros</a></li>
-                    <li><a href="index.php#contacto" class="text-decoration-none text-white-50">Contacto</a></li>
+                    <li><a href="<?php echo $mesa_cliente ? 'index.php?mesa=' . $mesa_cliente : 'index.php'; ?>" class="text-decoration-none text-white-50">Inicio</a></li>
+                    <li><a href="<?php echo $mesa_cliente ? 'index.php?mesa=' . $mesa_cliente . '&amp;action=listar' : 'index.php?action=listar'; ?>" class="text-decoration-none text-white-50">Nuestra Carta</a></li>
+                    <li><a href="<?php echo $mesa_cliente ? 'index.php?mesa=' . $mesa_cliente . '#nosotros' : 'index.php#nosotros'; ?>" class="text-decoration-none text-white-50">Nosotros</a></li>
+                    <li><a href="<?php echo $mesa_cliente ? 'index.php?mesa=' . $mesa_cliente . '#contacto' : 'index.php#contacto'; ?>" class="text-decoration-none text-white-50">Contacto</a></li>
                 </ul>
             </div>
 

@@ -36,6 +36,10 @@ class CarritoController {
             $this->producto->id = $id;
             $this->producto->leerUno();
 
+            if (isset($_GET['mesa'])) {
+                $_SESSION['mesa_cliente'] = intval($_GET['mesa']);
+            }
+
             if(!isset($_SESSION['carrito'])) { $_SESSION['carrito'] = array(); }
 
             if(isset($_SESSION['carrito'][$id])) {
@@ -44,7 +48,8 @@ class CarritoController {
                         echo json_encode(['count' => $this->contarItems(), 'error' => 'Máximo 99 unidades por producto']);
                         exit;
                     }
-                    header("Location: index.php?action=listar");
+                    $sufijo = $_SESSION['mesa_cliente'] ? '&mesa=' . $_SESSION['mesa_cliente'] : '';
+                    header("Location: index.php?action=listar" . $sufijo);
                     exit;
                 }
                 $_SESSION['carrito'][$id]['cantidad']++;
@@ -65,26 +70,29 @@ class CarritoController {
             exit;
         }
 
-        header("Location: index.php?action=listar");
+        $sufijo = $_SESSION['mesa_cliente'] ? '&mesa=' . $_SESSION['mesa_cliente'] : '';
+        header("Location: index.php?action=listar" . $sufijo);
         exit;
-    }
-
-    public function verCarrito() {
-        require_once 'views/cliente/carrito.php';
     }
 
     public function eliminarDeCarrito($id) {
         if(isset($_SESSION['carrito'][$id])) { unset($_SESSION['carrito'][$id]); }
         $this->guardarCookie();
-        header("Location: index.php?action=verCarrito");
+        $sufijo = $_SESSION['mesa_cliente'] ? '&mesa=' . $_SESSION['mesa_cliente'] : '';
+        header("Location: index.php?action=verCarrito" . $sufijo);
         exit;
     }
 
     public function vaciarCarrito() {
         unset($_SESSION['carrito']);
         $this->guardarCookie();
-        header("Location: index.php?action=verCarrito");
+        $sufijo = $_SESSION['mesa_cliente'] ? '&mesa=' . $_SESSION['mesa_cliente'] : '';
+        header("Location: index.php?action=verCarrito" . $sufijo);
         exit;
+    }
+
+    public function verCarrito() {
+        require_once 'views/cliente/carrito.php';
     }
 
     private function contarItems() {

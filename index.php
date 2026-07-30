@@ -1,7 +1,12 @@
 <?php
+if (in_array($_SERVER['REMOTE_ADDR'] ?? '', ['127.0.0.1', '::1', 'localhost'])) {
+    ini_set('display_errors', 1);
+    error_reporting(E_ALL);
+} else {
+    ini_set('display_errors', 0);
+}
 ini_set('session.cookie_httponly', 1);
 ini_set('session.use_only_cookies', 1);
-ini_set('display_errors', 0);
 session_start();
 
 require_once 'config/load_env.php';
@@ -38,6 +43,10 @@ require_once 'controllers/PosController.php';
  $controller = new ProductoController();
  $carritoController = new CarritoController();
  $posController = new PosController();
+
+if (isset($_GET['mesa'])) {
+    $_SESSION['mesa_cliente'] = intval($_GET['mesa']);
+}
 
  $action = isset($_GET['action']) ? $_GET['action'] : 'inicio'; 
  $id = isset($_GET['id']) ? $_GET['id'] : null;
@@ -95,6 +104,11 @@ switch ($action) {
     case 'modo_caja':
         if (!isset($_SESSION['logueado'])) { header("Location: index.php"); exit; }
         require_once 'views/modo_caja.php';
+        break;
+
+    case 'generar_qrs':
+        if (!isset($_SESSION['logueado'])) { header("Location: index.php"); exit; }
+        require_once 'views/generar_qrs.php';
         break;
 
     case 'login':

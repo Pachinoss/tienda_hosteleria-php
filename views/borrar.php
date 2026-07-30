@@ -3,7 +3,7 @@
     <div class="col-md-6 text-center">
         <h2 class="text-danger">Confirmar Eliminación</h2>
         <p>¿Estás seguro de que deseas eliminar el plato: <strong><?php echo htmlspecialchars($this->producto->nombre); ?></strong>?</p>
-        <img src="<?php echo htmlspecialchars($this->producto->imagen); ?>" class="img-thumbnail mb-3" style="max-height: 200px;">
+        <img src="<?php echo htmlspecialchars(obtenerUrlImagen($this->producto->imagen)); ?>" class="img-thumbnail mb-3" style="max-height: 200px;" alt="<?php echo htmlspecialchars($this->producto->nombre); ?>" loading="lazy">
         
         <form action="index.php?action=borrar&id=<?php echo htmlspecialchars($this->producto->id); ?>" method="POST">
             <input type="hidden" name="_token" value="<?php echo generarTokenCsrf(); ?>">

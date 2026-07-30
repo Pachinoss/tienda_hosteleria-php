@@ -2,8 +2,9 @@
 <div class="row justify-content-center">
     <div class="col-md-9">
         <h2 class="mb-4">Editar Plato</h2>
-        <form action="index.php?action=editar&id=<?php echo htmlspecialchars($this->producto->id); ?>" method="POST" class="bg-white p-4 shadow rounded">
+        <form action="index.php?action=editar&id=<?php echo htmlspecialchars($this->producto->id); ?>" method="POST" enctype="multipart/form-data" class="bg-white p-4 shadow rounded">
             <input type="hidden" name="_token" value="<?php echo generarTokenCsrf(); ?>">
+            <input type="hidden" name="imagen_actual" value="<?php echo htmlspecialchars($this->producto->imagen); ?>">
             <div class="mb-3">
                 <label class="form-label fw-bold">Categoría</label>
                 <select name="categoria" class="form-select" required>
@@ -28,8 +29,15 @@
                 <input type="number" step="0.01" name="precio" class="form-control" value="<?php echo $this->producto->precio; ?>" required>
             </div>
             <div class="mb-3">
-                <label class="form-label fw-bold">URL de la Imagen</label>
-                <input type="text" name="imagen" class="form-control" value="<?php echo htmlspecialchars($this->producto->imagen); ?>">
+                <label class="form-label fw-bold">Imagen Actual</label>
+                <div>
+                    <img src="<?php echo htmlspecialchars(obtenerUrlImagen($this->producto->imagen)); ?>" class="img-thumbnail" style="max-height: 120px;" alt="Imagen actual">
+                </div>
+            </div>
+            <div class="mb-3">
+                <label class="form-label fw-bold">Cambiar Imagen (opcional)</label>
+                <input type="file" name="imagen" class="form-control" accept="image/jpeg,image/png,image/webp,image/gif">
+                <small class="text-muted">Formatos: JPG, PNG, WEBP, GIF. Máx 5MB. Se optimizará automáticamente.</small>
             </div>
             <div class="mt-4">
                 <button type="submit" class="btn btn-warning fw-bold">Actualizar Plato</button>

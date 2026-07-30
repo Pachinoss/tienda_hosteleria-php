@@ -2,6 +2,8 @@
  $current_action = isset($_GET['action']) ? $_GET['action'] : 'inicio';
  $mostrar_carrito = !in_array($current_action, ['inicio', 'login', 'logout']);
  $cantidad_carrito = 0;
+ $mesa_cliente = $_SESSION['mesa_cliente'] ?? null;
+ $url_base_mesa = $mesa_cliente ? 'index.php?mesa=' . $mesa_cliente . '&amp;action=' : 'index.php?action=';
 if(isset($_SESSION['carrito'])) {
     foreach($_SESSION['carrito'] as $item) {
         $cantidad_carrito += $item['cantidad'];
@@ -38,22 +40,32 @@ if(isset($_SESSION['carrito'])) {
         <div class="collapse navbar-collapse" id="navbarNav">
             <ul class="navbar-nav ms-auto align-items-center gap-2">
                 
+                <?php if ($mesa_cliente): ?>
+                    <li class="nav-item">
+                        <span class="nav-link text-warning fw-bold small text-uppercase">
+                            <i class="fas fa-chair me-1"></i> Mesa <?php echo $mesa_cliente; ?>
+                        </span>
+                    </li>
+                <?php endif; ?>
                 <li class="nav-item">
-                    <a class="nav-link text-white-50 text-uppercase fw-semibold small <?php echo ($current_action == 'inicio') ? 'active text-white' : ''; ?>" href="index.php">Inicio</a>
+                    <a class="nav-link text-white-50 text-uppercase fw-semibold small <?php echo ($current_action == 'inicio') ? 'active text-white' : ''; ?>" href="<?php echo $mesa_cliente ? 'index.php?mesa=' . $mesa_cliente : 'index.php'; ?>">Inicio</a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link text-white-50 text-uppercase fw-semibold small <?php echo ($current_action == 'listar') ? 'active text-white' : ''; ?>" href="index.php?action=listar">Menú</a>
+                    <a class="nav-link text-white-50 text-uppercase fw-semibold small <?php echo ($current_action == 'listar') ? 'active text-white' : ''; ?>" href="<?php echo $url_base_mesa; ?>listar">Menú</a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link text-white-50 text-uppercase fw-semibold small" href="index.php#nosotros">Nosotros</a>
+                    <a class="nav-link text-white-50 text-uppercase fw-semibold small" href="<?php echo $mesa_cliente ? 'index.php?mesa=' . $mesa_cliente . '#nosotros' : 'index.php#nosotros'; ?>">Nosotros</a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link text-white-50 text-uppercase fw-semibold small" href="index.php#contacto">Contacto</a>
+                    <a class="nav-link text-white-50 text-uppercase fw-semibold small" href="<?php echo $mesa_cliente ? 'index.php?mesa=' . $mesa_cliente . '#contacto' : 'index.php#contacto'; ?>">Contacto</a>
                 </li>
 
                 <?php if(isset($_SESSION['logueado']) && $_SESSION['logueado'] == true): ?>
                     <li class="nav-item ms-2">
                         <a href="index.php?action=nuevo" class="btn btn-warning btn-sm fw-semibold shadow-sm"><i class="fas fa-plus me-1"></i>Añadir</a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="index.php?action=generar_qrs" class="nav-link text-white-50 small"><i class="fas fa-qrcode"></i></a>
                     </li>
                     <li class="nav-item">
                         <a href="index.php?action=logout" class="nav-link text-warning small">Salir</a>
@@ -65,7 +77,7 @@ if(isset($_SESSION['carrito'])) {
 
                     <?php if($mostrar_carrito): ?>
                         <li class="nav-item">
-                            <a class="nav-link text-warning fs-5 position-relative" href="index.php?action=verCarrito">
+                            <a class="nav-link text-warning fs-5 position-relative" href="<?php echo $url_base_mesa; ?>verCarrito">
                                 <i class="fas fa-shopping-bag"></i>
                                 <span id="cart-count-badge" class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-warning text-dark" style="display: <?= $cantidad_carrito > 0 ? 'inline' : 'none' ?>;"><?= $cantidad_carrito ?></span>
                             </a>

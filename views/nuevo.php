@@ -2,7 +2,7 @@
 <div class="row justify-content-center">
     <div class="col-md-8">
         <h2 class="mb-4">Añadir Nuevo Plato</h2>
-        <form action="index.php?action=nuevo" method="POST" class="bg-white p-4 shadow rounded">
+        <form action="index.php?action=nuevo" method="POST" enctype="multipart/form-data" class="bg-white p-4 shadow rounded">
             <input type="hidden" name="_token" value="<?php echo generarTokenCsrf(); ?>">
             <div class="mb-3">
                 <label class="form-label fw-bold">Categoría</label>
@@ -28,8 +28,14 @@
                 <input type="number" step="0.01" name="precio" class="form-control" required>
             </div>
             <div class="mb-3">
-                <label class="form-label fw-bold">URL de la Imagen</label>
-                <input type="text" name="imagen" class="form-control" placeholder="https://...">
+                <label class="form-label fw-bold">Imagen del Plato</label>
+                <input type="file" name="imagen" class="form-control" accept="image/jpeg,image/png,image/webp,image/gif">
+                <small class="text-muted">Formatos: JPG, PNG, WEBP, GIF. Máx 5MB. Se optimizará automáticamente.</small>
+            </div>
+            <div class="mb-3">
+                <label class="form-label fw-bold">O URL externa (opcional)</label>
+                <input type="text" name="imagen_url" class="form-control" placeholder="https://...">
+                <small class="text-muted">Si no subes archivo, puedes poner una URL.</small>
             </div>
             <div class="mt-4">
                 <button type="submit" class="btn btn-success fw-bold">Guardar Plato</button>
