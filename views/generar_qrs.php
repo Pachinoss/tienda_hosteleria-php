@@ -46,7 +46,7 @@ if (!$db) {
             </div>
 
             <div class="alert alert-info mt-4">
-                <i class="fas fa-info-circle me-2"></i> Los clientes que accedan con <code>?mesa=N</code> verán su número de mesa en la barra superior y los enlaces mantendrán la mesa seleccionada.
+                <i class="fas fa-info-circle me-2"></i> Los clientes que accedan con <code>"?mesa=N"</code> verán su número de mesa en la barra superior y los enlaces mantendrán la mesa seleccionada.
             </div>
         <?php endif; ?>
 
