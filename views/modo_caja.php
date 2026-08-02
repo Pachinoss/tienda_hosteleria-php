@@ -1,5 +1,9 @@
 <?php
 if (session_status() === PHP_SESSION_NONE) session_start();
+if (!isset($_SESSION['logueado']) || $_SESSION['logueado'] !== true) {
+    header("Location: index.php");
+    exit;
+}
 $BASE_DIR = dirname(__DIR__);
 require_once $BASE_DIR . '/config/load_env.php';
 require_once $BASE_DIR . '/config/helpers.php';

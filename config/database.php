@@ -11,10 +11,10 @@ class Database {
     private $port;
 
     public function __construct() {
-        $this->host = getenv('DB_HOST') ?: 'localhost';
-        $this->port = getenv('DB_PORT') ?: '3307';
-        $this->db_name = getenv('DB_NAME') ?: 'db_tienda';
-        $this->username = getenv('DB_USER') ?: 'root';
+        $this->host = getenv('DB_HOST') ?: 'fdb1027.runhosting.com';
+        $this->port = getenv('DB_PORT') ?: '3306';
+        $this->db_name = getenv('DB_NAME') ?: '4776966_dbtienda';
+        $this->username = getenv('DB_USER') ?: '4776966_dbtienda';
         $this->password = getenv('DB_PASS') ?: '231988aA';
     }
 

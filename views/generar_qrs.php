@@ -1,4 +1,11 @@
-<?php require_once 'views/layouts/layout_header.php'; ?>
+<?php
+if (session_status() === PHP_SESSION_NONE) session_start();
+if (!isset($_SESSION['logueado']) || $_SESSION['logueado'] !== true) {
+    header("Location: index.php");
+    exit;
+}
+require_once 'views/layouts/layout_header.php';
+?>
 <?php
 require_once 'config/database.php';
 $db = (new Database())->getConnection();

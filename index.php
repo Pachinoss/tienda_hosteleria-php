@@ -1,15 +1,23 @@
 <?php
-if (in_array($_SERVER['REMOTE_ADDR'] ?? '', ['127.0.0.1', '::1', 'localhost'])) {
+require_once __DIR__ . '/config/load_env.php';
+
+$app_env = getenv('APP_ENV') ?: 'production';
+
+if ($app_env === 'development') {
     ini_set('display_errors', 1);
     error_reporting(E_ALL);
 } else {
     ini_set('display_errors', 0);
+    error_reporting(E_ERROR | E_PARSE);
 }
 ini_set('session.cookie_httponly', 1);
 ini_set('session.use_only_cookies', 1);
+ini_set('session.use_strict_mode', 1);
+if ($app_env === 'production') {
+    ini_set('session.cookie_secure', 1);
+    session_regenerate_id(true);
+}
 session_start();
-
-require_once 'config/load_env.php';
 require_once 'config/helpers.php';
 
 // Procesar Login
