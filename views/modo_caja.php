@@ -1,7 +1,11 @@
 <?php
-require_once 'config/database.php';
-require_once 'models/MesaModel.php';
-require_once 'controllers/productoController.php';
+if (session_status() === PHP_SESSION_NONE) session_start();
+$BASE_DIR = dirname(__DIR__);
+require_once $BASE_DIR . '/config/load_env.php';
+require_once $BASE_DIR . '/config/helpers.php';
+require_once $BASE_DIR . '/config/database.php';
+require_once $BASE_DIR . '/models/MesaModel.php';
+require_once $BASE_DIR . '/controllers/productoController.php';
 
 $controller = new ProductoController();
 $productoModel = $controller->getProducto(); 

@@ -57,9 +57,17 @@ function procesarImagenSubida($archivo, $nombre_base = 'producto') {
     $dst = imagecreatetruecolor($nuevo_ancho, $nuevo_alto);
     imagecopyresampled($dst, $src, 0, 0, 0, 0, $nuevo_ancho, $nuevo_alto, $ancho, $alto);
 
-    $nombre_unico = $nombre_base . '_' . time() . '_' . bin2hex(random_bytes(4)) . '.webp';
-    $ruta_destino = $directorio . $nombre_unico;
-    imagewebp($dst, $ruta_destino, 80);
+    if (function_exists('imagewebp')) {
+        $ext = 'webp';
+        $nombre_unico = $nombre_base . '_' . time() . '_' . bin2hex(random_bytes(4)) . '.' . $ext;
+        $ruta_destino = $directorio . $nombre_unico;
+        imagewebp($dst, $ruta_destino, 80);
+    } else {
+        $ext = 'jpg';
+        $nombre_unico = $nombre_base . '_' . time() . '_' . bin2hex(random_bytes(4)) . '.' . $ext;
+        $ruta_destino = $directorio . $nombre_unico;
+        imagejpeg($dst, $ruta_destino, 85);
+    }
 
     imagedestroy($src);
     imagedestroy($dst);

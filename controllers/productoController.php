@@ -1,6 +1,6 @@
 <?php
-require_once 'config/database.php';
-require_once 'models/producto.php';
+require_once __DIR__ . '/../config/database.php';
+require_once __DIR__ . '/../models/producto.php';
 
 class ProductoController {
     private $producto;
@@ -18,13 +18,13 @@ class ProductoController {
 
     public function listar() {
         $stmt = $this->producto->leerTodos();
-        require_once 'views/listar.php';
+        require_once __DIR__ . '/../views/listar.php';
     }
 
     public function ver($id) {
         $this->producto->id = $id;
         $this->producto->leerUno();
-        require_once 'views/ver.php';
+        require_once __DIR__ . '/../views/ver.php';
     }
 
     public function nuevo() {
@@ -54,7 +54,7 @@ class ProductoController {
             }
             redirigirConError('index.php?action=nuevo', 'Error al guardar el producto');
         }
-        require_once 'views/nuevo.php';
+        require_once __DIR__ . '/../views/nuevo.php';
     }
 
     public function editar($id) {
@@ -92,7 +92,7 @@ class ProductoController {
         } else {
             $this->producto->leerUno();
         }
-        require_once 'views/editar.php';
+        require_once __DIR__ . '/../views/editar.php';
     }
 
     public function borrar($id) {
@@ -116,6 +116,6 @@ class ProductoController {
         } else {
             $this->producto->leerUno();
         }
-        require_once 'views/borrar.php';
+        require_once __DIR__ . '/../views/borrar.php';
     }
 }

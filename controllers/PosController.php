@@ -1,7 +1,7 @@
 <?php
-require_once 'config/database.php';
-require_once 'models/MesaModel.php';
-require_once 'models/producto.php';
+require_once __DIR__ . '/../config/database.php';
+require_once __DIR__ . '/../models/MesaModel.php';
+require_once __DIR__ . '/../models/producto.php';
 
 class PosController {
     private $db;

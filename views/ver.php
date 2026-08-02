@@ -10,10 +10,10 @@
                 <hr>
                 
                 <?php if(!isset($_SESSION['logueado'])): ?>
-                    <a href="index.php?action=add&id=<?php echo $this->producto->id; ?>" class="btn btn-warning btn-lg"><i class="fas fa-cart-plus"></i> Añadir al Pedido</a>
+                    <a href="<?php echo $url_base_mesa; ?>add&id=<?php echo $this->producto->id; ?>" class="btn btn-warning btn-lg"><i class="fas fa-cart-plus"></i> Añadir al Pedido</a>
                 <?php endif; ?>
 
-                <a href="index.php?action=listar" class="btn btn-outline-dark btn-lg">Volver a la Lista</a>
+                <a href="<?php echo $url_base_mesa; ?>listar" class="btn btn-outline-dark btn-lg">Volver a la Lista</a>
             </div>
         </div>
     </div>

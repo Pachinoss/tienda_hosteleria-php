@@ -1,6 +1,6 @@
 <?php
-require_once 'config/database.php';
-require_once 'models/producto.php';
+require_once __DIR__ . '/../config/database.php';
+require_once __DIR__ . '/../models/producto.php';
 
 class CarritoController {
     private $producto;
@@ -92,7 +92,7 @@ class CarritoController {
     }
 
     public function verCarrito() {
-        require_once 'views/cliente/carrito.php';
+        require_once __DIR__ . '/../views/cliente/carrito.php';
     }
 
     private function contarItems() {
