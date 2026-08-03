@@ -1,0 +1,129 @@
+<?php
+class PedidoModel {
+    private $conn;
+    private $table_name = "pedidos_mesas";
+
+    public function __construct($db) {
+        $this->conn = $db;
+        $this->garantizarTabla();
+    }
+
+    private function garantizarTabla() {
+        try {
+            $sql = "CREATE TABLE IF NOT EXISTS " . $this->table_name . " (
+                id INT AUTO_INCREMENT PRIMARY KEY,
+                mesa_id INT NOT NULL,
+                producto_id INT NOT NULL,
+                nombre VARCHAR(100) NOT NULL,
+                precio DECIMAL(10,2) NOT NULL DEFAULT 0.00,
+                cantidad INT NOT NULL DEFAULT 1,
+                estado VARCHAR(20) NOT NULL DEFAULT 'pendiente',
+                origen VARCHAR(10) NOT NULL DEFAULT 'cliente',
+                creado_en TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                INDEX idx_mesa (mesa_id)
+            )";
+            $this->conn->exec($sql);
+
+            $stmt = $this->conn->query("SHOW COLUMNS FROM " . $this->table_name . " LIKE 'origen'");
+            if (!$stmt->fetch()) {
+                $this->conn->exec("ALTER TABLE " . $this->table_name . " ADD COLUMN origen VARCHAR(10) NOT NULL DEFAULT 'cliente' AFTER estado");
+            }
+        } catch (Throwable $e) {
+            error_log("PedidoModel::garantizarTabla: " . $e->getMessage());
+        }
+    }
+
+    public function ultimoPedidoCliente() {
+        try {
+            $query = "SELECT COALESCE(MAX(id), 0) FROM " . $this->table_name . " WHERE origen = 'cliente'";
+            $stmt = $this->conn->prepare($query);
+            $stmt->execute();
+            return (int)$stmt->fetchColumn();
+        } catch (Throwable $e) {
+            error_log("PedidoModel::ultimoPedidoCliente: " . $e->getMessage());
+            return 0;
+        }
+    }
+
+    public function listarPorMesa($mesa_id) {
+        try {
+            $query = "SELECT * FROM " . $this->table_name . " WHERE mesa_id = ? ORDER BY id ASC";
+            $stmt = $this->conn->prepare($query);
+            $stmt->execute([$mesa_id]);
+            return $stmt->fetchAll(PDO::FETCH_ASSOC);
+        } catch (Throwable $e) {
+            error_log("PedidoModel::listarPorMesa: " . $e->getMessage());
+            return [];
+        }
+    }
+
+    public function totalPorMesa($mesa_id) {
+        try {
+            $query = "SELECT COALESCE(SUM(precio * cantidad), 0) AS total FROM " . $this->table_name . " WHERE mesa_id = ?";
+            $stmt = $this->conn->prepare($query);
+            $stmt->execute([$mesa_id]);
+            return (float)$stmt->fetchColumn();
+        } catch (Throwable $e) {
+            error_log("PedidoModel::totalPorMesa: " . $e->getMessage());
+            return 0;
+        }
+    }
+
+    public function agregar($mesa_id, $producto_id, $nombre, $precio, $cantidad = 1, $origen = 'cliente') {
+        try {
+            $item = $this->queryProducto($mesa_id, $producto_id);
+            if ($item) {
+                $query = "UPDATE " . $this->table_name . " SET cantidad = cantidad + ? WHERE id = ?";
+                $stmt = $this->conn->prepare($query);
+                return $stmt->execute([$cantidad, $item['id']]);
+            }
+            $query = "INSERT INTO " . $this->table_name . " (mesa_id, producto_id, nombre, precio, cantidad, origen) VALUES (?, ?, ?, ?, ?, ?)";
+            $stmt = $this->conn->prepare($query);
+            return $stmt->execute([$mesa_id, $producto_id, $nombre, $precio, $cantidad, $origen]);
+        } catch (Throwable $e) {
+            error_log("PedidoModel::agregar: " . $e->getMessage());
+            return false;
+        }
+    }
+
+    public function disminuir($mesa_id, $producto_id) {
+        try {
+            $item = $this->queryProducto($mesa_id, $producto_id);
+            if (!$item) return false;
+            if ($item['cantidad'] > 1) {
+                $query = "UPDATE " . $this->table_name . " SET cantidad = cantidad - 1 WHERE id = ?";
+                $stmt = $this->conn->prepare($query);
+                return $stmt->execute([$item['id']]);
+            }
+            $query = "DELETE FROM " . $this->table_name . " WHERE id = ?";
+            $stmt = $this->conn->prepare($query);
+            return $stmt->execute([$item['id']]);
+        } catch (Throwable $e) {
+            error_log("PedidoModel::disminuir: " . $e->getMessage());
+            return false;
+        }
+    }
+
+    public function eliminarPorMesa($mesa_id) {
+        try {
+            $query = "DELETE FROM " . $this->table_name . " WHERE mesa_id = ?";
+            $stmt = $this->conn->prepare($query);
+            return $stmt->execute([$mesa_id]);
+        } catch (Throwable $e) {
+            error_log("PedidoModel::eliminarPorMesa: " . $e->getMessage());
+            return false;
+        }
+    }
+
+    private function queryProducto($mesa_id, $producto_id) {
+        try {
+            $query = "SELECT * FROM " . $this->table_name . " WHERE mesa_id = ? AND producto_id = ? LIMIT 1";
+            $stmt = $this->conn->prepare($query);
+            $stmt->execute([$mesa_id, $producto_id]);
+            return $stmt->fetch(PDO::FETCH_ASSOC);
+        } catch (Throwable $e) {
+            error_log("PedidoModel::queryProducto: " . $e->getMessage());
+            return false;
+        }
+    }
+}

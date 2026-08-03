@@ -39,14 +39,22 @@ if (!$db) {
                     $mesa_url = $base_url . 'index.php?mesa=' . $mesa['numero'];
                     $qr_src = 'https://chart.googleapis.com/chart?chs=250x250&cht=qr&chl=' . urlencode($mesa_url) . '&choe=UTF-8';
                 ?>
-                    <div class="col-6 col-md-4 col-lg-3">
+                    <div class="col-6 col-md-4 col-lg-3" data-qr-card>
                         <div class="card border-0 shadow-sm text-center p-3 h-100">
                             <h5 class="fw-bold mb-2">Mesa <?php echo $mesa['numero']; ?></h5>
-                            <img src="<?php echo $qr_src; ?>" alt="QR Mesa <?php echo $mesa['numero']; ?>" class="img-fluid mx-auto d-block" style="max-width: 180px;" loading="lazy">
+                            <div class="position-relative mx-auto" style="width: 180px; height: 180px;">
+                                <canvas class="qr-canvas mx-auto" width="250" height="250" data-qr-text="<?php echo htmlspecialchars($mesa_url); ?>" style="max-width: 180px; max-height: 180px;"></canvas>
+                            </div>
                             <p class="small text-muted mt-2 mb-2 text-break"><?php echo htmlspecialchars($mesa_url); ?></p>
-                            <a href="<?php echo $qr_src; ?>" download="qr_mesa_<?php echo $mesa['numero']; ?>.png" class="btn btn-dark btn-sm fw-semibold">
-                                <i class="fas fa-download me-1"></i> Descargar
-                            </a>
+                            <div class="d-flex gap-2 justify-content-center">
+                                <a href="#" class="btn btn-dark btn-sm fw-semibold" data-qr-download data-filename="qr_mesa_<?php echo $mesa['numero']; ?>.png">
+                                    <i class="fas fa-download me-1"></i> Descargar
+                                </a>
+                                <button type="button" class="btn btn-warning btn-sm fw-semibold ml-2" data-qr-add>
+                                    <i class="fas fa-plus-circle me-1"></i> Añadir
+                                </button>
+                                <input type="file" accept="image/png,image/jpeg,image/gif,image/webp,image/svg+xml" class="d-none" data-qr-file>
+                            </div>
                         </div>
                     </div>
                 <?php endforeach; ?>
@@ -60,4 +68,93 @@ if (!$db) {
         <a href="index.php?action=listar" class="btn btn-outline-dark mt-3"><i class="fas fa-arrow-left me-1"></i> Volver</a>
     </div>
 </div>
+<script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.1/build/qrcode.min.js"></script>
+<script>
+(function () {
+    function deshabilitar(btn) {
+        btn.disabled = true;
+        btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> Procesando...';
+    }
+    function habilitar(btn, icono, texto) {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="' + icono + ' me-1"></i> ' + texto;
+    }
+    document.querySelectorAll('[data-qr-card]').forEach(function (card) {
+        var canvas = card.querySelector('.qr-canvas');
+        var btnAdd = card.querySelector('[data-qr-add]');
+        var file = card.querySelector('[data-qr-file]');
+        var download = card.querySelector('[data-qr-download]');
+        var logoActual = null;
+
+        function actualizarDescarga() {
+            try {
+                download.href = canvas.toDataURL('image/png');
+            } catch (e) {
+                download.href = '#'; 
+            }
+        }
+
+        function dibujarQR() {
+            QRCode.toCanvas(canvas, canvas.dataset.qrText, { width: 250, margin: 2 }, function (err) {
+                if (!err && logoActual) dibujarLogo(logoActual);
+                actualizarDescarga();
+            });
+        }
+
+        function dibujarLogo(logo) {
+            var ctx = canvas.getContext('2d');
+            var size = 250;
+            var logoSize = Math.round(size * 0.22);
+            var x = Math.round((size - logoSize) / 2);
+            var y = Math.round((size - logoSize) / 2);
+            ctx.beginPath();
+            ctx.arc(x + logoSize / 2, y + logoSize / 2, logoSize / 2 + 4, 0, Math.PI * 2);
+            ctx.fillStyle = '#ffffff';
+            ctx.fill();
+            ctx.save();
+            ctx.beginPath();
+            ctx.arc(x + logoSize / 2, y + logoSize / 2, logoSize / 2, 0, Math.PI * 2);
+            ctx.clip();
+            ctx.drawImage(logo, x, y, logoSize, logoSize);
+            ctx.restore();
+        }
+
+        dibujarQR();
+        btnAdd.addEventListener('click', function () { file.click(); });
+
+        file.addEventListener('change', function () {
+            var f = file.files[0];
+            if (!f) return;
+            if (!/image\/(png|jpe?g|gif|webp|svg\+xml)/i.test(f.type)) {
+                alert('Por favor elige un archivo de imagen válido.');
+                file.value = '';
+                return;
+            }
+            deshabilitar(btnAdd);
+            var reader = new FileReader();
+            reader.onload = function (e) {
+                var logosrc = e.target.result;
+                var logo = new Image();
+                logo.onload = function () {
+                    logoActual = logo;
+                    dibujarLogo(logo);
+                    actualizarDescarga();
+                    habilitar(btnAdd, 'fas fa-plus-circle', 'Añadir');
+                };
+                logo.onerror = function () {
+                    habilitar(btnAdd, 'fas fa-plus-circle', 'Añadir');
+                    alert('No se pudo cargar la imagen.');
+                };
+                logo.src = logosrc;
+            };
+            reader.onerror = function () {
+                habilitar(btnAdd, 'fas fa-plus-circle', 'Añadir');
+                alert('No se pudo leer el archivo.');
+            };
+            reader.readAsDataURL(f);
+            file.value = '';
+        });
+    });
+})();
+</script>
 <?php require_once 'views/layouts/layout_footer.php'; ?>

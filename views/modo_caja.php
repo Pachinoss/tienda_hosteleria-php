@@ -9,14 +9,19 @@ require_once $BASE_DIR . '/config/load_env.php';
 require_once $BASE_DIR . '/config/helpers.php';
 require_once $BASE_DIR . '/config/database.php';
 require_once $BASE_DIR . '/models/MesaModel.php';
+require_once $BASE_DIR . '/models/PedidoModel.php';
 require_once $BASE_DIR . '/controllers/productoController.php';
 
 $controller = new ProductoController();
 $productoModel = $controller->getProducto(); 
 
 $stmt = $productoModel->leerTodos();
-$stmtMesas = (new MesaModel((new Database())->getConnection()))->leerTodas();
+$db_mesas = (new Database())->getConnection();
+$stmtMesas = (new MesaModel($db_mesas))->leerTodas();
+$pedidoModel = new PedidoModel($db_mesas);
 $mesa_activa_id = $_SESSION['mesa_id'] ?? null;
+$pedidos_mesa_activa = $mesa_activa_id ? $pedidoModel->listarPorMesa($mesa_activa_id) : [];
+$total_inicio = $mesa_activa_id ? $pedidoModel->totalPorMesa($mesa_activa_id) : 0;
 ?>
 <!DOCTYPE html>
 <html lang="es">
@@ -79,13 +84,13 @@ $mesa_activa_id = $_SESSION['mesa_id'] ?? null;
                 <table class="table table-sm mb-0">
                     <tbody id="ticket-items">
                         <?php 
-                        if ($mesa_activa_id && isset($_SESSION['pedidos_mesas'][$mesa_activa_id])) {
-                            foreach ($_SESSION['pedidos_mesas'][$mesa_activa_id] as $item): ?>
+                        if ($mesa_activa_id && !empty($pedidos_mesa_activa)) {
+                            foreach ($pedidos_mesa_activa as $item): ?>
                                 <tr>
                                     <td class="small ps-2"><?php echo htmlspecialchars($item['nombre']); ?></td>
                                     <td class="text-center">x<?php echo $item['cantidad']; ?></td>
                                     <td class="text-end pe-2">€<?php echo number_format($item['precio'] * $item['cantidad'], 2); ?></td>
-                                    <td class="text-center"><button class="btn btn-sm btn-outline-danger quitar-item" data-id="<?php echo $item['id']; ?>"><i class="fas fa-times"></i></button></td>
+                                    <td class="text-center"><button class="btn btn-sm btn-outline-danger quitar-item" data-id="<?php echo htmlspecialchars($item['producto_id']); ?>"><i class="fas fa-times"></i></button></td>
                                 </tr>
                             <?php endforeach;
                         } else { ?>
@@ -96,17 +101,7 @@ $mesa_activa_id = $_SESSION['mesa_id'] ?? null;
             </div>
             <div class="ticket-total">
                 <span>TOTAL:</span>
-                <span id="ticket-total-amount">
-                    <?php 
-                        $total_inicio = 0;
-                        if ($mesa_activa_id && isset($_SESSION['pedidos_mesas'][$mesa_activa_id])) {
-                            foreach ($_SESSION['pedidos_mesas'][$mesa_activa_id] as $item) {
-                                $total_inicio += ($item['precio'] * $item['cantidad']);
-                            }
-                        }
-                        echo '€' . number_format($total_inicio, 2);
-                    ?>
-                </span>
+                <span id="ticket-total-amount">€<?php echo number_format($total_inicio, 2); ?></span>
             </div>
 
             <div class="p-2 bg-dark border-top border-secondary d-flex gap-2">
@@ -188,6 +183,8 @@ $mesa_activa_id = $_SESSION['mesa_id'] ?? null;
             </div>
         </div>
     </div>
+
+    <audio id="audio-comanda" src="views/public/Sonidos/comanda.mp3" preload="auto"></audio>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script src="views/public/main.js"></script>

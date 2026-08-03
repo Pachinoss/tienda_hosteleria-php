@@ -9,6 +9,21 @@ if(isset($_SESSION['carrito'])) {
         $cantidad_carrito += $item['cantidad'];
     }
 }
+if ($mesa_cliente) {
+    try {
+        require_once __DIR__ . '/../../config/database.php';
+        require_once __DIR__ . '/../../models/CarritoMesaModel.php';
+        $db_header = (new Database())->getConnection();
+        $stmt_mesa = $db_header->prepare("SELECT id FROM mesas WHERE numero = ? LIMIT 1");
+        $stmt_mesa->execute([$mesa_cliente]);
+        $mesa_db_id = $stmt_mesa->fetchColumn();
+        if ($mesa_db_id) {
+            $cantidad_carrito = (new CarritoMesaModel($db_header))->contar((int)$mesa_db_id);
+        }
+    } catch (Throwable $e) {
+        error_log("layout_header carrito mesa: " . $e->getMessage());
+    }
+}
 ?>
 <!DOCTYPE html>
 <html lang="es">

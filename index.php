@@ -13,8 +13,14 @@ if ($app_env === 'development') {
 ini_set('session.cookie_httponly', 1);
 ini_set('session.use_only_cookies', 1);
 ini_set('session.use_strict_mode', 1);
-if ($app_env === 'production') {
+$es_https = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
+    || (($_SERVER['SERVER_PORT'] ?? '') == 443);
+if ($es_https) {
     ini_set('session.cookie_secure', 1);
+    if ($app_env === 'production') {
+        session_regenerate_id(true);
+    }
+} elseif ($app_env === 'production') {
     session_regenerate_id(true);
 }
 session_start();
@@ -69,6 +75,7 @@ if ($action === 'modo_caja' && isset($_GET['pos_action'])) {
         case 'cobrar_mesa': $posController->cobrarMesa(); break;
         case 'add_a_mesa': $posController->addAMesa(); break;
         case 'quitar_de_mesa': $posController->quitarDeMesa(); break;
+        case 'estado_pos': $posController->estadoPos(); break;
     }
 }
 
@@ -95,6 +102,12 @@ switch ($action) {
         break;
     case 'vaciarCarrito':
         $carritoController->vaciarCarrito();
+        break;
+    case 'confirmar_pedido':
+        $carritoController->confirmarPedido();
+        break;
+    case 'obtener_carrito':
+        $carritoController->obtenerCarrito();
         break;
 
     case 'nuevo':

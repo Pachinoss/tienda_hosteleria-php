@@ -2,13 +2,21 @@
 
 <h2 class="mb-4 text-dark fw-bold"><i class="fas fa-receipt text-warning me-2"></i> Resumen de tu Pedido</h2>
 
-<?php if(!isset($_SESSION['carrito']) || empty($_SESSION['carrito'])): ?>
+<?php if ($es_mesa_compartida): ?>
+    <div class="alert alert-warning border-warning small py-2">
+        <i class="fas fa-users me-2"></i> Carrito compartido de la mesa: todos los comensales ven y actualizan este pedido en tiempo real.
+    </div>
+<?php endif; ?>
+
+<div id="carrito-vacio" class="<?php echo empty($carrito_items) ? '' : 'd-none'; ?>">
     <div class="alert alert-dark text-center border border-warning">
         <i class="fas fa-shopping-cart fs-1 text-muted d-block mb-3"></i>
         <h4 class="text-dark">Tu carrito está vacío</h4>
-            <a href="<?php echo (isset($_SESSION['mesa_cliente']) ? 'index.php?mesa=' . $_SESSION['mesa_cliente'] . '&amp;action=listar' : 'index.php?action=listar'); ?>" class="btn btn-warning mt-3 fw-semibold text-uppercase">Ver Menú</a>
+        <a href="<?php echo (isset($_SESSION['mesa_cliente']) ? 'index.php?mesa=' . $_SESSION['mesa_cliente'] . '&amp;action=listar' : 'index.php?action=listar'); ?>" class="btn btn-warning mt-3 fw-semibold text-uppercase">Ver Menú</a>
     </div>
-<?php else: ?>
+</div>
+
+<div id="carrito-contenido" class="<?php echo empty($carrito_items) ? 'd-none' : ''; ?>">
     <div class="table-responsive bg-white shadow rounded">
         <table class="table table-bordered mb-0">
             <thead class="bg-dark text-white">
@@ -21,21 +29,19 @@
                     <th width="10%">Acción</th>
                 </tr>
             </thead>
-            <tbody>
-                <?php 
-                $total_general = 0;
-                foreach ($_SESSION['carrito'] as $item): 
+            <tbody id="carrito-tbody">
+                <?php
+                foreach ($carrito_items as $item):
                     $subtotal = $item['precio'] * $item['cantidad'];
-                    $total_general += $subtotal;
                 ?>
                     <tr class="align-middle">
-                        <td><img src="<?php echo htmlspecialchars(obtenerUrlImagen($item['imagen'])); ?>" class="img-fluid rounded" style="width: 50px; height: 50px; object-fit: cover;" alt="<?php echo htmlspecialchars($item['nombre']); ?>" loading="lazy">
+                        <td><img src="<?php echo htmlspecialchars(obtenerUrlImagen($item['imagen'] ?? '')); ?>" class="img-fluid rounded" style="width: 50px; height: 50px; object-fit: cover;" alt="<?php echo htmlspecialchars($item['nombre']); ?>" loading="lazy">
                         <td class="fw-bold text-dark"><?php echo htmlspecialchars($item['nombre']); ?></td>
                         <td class="text-muted">€<?php echo number_format($item['precio'], 2); ?></td>
                         <td class="text-center fs-5 fw-bold text-dark"><?php echo $item['cantidad']; ?></td>
                         <td class="text-warning fw-bold fs-5">€<?php echo number_format($subtotal, 2); ?></td>
                         <td class="text-center">
-                            <a href="<?php echo (isset($_SESSION['mesa_cliente']) ? 'index.php?mesa=' . $_SESSION['mesa_cliente'] . '&amp;action=eliminarDeCarrito&amp;id=' : 'index.php?action=eliminarDeCarrito&id='); ?><?php echo $item['id']; ?>" class="btn btn-outline-danger btn-sm" title="Eliminar">
+                            <a href="<?php echo (isset($_SESSION['mesa_cliente']) ? 'index.php?mesa=' . $_SESSION['mesa_cliente'] . '&amp;action=eliminarDeCarrito&amp;id=' : 'index.php?action=eliminarDeCarrito&id='); ?><?php echo $item['producto_id'] ?? $item['id']; ?>" class="btn btn-outline-danger btn-sm" title="Eliminar">
                                 <i class="fas fa-trash"></i>
                             </a>
                         </td>
@@ -45,7 +51,7 @@
             <tfoot>
                 <tr class="table-light">
                     <td colspan="4" class="text-end fw-bold fs-4 text-dark">TOTAL A PAGAR:</td>
-                    <td class="fw-bold fs-4 text-warning">€<?php echo number_format($total_general, 2); ?></td>
+                    <td class="fw-bold fs-4 text-warning" id="carrito-total-general">€<?php echo number_format($total_general, 2); ?></td>
                     <td></td>
                 </tr>
             </tfoot>
@@ -90,8 +96,52 @@
             </div>
         </div>
     </div>
+</div>
 
-<?php endif; ?>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const contenedor = document.getElementById('carrito-contenido');
+    const vacio = document.getElementById('carrito-vacio');
+    const tbody = document.getElementById('carrito-tbody');
+    const totalEl = document.getElementById('carrito-total-general');
+    if (!contenedor || !vacio || !tbody || !totalEl) return;
+
+    const urlBase = '<?php echo (isset($_SESSION['mesa_cliente']) ? 'index.php?mesa=' . (int)$_SESSION['mesa_cliente'] : 'index.php'); ?>';
+    const escapar = (s) => String(s).replace(/[&<>"']/g, c => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    })[c]);
+
+    function renderizar(data) {
+        const items = data.items || [];
+        const hayItems = items.length > 0;
+        contenedor.classList.toggle('d-none', !hayItems);
+        vacio.classList.toggle('d-none', hayItems);
+
+        if (hayItems) {
+            tbody.innerHTML = items.map(item => {
+                const subtotal = (item.precio * item.cantidad).toFixed(2);
+                const eliminarHref = urlBase + '&action=eliminarDeCarrito&id=' + item.id;
+                return '<tr class="align-middle">' +
+                    '<td><img src="' + escapar(item.imagen_url) + '" class="img-fluid rounded" style="width: 50px; height: 50px; object-fit: cover;" alt="' + escapar(item.nombre) + '" loading="lazy"></td>' +
+                    '<td class="fw-bold text-dark">' + escapar(item.nombre) + '</td>' +
+                    '<td class="text-muted">€' + item.precio.toFixed(2) + '</td>' +
+                    '<td class="text-center fs-5 fw-bold text-dark">' + item.cantidad + '</td>' +
+                    '<td class="text-warning fw-bold fs-5">€' + subtotal + '</td>' +
+                    '<td class="text-center"><a href="' + eliminarHref + '" class="btn btn-outline-danger btn-sm" title="Eliminar"><i class="fas fa-trash"></i></a></td>' +
+                    '</tr>';
+            }).join('');
+            totalEl.innerText = '€' + data.total;
+        }
+    }
+
+    setInterval(() => {
+        fetch('index.php?action=obtener_carrito')
+            .then(r => r.json())
+            .then(data => renderizar(data))
+            .catch(() => {});
+    }, 3000);
+});
+</script>
 <br>
 
 <?php require_once 'views/layouts/layout_footer.php'; ?>

@@ -89,7 +89,6 @@ document.addEventListener("DOMContentLoaded", () => {
             const modalNotifElement = document.getElementById('modalNotificacion');
             if (!modalNotifElement) return;
 
-            // Ajustar el modal al estilo oscuro de la página
             const modalContent = modalNotifElement.querySelector('.modal-content');
             if (modalContent) {
                 modalContent.style.backgroundColor = '#2c3e50';
@@ -99,31 +98,57 @@ document.addEventListener("DOMContentLoaded", () => {
             const notifIcono = document.getElementById('notificacion-icono');
             const notifMensaje = document.getElementById('notificacion-mensaje');
 
-            if (notifIcono) notifIcono.innerHTML = '<i class="fas fa-check-circle text-success" style="font-size: 4rem;"></i>';
-            if (notifMensaje) notifMensaje.innerHTML = '<p class="text-white">¡Pedido procesado con éxito!</p>';
-			// apartir de aqui el sistema stripe(Saas)
+            btnConfirmar.disabled = true;
+            btnConfirmar.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span> Procesando...';
 
-            const modalNotifInstance = bootstrap.Modal.getOrCreateInstance(modalNotifElement);
-            modalNotifInstance.show();
+            fetch('index.php?action=confirmar_pedido')
+                .then(response => response.json().catch(() => null))
+                .then(data => {
+                    if (data && data.success) {
+                        if (notifIcono) notifIcono.innerHTML = '<i class="fas fa-check-circle text-success" style="font-size: 4rem;"></i>';
+                        if (notifMensaje) notifMensaje.innerHTML = '<p class="text-white mb-0">¡Pedido confirmado para la <b>Mesa ' + data.mesa + '</b>!</p><p class="text-white-50 small mb-0">Total: €' + data.total + '</p>';
+                        fetch('index.php?action=vaciarCarrito');
+                    } else {
+                        if (notifIcono) notifIcono.innerHTML = '<i class="fas fa-exclamation-triangle text-warning" style="font-size: 4rem;"></i>';
+                        if (notifMensaje) notifMensaje.innerHTML = '<p class="text-white mb-0">' + (data.error || 'No se pudo confirmar el pedido.') + '</p>';
+                    }
 
-            // Vaciar el carrito mediante petición silenciosa y redirigir al cabo de 3 segundos o al cerrar
-            fetch('index.php?action=vaciarCarrito');
+                    const success = !!(data && data.success);
+                    const modalNotifInstance = bootstrap.Modal.getOrCreateInstance(modalNotifElement);
+                    modalNotifInstance.show();
 
-            let timerRedireccion = setTimeout(() => {
-                modalNotifInstance.hide();
-                window.location.href = 'index.php?action=listar';
-            }, 3000);
+                    let timerRedireccion = setTimeout(() => {
+                        modalNotifInstance.hide();
+                        window.location.href = 'index.php?action=' + (success ? 'listar' : 'verCarrito');
+                    }, 3000);
 
-            // Si el usuario pulsa aceptar antes, redirige inmediatamente
-            const btnAceptarModal = modalNotifElement.querySelector('[data-bs-dismiss="modal"]');
-            if (btnAceptarModal) {
-                btnAceptarModal.onclick = () => {
-                    clearTimeout(timerRedireccion);
-                    window.location.href = 'index.php?action=listar';
-                };
-            }
+                    const btnAceptarModal = modalNotifElement.querySelector('[data-bs-dismiss="modal"]');
+                    if (btnAceptarModal) {
+                        btnAceptarModal.onclick = () => {
+                            clearTimeout(timerRedireccion);
+                            window.location.href = 'index.php?action=' + (success ? 'listar' : 'verCarrito');
+                        };
+                    }
+                })
+                .catch(() => {
+                    btnConfirmar.disabled = false;
+                    btnConfirmar.innerHTML = '<i class="fas fa-credit-card me-2"></i> Confirmar Pedido';
+                    alert('Error de conexión al confirmar el pedido.');
+                });
         });
     }
+
+    // ========================================================
+    // 3.1 SINC. EN TIEMPO REAL DEL BADGE (CARRITO COMPARTIDO)
+    // ========================================================
+    setInterval(() => {
+        const badge = document.getElementById('cart-count-badge');
+        if (!badge) return;
+        fetch('index.php?action=obtener_carrito')
+            .then(r => r.json())
+            .then(data => syncBadges(data.count))
+            .catch(() => {});
+    }, 3000);
 
     // ========================================================
     // 4. SISTEMA POS (MODO CAJA)
@@ -196,8 +221,14 @@ document.addEventListener("DOMContentLoaded", () => {
                                     ticketHeader.innerHTML = `<i class="fas fa-receipt me-1"></i> MESA Nº ${mesaId}`;
                                 }
 
-                                document.getElementById('ticket-items').innerHTML = '<tr><td colspan="4" class="text-center text-secondary small py-5">Mesa seleccionada. Añade platos.</td></tr>';
-                                document.getElementById('ticket-total-amount').innerText = '€0.00';
+                                const ticketItems = document.getElementById('ticket-items');
+                                if (ticketItems && data.ticket_html) {
+                                    ticketItems.innerHTML = data.ticket_html;
+                                }
+                                const ticketTotal = document.getElementById('ticket-total-amount');
+                                if (ticketTotal && data.total_mesa) {
+                                    ticketTotal.innerText = `€${data.total_mesa}`;
+                                }
 
                             } else {
                                 mostrarNotificacionCaja('error', data.error || 'Error desconocido', false);
@@ -242,7 +273,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     fetch(urlAccion)
                         .then(r => r.json())
                         .then(data => {
-                            if (data.success) {
+                            if (data && data.success) {
                                 const msjExito = accionPendientePos === 'cobrar' ? '¡Pago cobrado con éxito!' : 'Mesa liberada correctamente.';
                                 
                                 const ticketItems = document.getElementById('ticket-items');
@@ -361,6 +392,111 @@ document.addEventListener("DOMContentLoaded", () => {
                 }
             });
         }
+
+        // ====================================================
+        // 4.1 ACTUALIZACIÓN AUTOMÁTICA (POLLING) SIN RECARGAR
+        // ====================================================
+        function aplicarEstadoMesas(mesas) {
+            if (!mesas) return;
+            document.querySelectorAll('.mesa-card').forEach(card => {
+                const mesaId = card.getAttribute('data-id');
+                const mesa = mesas.find(m => String(m.id) === String(mesaId));
+                if (!mesa) return;
+
+                const esSeleccionada = card.classList.contains('seleccionada');
+
+                card.classList.remove('libre', 'ocupada');
+                card.classList.add(mesa.estado);
+
+                const estadoSpan = card.querySelector('.mesa-estado');
+                if (estadoSpan) {
+                    estadoSpan.className = 'mesa-estado text-' + (mesa.estado === 'libre' ? 'success' : 'danger');
+                    estadoSpan.innerText = mesa.estado.charAt(0).toUpperCase() + mesa.estado.slice(1);
+                }
+
+                let totalP = card.querySelector('.mesa-total');
+                if (mesa.estado === 'ocupada') {
+                    if (!totalP) {
+                        totalP = document.createElement('p');
+                        totalP.className = 'mesa-total';
+                        card.appendChild(totalP);
+                    }
+                    totalP.innerText = '€' + Number(mesa.pedido_total).toFixed(2);
+                } else if (totalP) {
+                    totalP.remove();
+                }
+
+                if (esSeleccionada) card.classList.add('seleccionada');
+            });
+        }
+
+        function aplicarTicket(ticketHtml, totalMesa, mesaActiva) {
+            if (mesaActiva) {
+                const ticketHeader = document.querySelector('.ticket-header');
+                if (ticketHeader && !ticketHeader.textContent.includes(mesaActiva)) {
+                    ticketHeader.innerHTML = `<i class="fas fa-receipt me-1"></i> MESA Nº ${mesaActiva}`;
+                }
+            }
+            if (ticketHtml !== null && ticketHtml !== undefined) {
+                const ticketItemsEl = document.getElementById('ticket-items');
+                if (ticketItemsEl) ticketItemsEl.innerHTML = ticketHtml;
+                const ticketTotal = document.getElementById('ticket-total-amount');
+                if (ticketTotal && totalMesa !== null && totalMesa !== undefined) {
+                    ticketTotal.innerText = '€' + totalMesa;
+                }
+            }
+        }
+
+        let ultimoPedidoClienteVisto = 0;
+        const audioComanda = document.getElementById('audio-comanda');
+
+        function reproducirComanda() {
+            if (!audioComanda) return;
+            try {
+                audioComanda.currentTime = 0;
+                audioComanda.play();
+            } catch (e) {}
+        }
+
+        if (audioComanda) {
+            const desbloquearAudio = () => {
+                try {
+                    audioComanda.play().then(() => {
+                        audioComanda.pause();
+                        audioComanda.currentTime = 0;
+                    }).catch(() => {});
+                } catch (e) {}
+                document.removeEventListener('pointerdown', desbloquearAudio);
+                document.removeEventListener('keydown', desbloquearAudio);
+            };
+            document.addEventListener('pointerdown', desbloquearAudio);
+            document.addEventListener('keydown', desbloquearAudio);
+        }
+
+        function detectarComandaNueva(ultimoPedidoCliente) {
+            if (!ultimoPedidoCliente) return;
+            if (ultimoPedidoClienteVisto === 0) {
+                ultimoPedidoClienteVisto = ultimoPedidoCliente;
+                return;
+            }
+            if (ultimoPedidoCliente > ultimoPedidoClienteVisto) {
+                ultimoPedidoClienteVisto = ultimoPedidoCliente;
+                reproducirComanda();
+            }
+        }
+
+        setInterval(() => {
+            fetch('index.php?action=modo_caja&pos_action=estado_pos')
+                .then(r => r.json())
+                .then(data => {
+                    aplicarEstadoMesas(data.mesas);
+                    detectarComandaNueva(data.ultimo_pedido_cliente);
+                    if (data.mesa_activa) {
+                        aplicarTicket(data.ticket_html, data.total_mesa, data.mesa_activa);
+                    }
+                })
+                .catch(() => {});
+        }, 3000);
     }
 
     // ========================================================
