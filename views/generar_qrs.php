@@ -36,7 +36,7 @@ if (!$db) {
             ?>
             <div class="row g-4">
                 <?php foreach ($mesas as $mesa):
-                    $mesa_url = $base_url . 'index.php?mesa=' . $mesa['numero'];
+                    $mesa_url = $base_url . 'index.php?action=listar&mesa=' . $mesa['numero'];
                     $qr_src = 'https://chart.googleapis.com/chart?chs=250x250&cht=qr&chl=' . urlencode($mesa_url) . '&choe=UTF-8';
                 ?>
                     <div class="col-6 col-md-4 col-lg-3" data-qr-card>
@@ -45,11 +45,10 @@ if (!$db) {
                             <div class="position-relative mx-auto" style="width: 180px; height: 180px;">
                                 <canvas class="qr-canvas mx-auto" width="250" height="250" data-qr-text="<?php echo htmlspecialchars($mesa_url); ?>" style="max-width: 180px; max-height: 180px;"></canvas>
                             </div>
-                            <p class="small text-muted mt-2 mb-2 text-break"><?php echo htmlspecialchars($mesa_url); ?></p>
                             <div class="d-flex gap-2 justify-content-center">
-                                <a href="#" class="btn btn-dark btn-sm fw-semibold" data-qr-download data-filename="qr_mesa_<?php echo $mesa['numero']; ?>.png">
-                                    <i class="fas fa-download me-1"></i> Descargar
-                                </a>
+                                <button type="button" class="btn btn-dark btn-sm fw-semibold" data-qr-print data-filename="qr_mesa_<?php echo $mesa['numero']; ?>.png">
+                                    <i class="fas fa-print me-1"></i> Imprimir
+                                </button>
                                 <button type="button" class="btn btn-warning btn-sm fw-semibold ml-2" data-qr-add>
                                     <i class="fas fa-plus-circle me-1"></i> Añadir
                                 </button>
@@ -83,21 +82,48 @@ if (!$db) {
         var canvas = card.querySelector('.qr-canvas');
         var btnAdd = card.querySelector('[data-qr-add]');
         var file = card.querySelector('[data-qr-file]');
-        var download = card.querySelector('[data-qr-download]');
+        var btnPrint = card.querySelector('[data-qr-print]');
         var logoActual = null;
 
-        function actualizarDescarga() {
+        function imprimir() {
+            var src;
             try {
-                download.href = canvas.toDataURL('image/png');
+                src = canvas.toDataURL('image/png');
             } catch (e) {
-                download.href = '#'; 
+                alert('No se pudo generar la imagen para imprimir.');
+                return;
             }
+            var titulo = btnPrint.dataset.filename || 'qr';
+            var ventana = window.open('', '_blank', 'width=400,height=500');
+            if (!ventana) {
+                alert('Permite las ventanas emergentes para imprimir el QR.');
+                return;
+            }
+            ventana.document.write(
+                '<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8">' +
+                '<title>' + titulo + '</title>' +
+                '<style>' +
+                'body{margin:0;padding:20px;text-align:center;font-family:Arial,sans-serif;}' +
+                'h3{margin:0 0 15px;font-size:16px;}' +
+                'img{width:280px;height:280px;}' +
+                '@media print{body{display:flex;flex-direction:column;justify-content:center;align-items:center;height:100vh;}' +
+                'h3{font-size:18px;}}' +
+                '</style></head><body>' +
+                '<h3>' + titulo.replace(/\.png$/i, '') + '</h3>' +
+                '<img src="' + src + '" alt="QR">' +
+                '</body></html>'
+            );
+            ventana.document.close();
+            ventana.focus();
+            ventana.onload = function () {
+                ventana.print();
+            };
+            setTimeout(function () { ventana.print(); }, 500);
         }
 
         function dibujarQR() {
             QRCode.toCanvas(canvas, canvas.dataset.qrText, { width: 250, margin: 2 }, function (err) {
                 if (!err && logoActual) dibujarLogo(logoActual);
-                actualizarDescarga();
             });
         }
 
@@ -120,6 +146,7 @@ if (!$db) {
         }
 
         dibujarQR();
+        btnPrint.addEventListener('click', imprimir);
         btnAdd.addEventListener('click', function () { file.click(); });
 
         file.addEventListener('change', function () {
@@ -138,7 +165,6 @@ if (!$db) {
                 logo.onload = function () {
                     logoActual = logo;
                     dibujarLogo(logo);
-                    actualizarDescarga();
                     habilitar(btnAdd, 'fas fa-plus-circle', 'Añadir');
                 };
                 logo.onerror = function () {
