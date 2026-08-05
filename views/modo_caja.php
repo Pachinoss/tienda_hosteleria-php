@@ -67,8 +67,17 @@ $total_inicio = $mesa_activa_id ? $pedidoModel->totalPorMesa($mesa_activa_id) : 
                         <div class="card-body">
                             <p class="nombre card-title"><?php echo htmlspecialchars($row['nombre']); ?></p>
                             <div class="precio">€<?php echo number_format($row['precio'], 2); ?></div>
-                            <button type="button" data-id="<?php echo $row['id']; ?>" class="btn btn-dark w-100 btn-add-caja">
-                                <i class="fas fa-plus"></i> Añadir
+                            <button type="button" data-id="<?php echo $row['id']; ?>" class="btn w-80 btn-add-caja">
+                                <svg width="54px" height="54px" viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg" fill="#ffffff">
+                                        <g id="SVGRepo_bgCarrier" stroke-width="0"/>
+                                        <g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"/>
+                                        <g id="SVGRepo_iconCarrier">
+                                                <defs>
+                                                        <style> .cls-1 { fill: #198755; fill-rule: evenodd; } </style>
+                                                </defs>
+                                                <path class="cls-1" d="M1080,270a30,30,0,1,1,30-30A30,30,0,0,1,1080,270Zm14-34h-10V226a4,4,0,0,0-8,0v10h-10a4,4,0,0,0,0,8h10v10a4,4,0,0,0,8,0V244h10A4,4,0,0,0,1094,236Z" id="add" transform="translate(-1050 -210)"/>
+                                        </g>
+                                </svg>
                             </button>
                         </div>
                     </div>

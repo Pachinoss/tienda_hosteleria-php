@@ -62,11 +62,16 @@ body {
 .pos-container { display:flex; flex:1; height: calc(100vh - 40px); background:#1a1a1a; color:white; font-size:11px; overflow:hidden; }
 
 /* IZQUIERDA */
-.col-productos { flex:5; display:flex; flex-direction:column; background:#f4f6f9; color:#333; }
+.col-productos { flex:5; min-height:0; display:flex; flex-direction:column; background:#f4f6f9; color:#333; }
 .categorias-bar { background:#fff; padding:6px; border-bottom:1px solid #ddd; display:flex; gap:5px; overflow-x:auto; }
 .cat-btn { background:#e9ecef; border:none; padding:4px 10px; border-radius:12px; font-size:0.75rem; font-weight:600; white-space:nowrap; cursor:pointer; }
 .cat-btn.active { background:#212529; color:#ffc107; }
-.grid-productos { flex:1; padding:8px; overflow-y:auto; display:grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap:6px; align-content:start; }
+.grid-productos { flex:1; min-height:0; padding:8px; overflow-y:auto; overflow-x:hidden; display:grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap:6px; align-content:start; touch-action:pan-y; }
+.grid-productos::-webkit-scrollbar { width: 10px; }
+.grid-productos::-webkit-scrollbar-track { background: #e9ecef; }
+.grid-productos::-webkit-scrollbar-thumb { background: #212529; border-radius: 5px; min-height: 40px; }
+.grid-productos::-webkit-scrollbar-thumb:hover { background: #000; }
+.grid-productos { scrollbar-width: thin; scrollbar-color: #212529 #e9ecef; }
 .card-caja { background:#fff; border-radius:6px; box-shadow:0 2px 4px rgba(0,0,0,0.1); cursor:pointer; transition:0.2s; border:none; }
 .card-caja:hover { transform:scale(1.02); box-shadow:0 4px 10px rgba(0,0,0,0.2); }
 .card-caja img { height:60px; object-fit:cover; border-radius:6px 6px 0 0; }
@@ -76,12 +81,17 @@ body {
 .card-caja .btn { font-size:0.65rem; border-radius:15px; padding:2px 6px; }
 
 /* CENTRO */
-.col-calculadora { flex:3; display:flex; flex-direction:column; background:#2c3e50; border-left:2px solid #ffc107; border-right:2px solid #ffc107; }
+.col-calculadora { flex:3; min-height:0; display:flex; flex-direction:column; background:#2c3e50; border-left:2px solid #ffc107; border-right:2px solid #ffc107; }
 .ticket-header { background:#1a252f; padding:8px; font-weight:bold; color:#ffc107; text-align:center; border-bottom:1px solid #34495e; font-size:0.85rem;}
 
-/* SE HA ELIMINADO EL MAX-HEIGHT. AHORA CRECE AUTOMÁTICAMENTE */
-.ticket-body { flex:1; overflow-y:auto; padding:0; } 
+/* LISTA DE PRODUCTOS DE LA MESA CON SCROLL INTERNO */
+.ticket-body { flex:1; min-height:0; overflow-y:auto; overflow-x:hidden; padding:0; touch-action:pan-y; } 
 .ticket-body table { margin-bottom:0; color:white; width: 100%; }
+.ticket-body::-webkit-scrollbar { width: 10px; }
+.ticket-body::-webkit-scrollbar-track { background: #1a252f; }
+.ticket-body::-webkit-scrollbar-thumb { background: #ffc107; border-radius: 5px; min-height: 40px; }
+.ticket-body::-webkit-scrollbar-thumb:hover { background: #e0aa00; }
+.ticket-body { scrollbar-width: thin; scrollbar-color: #ffc107 #1a252f; }
 .ticket-total { background:#1a252f; padding:8px 12px; display:flex; justify-content:space-between; align-items:center; color:white; font-size:1.1rem; font-weight:bold; border-top:2px solid #ffc107;}
 
 /* CALCULADORA (Ajustada para que los botones sean grandes) */

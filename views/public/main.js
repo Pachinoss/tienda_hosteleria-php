@@ -310,7 +310,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 }
             });
         }
-
+//btomn del check success
         document.querySelectorAll('.btn-add-caja').forEach(btn => {
             btn.addEventListener('click', function(e) {
                 e.stopImmediatePropagation();
@@ -319,7 +319,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 const productoId = this.getAttribute('data-id');
                 const original = this.innerHTML;
                 
-                this.innerHTML = '<i class="fas fa-check text-success"></i>';
+                this.innerHTML = '<i class="fas fa-check text-success" style="font-size: 64px;"></i>';
                 this.disabled = true;
                 
                 fetch(`index.php?action=modo_caja&pos_action=add_a_mesa&id=${productoId}`)
@@ -349,7 +349,7 @@ document.addEventListener("DOMContentLoaded", () => {
                                 totalDiv.innerText = `€${data.total_mesa}`;
                             }
                             
-                            setTimeout(() => { this.innerHTML = original; }, 300);
+                            setTimeout(() => { this.innerHTML = original; }, 500);
                             
                         } catch(e) {
                             this.disabled = false;
