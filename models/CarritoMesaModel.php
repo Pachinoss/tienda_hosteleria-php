@@ -86,6 +86,25 @@ class CarritoMesaModel {
         }
     }
 
+    public function decrementar($mesa_id, $producto_id) {
+        try {
+            $query = "SELECT * FROM " . $this->table_name . " WHERE mesa_id = ? AND producto_id = ? LIMIT 1";
+            $stmt = $this->conn->prepare($query);
+            $stmt->execute([$mesa_id, $producto_id]);
+            $item = $stmt->fetch(PDO::FETCH_ASSOC);
+            if (!$item) return true;
+            if ((int)$item['cantidad'] <= 1) {
+                return $this->eliminar($mesa_id, $producto_id);
+            }
+            $query = "UPDATE " . $this->table_name . " SET cantidad = cantidad - 1 WHERE id = ?";
+            $stmt = $this->conn->prepare($query);
+            return $stmt->execute([$item['id']]);
+        } catch (Throwable $e) {
+            error_log("CarritoMesaModel::decrementar: " . $e->getMessage());
+            return false;
+        }
+    }
+
     public function eliminar($mesa_id, $producto_id) {
         try {
             $query = "DELETE FROM " . $this->table_name . " WHERE mesa_id = ? AND producto_id = ?";

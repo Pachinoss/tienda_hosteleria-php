@@ -10,15 +10,15 @@
                     <div class="alert alert-danger"><?= $error_login ?></div>
                 <?php endif; ?>
                 
-                <form action="index.php?action=login" method="POST">
+                <form action="index.php?action=login" method="POST" autocomplete="off">
                     <input type="hidden" name="_token" value="<?php echo generarTokenCsrf(); ?>">
                     <div class="mb-3">
                         <label class="form-label">Usuario</label>
-                        <input type="text" name="usuario" class="form-control" required autofocus>
+                        <input type="text" name="usuario" class="form-control" required autofocus autocomplete="off">
                     </div>
                     <div class="mb-4">
                         <label class="form-label">Contraseña</label>
-                        <input type="password" name="password" class="form-control" required>
+                        <input type="password" name="password" class="form-control" required autocomplete="new-password">
                     </div>
                     <button type="submit" name="btn_login" class="btn btn-warning w-100">Iniciar Sesión</button>
                 </form>

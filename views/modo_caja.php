@@ -66,7 +66,7 @@ $total_inicio = $mesa_activa_id ? $pedidoModel->totalPorMesa($mesa_activa_id) : 
                         <img src="<?php echo htmlspecialchars($url_imagen); ?>" class="card-img-top" alt="<?php echo htmlspecialchars($row['nombre']); ?>" loading="lazy">
                         <div class="card-body">
                             <p class="nombre card-title"><?php echo htmlspecialchars($row['nombre']); ?></p>
-                            <div class="precio">€<?php echo number_format($row['precio'], 2); ?></div>
+                            <div class="precio"><?php echo formatoPrecio($row['precio']); ?></div>
                             <button type="button" data-id="<?php echo $row['id']; ?>" class="btn w-80 btn-add-caja">
                                 <svg width="54px" height="54px" viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg" fill="#ffffff">
                                         <g id="SVGRepo_bgCarrier" stroke-width="0"/>
@@ -98,7 +98,7 @@ $total_inicio = $mesa_activa_id ? $pedidoModel->totalPorMesa($mesa_activa_id) : 
                                 <tr>
                                     <td class="small ps-2"><?php echo htmlspecialchars($item['nombre']); ?></td>
                                     <td class="text-center">x<?php echo $item['cantidad']; ?></td>
-                                    <td class="text-end pe-2">€<?php echo number_format($item['precio'] * $item['cantidad'], 2); ?></td>
+                                    <td class="text-end pe-2"><?php echo formatoPrecio($item['precio'] * $item['cantidad']); ?></td>
                                     <td class="text-center"><button class="btn btn-sm btn-outline-danger quitar-item" data-id="<?php echo htmlspecialchars($item['producto_id']); ?>"><i class="fas fa-times"></i></button></td>
                                 </tr>
                             <?php endforeach;
@@ -110,7 +110,7 @@ $total_inicio = $mesa_activa_id ? $pedidoModel->totalPorMesa($mesa_activa_id) : 
             </div>
             <div class="ticket-total">
                 <span>TOTAL:</span>
-                <span id="ticket-total-amount">€<?php echo number_format($total_inicio, 2); ?></span>
+                <span id="ticket-total-amount"><?php echo formatoPrecio($total_inicio); ?></span>
             </div>
 
             <div class="p-2 bg-dark border-top border-secondary d-flex gap-2">
@@ -146,6 +146,12 @@ $total_inicio = $mesa_activa_id ? $pedidoModel->totalPorMesa($mesa_activa_id) : 
                     <button class="calc-btn calc-igual" onclick="calcular()">=</button>
                 </div>
             </div>
+
+            <div class="p-2 border-top border-secondary">
+                <button type="button" id="btn-fin-dia" class="btn btn-warning w-100 fw-bold py-2 text-uppercase shadow-sm" style="font-size:0.8rem;">
+                    <i class="fas fa-print me-1"></i> Fin de día
+                </button>
+            </div>
         </div>
 
         <div class="col-mesas">
@@ -157,7 +163,7 @@ $total_inicio = $mesa_activa_id ? $pedidoModel->totalPorMesa($mesa_activa_id) : 
                         <?php echo htmlspecialchars(ucfirst($mesa['estado'])); ?>
                     </p>
                     <?php if($mesa['estado'] == 'ocupada'): ?>
-                        <p class="mesa-total">€<?php echo number_format($mesa['pedido_total'], 2); ?></p>
+                        <p class="mesa-total"><?php echo formatoPrecio($mesa['pedido_total']); ?></p>
                     <?php endif; ?>
                 </div>
             <?php endwhile; ?>

@@ -6,7 +6,7 @@
                 <div class="card-body text-center">
                 <h2 class="card-title"><?php echo htmlspecialchars($this->producto->nombre); ?></h2>
                 <p class="card-text lead fs-5"><?php echo htmlspecialchars($this->producto->descripcion); ?></p>
-                <h3 class="text-success">Precio: €<?php echo number_format($this->producto->precio, 2); ?></h3>
+                <h3 class="text-success">Precio: <?php echo formatoPrecio($this->producto->precio); ?></h3>
                 <hr>
                 
                 <?php if(!isset($_SESSION['logueado'])): ?>

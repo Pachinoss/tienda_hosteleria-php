@@ -84,3 +84,7 @@ function obtenerUrlImagen($imagen) {
     }
     return $imagen;
 }
+
+function formatoPrecio($n) {
+    return number_format((float)$n, 2, ',', '.') . ' €';
+}

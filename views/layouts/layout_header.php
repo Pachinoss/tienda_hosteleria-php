@@ -24,14 +24,84 @@ if ($mesa_cliente) {
         error_log("layout_header carrito mesa: " . $e->getMessage());
     }
 }
+
+$settings = require __DIR__ . '/../../config/settings.php';
+$es_https = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
+    || (($_SERVER['SERVER_PORT'] ?? '') == 443);
+$protocolo = $es_https ? 'https' : 'http';
+$base_url = $protocolo . '://' . ($_SERVER['HTTP_HOST'] ?? 'localhost') . rtrim(dirname($_SERVER['SCRIPT_NAME'] ?? '/'), '/') . '/';
+$url_canonica = $base_url . 'index.php' . ($current_action !== 'inicio' ? '?action=' . $current_action : '');
+$url_logo = $base_url . $settings['logo'];
+
+$titulos = [
+    'inicio' => $settings['nombre'] . ' - Panadería y Restaurante Colombiano en Madrid',
+    'listar' => 'Nuestra Carta - ' . $settings['nombre'],
+    'verCarrito' => 'Mi Pedido - ' . $settings['nombre'],
+    'ver' => 'Detalle del Producto - ' . $settings['nombre'],
+    'login' => 'Acceso Propietario - ' . $settings['nombre'],
+    'modo_caja' => 'Modo Caja - ' . $settings['nombre'],
+    'generar_qrs' => 'Códigos QR - ' . $settings['nombre'],
+];
+$titulo_pagina = $titulos[$current_action] ?? $settings['nombre'] . ' - Restaurante';
 ?>
 <!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>El Buen Gusto - Restaurante</title>
+    <title><?php echo htmlspecialchars($titulo_pagina); ?></title>
+    <meta name="description" content="<?php echo htmlspecialchars($settings['descripcion']); ?>">
+    <meta name="robots" content="index, follow">
+    <meta name="author" content="<?php echo htmlspecialchars($settings['nombre_comercial']); ?>">
+    <meta name="theme-color" content="#ffc107">
+    <link rel="canonical" href="<?php echo htmlspecialchars($url_canonica); ?>">
     <link rel="icon" type="image/png" href="views/public/img/logoenpng.png">
+
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="<?php echo htmlspecialchars($settings['nombre']); ?>">
+    <meta property="og:title" content="<?php echo htmlspecialchars($titulo_pagina); ?>">
+    <meta property="og:description" content="<?php echo htmlspecialchars($settings['descripcion']); ?>">
+    <meta property="og:url" content="<?php echo htmlspecialchars($url_canonica); ?>">
+    <meta property="og:image" content="<?php echo htmlspecialchars($url_logo); ?>">
+    <meta property="og:locale" content="es_ES">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="<?php echo htmlspecialchars($titulo_pagina); ?>">
+    <meta name="twitter:description" content="<?php echo htmlspecialchars($settings['descripcion']); ?>">
+    <meta name="twitter:image" content="<?php echo htmlspecialchars($url_logo); ?>">
+
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "Restaurant",
+        "name": "<?php echo htmlspecialchars($settings['nombre']); ?>",
+        "image": "<?php echo htmlspecialchars($url_logo); ?>",
+        "servesCuisine": "Colombiana",
+        "telephone": "<?php echo htmlspecialchars($settings['telefono']); ?>",
+        "email": "<?php echo htmlspecialchars($settings['email']); ?>",
+        "address": {
+            "@type": "PostalAddress",
+            "streetAddress": "<?php echo htmlspecialchars($settings['direccion_calle']); ?>",
+            "addressLocality": "<?php echo htmlspecialchars($settings['ciudad']); ?>",
+            "postalCode": "<?php echo htmlspecialchars($settings['codigo_postal']); ?>",
+            "addressCountry": "ES"
+        },
+        "geo": {
+            "@type": "GeoCoordinates",
+            "latitude": <?php echo $settings['geo']['lat']; ?>,
+            "longitude": <?php echo $settings['geo']['lng']; ?>
+        },
+        "openingHoursSpecification": [
+            { "@type": "OpeningHoursSpecification", "dayOfWeek": ["Monday","Tuesday","Wednesday","Thursday","Friday"], "opens": "08:00", "closes": "21:00" },
+            { "@type": "OpeningHoursSpecification", "dayOfWeek": ["Saturday"], "opens": "09:00", "closes": "22:00" },
+            { "@type": "OpeningHoursSpecification", "dayOfWeek": ["Sunday"], "opens": "09:00", "closes": "15:00" }
+        ],
+        "sameAs": [
+            "<?php echo htmlspecialchars($settings['redes']['tiktok']); ?>",
+            "<?php echo htmlspecialchars($settings['redes']['instagram']); ?>"
+        ]
+    }
+    </script>
+
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="views/public/style.css">

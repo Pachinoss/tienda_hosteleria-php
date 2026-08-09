@@ -37,9 +37,9 @@
                     <tr class="align-middle">
                         <td><img src="<?php echo htmlspecialchars(obtenerUrlImagen($item['imagen'] ?? '')); ?>" class="img-fluid rounded" style="width: 50px; height: 50px; object-fit: cover;" alt="<?php echo htmlspecialchars($item['nombre']); ?>" loading="lazy">
                         <td class="fw-bold text-dark"><?php echo htmlspecialchars($item['nombre']); ?></td>
-                        <td class="text-muted">€<?php echo number_format($item['precio'], 2); ?></td>
+                        <td class="text-muted"><?php echo formatoPrecio($item['precio']); ?></td>
                         <td class="text-center fs-5 fw-bold text-dark"><?php echo $item['cantidad']; ?></td>
-                        <td class="text-warning fw-bold fs-5">€<?php echo number_format($subtotal, 2); ?></td>
+                        <td class="text-warning fw-bold fs-5"><?php echo formatoPrecio($subtotal); ?></td>
                         <td class="text-center">
                             <a href="<?php echo (isset($_SESSION['mesa_cliente']) ? 'index.php?mesa=' . $_SESSION['mesa_cliente'] . '&amp;action=eliminarDeCarrito&amp;id=' : 'index.php?action=eliminarDeCarrito&id='); ?><?php echo $item['producto_id'] ?? $item['id']; ?>" class="btn btn-outline-danger btn-sm" title="Eliminar">
                                 <i class="fas fa-trash"></i>
@@ -51,11 +51,29 @@
             <tfoot>
                 <tr class="table-light">
                     <td colspan="4" class="text-end fw-bold fs-4 text-dark">TOTAL A PAGAR:</td>
-                    <td class="fw-bold fs-4 text-warning" id="carrito-total-general">€<?php echo number_format($total_general, 2); ?></td>
+                    <td class="fw-bold fs-4 text-warning" id="carrito-total-general"><?php echo formatoPrecio($total_general); ?></td>
                     <td></td>
                 </tr>
             </tfoot>
         </table>
+    </div>
+
+    <div class="row g-3 mt-1">
+        <div class="col-md-7">
+            <label for="pedido-comentario" class="form-label fw-bold text-dark">
+                <i class="fas fa-comment-dots text-warning me-1"></i> Comentario para el personal
+            </label>
+            <textarea id="pedido-comentario" class="form-control" rows="2" maxlength="255"
+                      placeholder="Ej. sin cebolla, poco sal, al punto..."></textarea>
+        </div>
+        <div class="col-md-5 d-flex align-items-end">
+            <div class="form-check form-switch form-check-lg w-100 p-3 border rounded bg-white shadow-sm">
+                <input class="form-check-input" type="checkbox" id="pedido-para-llevar">
+                <label class="form-check-label fw-bold text-dark" for="pedido-para-llevar">
+                    <i class="fas fa-shopping-bag text-warning me-1"></i> Para llevar
+                </label>
+            </div>
+        </div>
     </div>
 
     <div class="d-flex justify-content-between align-items-center mt-4">
@@ -110,6 +128,7 @@ document.addEventListener('DOMContentLoaded', function () {
     const escapar = (s) => String(s).replace(/[&<>"']/g, c => ({
         '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
     })[c]);
+    const fmtPrecio = (n) => Number(n).toFixed(2).replace('.', ',') + ' €';
 
     function renderizar(data) {
         const items = data.items || [];
@@ -124,13 +143,13 @@ document.addEventListener('DOMContentLoaded', function () {
                 return '<tr class="align-middle">' +
                     '<td><img src="' + escapar(item.imagen_url) + '" class="img-fluid rounded" style="width: 50px; height: 50px; object-fit: cover;" alt="' + escapar(item.nombre) + '" loading="lazy"></td>' +
                     '<td class="fw-bold text-dark">' + escapar(item.nombre) + '</td>' +
-                    '<td class="text-muted">€' + item.precio.toFixed(2) + '</td>' +
+                    '<td class="text-muted">' + fmtPrecio(item.precio) + '</td>' +
                     '<td class="text-center fs-5 fw-bold text-dark">' + item.cantidad + '</td>' +
-                    '<td class="text-warning fw-bold fs-5">€' + subtotal + '</td>' +
+                    '<td class="text-warning fw-bold fs-5">' + fmtPrecio(subtotal) + '</td>' +
                     '<td class="text-center"><a href="' + eliminarHref + '" class="btn btn-outline-danger btn-sm" title="Eliminar"><i class="fas fa-trash"></i></a></td>' +
                     '</tr>';
             }).join('');
-            totalEl.innerText = '€' + data.total;
+            totalEl.innerText = fmtPrecio(data.total);
         }
     }
 

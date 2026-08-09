@@ -13,6 +13,9 @@ if ($app_env === 'development') {
 ini_set('session.cookie_httponly', 1);
 ini_set('session.use_only_cookies', 1);
 ini_set('session.use_strict_mode', 1);
+$duracion_sesion = 16 * 3600;
+ini_set('session.cookie_lifetime', $duracion_sesion);
+ini_set('session.gc_maxlifetime', $duracion_sesion);
 $es_https = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
     || (($_SERVER['SERVER_PORT'] ?? '') == 443);
 if ($es_https) {
@@ -36,9 +39,21 @@ if (isset($_POST['btn_login'])) {
 
         if ($_POST['usuario'] === $admin_user && hash_equals($admin_pass, $_POST['password'])) {
             $_SESSION['logueado'] = true;
+            $_SESSION['login_time'] = time();
         } else {
             $error_login = "Usuario o contraseña incorrectos";
         }
+    }
+}
+
+// Comprobar expiración de sesión (16 horas desde el login)
+if (isset($_SESSION['logueado']) && $_SESSION['logueado'] === true) {
+    $login_time = $_SESSION['login_time'] ?? time();
+    if (time() - $login_time > $duracion_sesion) {
+        session_unset();
+        session_destroy();
+        header("Location: index.php?action=login");
+        exit;
     }
 }
 
@@ -76,6 +91,7 @@ if ($action === 'modo_caja' && isset($_GET['pos_action'])) {
         case 'add_a_mesa': $posController->addAMesa(); break;
         case 'quitar_de_mesa': $posController->quitarDeMesa(); break;
         case 'estado_pos': $posController->estadoPos(); break;
+        case 'fin_de_dia': $posController->finDeDia(); break;
     }
 }
 
@@ -93,6 +109,9 @@ switch ($action) {
 
     case 'add':
         $carritoController->add($id);
+        break;
+    case 'quitar':
+        $carritoController->quitar($id);
         break;
     case 'verCarrito':
         $carritoController->verCarrito();

@@ -107,12 +107,65 @@ class CarritoController {
         }
 
         if (isset($_GET['ajax'])) {
-            echo json_encode(['count' => $this->contarItems()]);
+            $this->respuestaCarrito();
             exit;
         }
 
         header("Location: index.php?action=listar" . $this->sufijoMesa());
         exit;
+    }
+
+    public function quitar($id) {
+        if (!$id) {
+            if (isset($_GET['ajax'])) { $this->respuestaCarrito(); exit; }
+            header("Location: index.php?action=listar" . $this->sufijoMesa());
+            exit;
+        }
+
+        $mesa_id = $this->mesaIdActual();
+        if ($mesa_id) {
+            $this->carritoMesa->decrementar($mesa_id, $id);
+        } else {
+            if (isset($_SESSION['carrito'][$id])) {
+                if ($_SESSION['carrito'][$id]['cantidad'] <= 1) {
+                    unset($_SESSION['carrito'][$id]);
+                } else {
+                    $_SESSION['carrito'][$id]['cantidad']--;
+                }
+                $this->guardarCookie();
+            }
+        }
+
+        if (isset($_GET['ajax'])) {
+            $this->respuestaCarrito();
+            exit;
+        }
+
+        header("Location: index.php?action=listar" . $this->sufijoMesa());
+        exit;
+    }
+
+    private function respuestaCarrito() {
+        $mesa_id = $this->mesaIdActual();
+        if ($mesa_id) {
+            $items = $this->carritoMesa->obtener($mesa_id);
+        } else {
+            $items = $_SESSION['carrito'] ?? [];
+        }
+
+        $count = 0;
+        $total = 0;
+        $cantidades = [];
+        foreach ($items as $item) {
+            $cantidad = (int)($item['cantidad'] ?? 1);
+            $count += $cantidad;
+            $total += (float)$item['precio'] * $cantidad;
+            $pid = $item['producto_id'] ?? $item['id'];
+            $cantidades[(string)$pid] = $cantidad;
+        }
+
+        header('Content-Type: application/json');
+        echo json_encode(['count' => $count, 'total' => number_format($total, 2), 'cantidades' => $cantidades]);
     }
 
     public function eliminarDeCarrito($id) {
@@ -163,12 +216,16 @@ class CarritoController {
         $count = 0;
         $total = 0;
         $lista = [];
+        $cantidades = [];
         foreach ($items as $item) {
             $cantidad = (int)($item['cantidad'] ?? 1);
             $count += $cantidad;
             $total += (float)$item['precio'] * $cantidad;
+            $pid = $item['producto_id'] ?? $item['id'];
+            $cantidades[(string)$pid] = $cantidad;
             $lista[] = [
                 'id' => (int)$item['id'],
+                'producto_id' => (int)$pid,
                 'nombre' => $item['nombre'],
                 'precio' => (float)$item['precio'],
                 'cantidad' => $cantidad,
@@ -176,7 +233,7 @@ class CarritoController {
             ];
         }
 
-        echo json_encode(['count' => $count, 'total' => number_format($total, 2), 'items' => $lista]);
+        echo json_encode(['count' => $count, 'total' => number_format($total, 2), 'items' => $lista, 'cantidades' => $cantidades]);
         exit;
     }
 
@@ -221,13 +278,20 @@ class CarritoController {
                 exit;
             }
 
+            $comentario = trim($_POST['comentario'] ?? ($_GET['comentario'] ?? ''));
+            $comentario = mb_substr($comentario, 0, 255, 'UTF-8');
+            $para_llevar = !empty($_POST['para_llevar']) || !empty($_GET['para_llevar']) ? 1 : 0;
+
             foreach ($items as $item) {
                 $this->pedido->agregar(
                     $mesa_id,
                     (int)$item['producto_id'],
                     (string)$item['nombre'],
                     (float)$item['precio'],
-                    (int)$item['cantidad']
+                    (int)$item['cantidad'],
+                    'cliente',
+                    $comentario,
+                    $para_llevar
                 );
             }
 

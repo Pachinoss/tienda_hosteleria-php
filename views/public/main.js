@@ -25,14 +25,22 @@ document.addEventListener("DOMContentLoaded", () => {
     // ========================================================
     const cartBadge = document.getElementById('cart-count-badge');
     const listBadge = document.getElementById('cart-count-badge-listado');
+    const floatBadge = document.getElementById('cart-count-badge-flotante');
+    const finalBadge = document.getElementById('cart-count-badge-final');
+
+    const fmtPrecio = (n) => Number(n).toFixed(2).replace('.', ',') + ' €';
 
     const syncBadges = (count) => {
         if (count > 0) {
             if (cartBadge) { cartBadge.style.display = 'inline'; cartBadge.innerText = count; }
             if (listBadge) { listBadge.style.display = 'inline'; listBadge.innerText = count; }
+            if (floatBadge) { floatBadge.style.display = 'inline'; floatBadge.innerText = count; }
+            if (finalBadge) { finalBadge.style.display = 'inline'; finalBadge.innerText = count; }
         } else {
             if (cartBadge) cartBadge.style.display = 'none';
             if (listBadge) listBadge.style.display = 'none';
+            if (floatBadge) floatBadge.style.display = 'none';
+            if (finalBadge) finalBadge.style.display = 'none';
         }
     };
 
@@ -81,6 +89,241 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
     // ========================================================
+    // 2.1 BOTÓN FLOTANTE "VER MI PEDIDO" (listar.php)
+    // ========================================================
+    const btnVerPedido = document.getElementById('btn-ver-pedido');
+    const btnFlotante = document.getElementById('btn-ver-pedido-flotante');
+    const btnVerPedidoFinal = document.getElementById('btn-ver-pedido-final');
+    const finalCarta = document.getElementById('final-carta');
+    if (btnVerPedido && btnFlotante) {
+        const actualizarBotonFlotante = () => {
+            const alturaVista = window.innerHeight || document.documentElement.clientHeight;
+            const r = btnVerPedido.getBoundingClientRect();
+            const topVisible = r.bottom > 0 && r.top < alturaVista;
+            let finalVisible = false;
+            if (finalCarta) {
+                const fr = finalCarta.getBoundingClientRect();
+                finalVisible = fr.top < alturaVista;
+            }
+            btnFlotante.classList.toggle('oculto', topVisible || finalVisible);
+            if (btnVerPedidoFinal) {
+                btnVerPedidoFinal.classList.toggle('oculto', !finalVisible);
+            }
+        };
+        window.addEventListener('scroll', actualizarBotonFlotante, { passive: true });
+        window.addEventListener('resize', actualizarBotonFlotante);
+        window.addEventListener('load', actualizarBotonFlotante);
+        actualizarBotonFlotante();
+    }
+
+    // ========================================================
+    // 2.2 CARRITO LATERAL + STEPPER + BÚSQUEDA (PRD V3 F10)
+    // ========================================================
+    const enlaceCarritoNavbar = document.querySelector('.navbar .nav-link[href*="verCarrito"]');
+    const btnFlotanteTotal = document.getElementById('btn-flotante-total');
+    const drawer = document.getElementById('carrito-drawer');
+    const drawerBackdrop = document.getElementById('carrito-drawer-backdrop');
+    const drawerBody = document.getElementById('carrito-drawer-body');
+    const drawerTotal = document.getElementById('carrito-drawer-total');
+    let drawerAbierto = false;
+
+    function escaparHtml(s) {
+        return String(s).replace(/[&<>"']/g, c => ({
+            '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        })[c]);
+    }
+
+    function actualizarSteppers(cantidades) {
+        cantidades = cantidades || {};
+        document.querySelectorAll('.stepper-catalogo').forEach(stepper => {
+            const id = String(stepper.getAttribute('data-id'));
+            const qty = parseInt(cantidades[id] || 0, 10) || 0;
+            const span = stepper.querySelector('.step-cantidad');
+            const btnMenos = stepper.querySelector('.step-menos');
+            const btnMas = stepper.querySelector('.step-mas');
+            const textoMas = stepper.querySelector('.step-mas-texto');
+            if (span) span.textContent = qty > 0 ? qty : '';
+            if (btnMenos) btnMenos.style.display = qty > 0 ? 'inline-block' : 'none';
+            if (btnMas) {
+                btnMas.classList.toggle('btn-warning', qty === 0);
+                btnMas.classList.toggle('btn-outline-dark', qty > 0);
+            }
+            if (textoMas) textoMas.textContent = '';
+            //if (textoMas) textoMas.textContent = qty > 0 ? '' : 'Añadir';
+        });
+    }
+
+    function actualizarBotonFlotanteTotal(total) {
+        if (!btnFlotanteTotal) return;
+        const t = parseFloat(total || 0);
+        if (t > 0) {
+            btnFlotanteTotal.style.display = 'inline';
+            btnFlotanteTotal.textContent = ' · ' + fmtPrecio(t);
+        } else {
+            btnFlotanteTotal.style.display = 'none';
+            btnFlotanteTotal.textContent = '';
+        }
+    }
+
+    function renderDrawer() {
+        if (!drawerBody) return;
+        fetch('index.php?action=obtener_carrito')
+            .then(r => r.json().catch(() => null))
+            .then(data => {
+                if (!data) return;
+                const items = data.items || [];
+                if (!items.length) {
+                    drawerBody.innerHTML = '<div class="text-center text-muted py-5"><i class="fas fa-shopping-cart fs-2 d-block mb-2"></i>Tu carrito está vacío</div>';
+                } else {
+                    drawerBody.innerHTML = items.map(item => {
+                        const sub = (item.precio * item.cantidad).toFixed(2);
+                        return '<div class="drawer-item">' +
+                            (item.imagen_url ? '<img src="' + escaparHtml(item.imagen_url) + '" alt="' + escaparHtml(item.nombre) + '" loading="lazy">' : '') +
+                            '<div class="drawer-item-info">' +
+                                '<div class="drawer-item-nombre">' + escaparHtml(item.nombre) + '</div>' +
+                                '<div class="drawer-item-precio">' + fmtPrecio(item.precio) + '</div>' +
+                            '</div>' +
+                            '<div class="drawer-item-btns">' +
+                                '<button type="button" class="btn btn-sm btn-outline-dark drawer-menos" data-id="' + item.producto_id + '" aria-label="Quitar uno"><i class="fas fa-minus"></i></button>' +
+                                '<span class="fw-bold">' + item.cantidad + '</span>' +
+                                '<button type="button" class="btn btn-sm btn-warning drawer-mas" data-id="' + item.producto_id + '" aria-label="Añadir uno"><i class="fas fa-plus"></i></button>' +
+                                '<span class="text-warning fw-bold" style="min-width:52px;text-align:right;">' + fmtPrecio(sub) + '</span>' +
+                            '</div>' +
+                        '</div>';
+                    }).join('');
+                }
+                if (drawerTotal) drawerTotal.textContent = fmtPrecio(data.total);
+            })
+            .catch(() => {});
+    }
+
+    function abrirCarritoDrawer() {
+        if (!drawer) return;
+        drawerAbierto = true;
+        drawer.classList.add('abierto');
+        drawer.setAttribute('aria-hidden', 'false');
+        if (drawerBackdrop) drawerBackdrop.classList.add('abierto');
+        document.body.style.overflow = 'hidden';
+        renderDrawer();
+    }
+
+    function cerrarCarritoDrawer() {
+        if (!drawer) return;
+        drawerAbierto = false;
+        drawer.classList.remove('abierto');
+        drawer.setAttribute('aria-hidden', 'true');
+        if (drawerBackdrop) drawerBackdrop.classList.remove('abierto');
+        document.body.style.overflow = '';
+    }
+
+    function procesarEstadoCarrito(data) {
+        if (!data) return;
+        syncBadges(data.count || 0);
+        actualizarSteppers(data.cantidades || {});
+        actualizarBotonFlotanteTotal(data.total);
+        if (drawerAbierto) renderDrawer();
+    }
+
+    if (drawer && drawerBackdrop) {
+        drawerBackdrop.addEventListener('click', cerrarCarritoDrawer);
+        const btnCerrarDrawer = document.getElementById('carrito-drawer-cerrar');
+        if (btnCerrarDrawer) btnCerrarDrawer.addEventListener('click', cerrarCarritoDrawer);
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && drawerAbierto) cerrarCarritoDrawer();
+        });
+    }
+
+    [btnVerPedido, btnFlotante, enlaceCarritoNavbar].forEach(el => {
+        if (el) el.addEventListener('click', (e) => {
+            e.preventDefault();
+            abrirCarritoDrawer();
+        });
+    });
+
+    const contenedorCatalogo = document.getElementById('contenedor-catalogo');
+    if (contenedorCatalogo) {
+        contenedorCatalogo.addEventListener('click', (e) => {
+            const btnMas = e.target.closest('.step-mas');
+            const btnMenos = e.target.closest('.step-menos');
+            if (!btnMas && !btnMenos) return;
+            const id = (btnMas || btnMenos).getAttribute('data-id');
+            const accion = btnMas ? 'add' : 'quitar';
+            fetch('index.php?action=' + accion + '&id=' + id + '&ajax=true')
+                .then(r => r.json().catch(() => null))
+                .then(data => { if (data) procesarEstadoCarrito(data); })
+                .catch(() => {});
+        });
+    }
+
+    if (drawerBody) {
+        drawerBody.addEventListener('click', (e) => {
+            const btnMas = e.target.closest('.drawer-mas');
+            const btnMenos = e.target.closest('.drawer-menos');
+            if (!btnMas && !btnMenos) return;
+            const id = (btnMas || btnMenos).getAttribute('data-id');
+            const accion = btnMas ? 'add' : 'quitar';
+            fetch('index.php?action=' + accion + '&id=' + id + '&ajax=true')
+                .then(r => r.json().catch(() => null))
+                .then(data => { if (data) procesarEstadoCarrito(data); })
+                .catch(() => {});
+        });
+    }
+
+    const buscadorCarta = document.getElementById('buscador-carta');
+    if (buscadorCarta) {
+        buscadorCarta.addEventListener('input', () => {
+            const q = buscadorCarta.value.trim().toLowerCase();
+            const enBusqueda = q.length > 0;
+            document.body.classList.toggle('modo-busqueda', enBusqueda);
+            document.querySelectorAll('.item-catalogo').forEach(item => {
+                const texto = (item.getAttribute('data-buscar') || '').toLowerCase();
+                item.style.display = (!enBusqueda || texto.includes(q)) ? '' : 'none';
+            });
+            document.querySelectorAll('.seccion-categoria').forEach(sec => {
+                if (!enBusqueda) { sec.style.display = ''; return; }
+                const visibles = Array.from(sec.querySelectorAll('.item-catalogo')).some(i => i.style.display !== 'none');
+                sec.style.display = visibles ? '' : 'none';
+            });
+        });
+    }
+
+    const seccionesCarta = document.querySelectorAll('.seccion-categoria');
+    const botonesCategoria = document.querySelectorAll('.cat-scroll');
+    if (seccionesCarta.length && botonesCategoria.length) {
+        const observerCategorias = new IntersectionObserver((entries) => {
+            if (document.body.classList.contains('modo-busqueda')) return;
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    botonesCategoria.forEach(b => {
+                        const activo = b.getAttribute('data-target') === entry.target.id;
+                        b.classList.toggle('active', activo);
+                        b.classList.toggle('btn-dark', activo);
+                        b.classList.toggle('btn-outline-dark', !activo);
+                    });
+                }
+            });
+        }, { rootMargin: '-25% 0px -70% 0px', threshold: 0 });
+        seccionesCarta.forEach(s => observerCategorias.observe(s));
+
+        botonesCategoria.forEach(b => {
+            b.addEventListener('click', () => {
+                const targetId = b.getAttribute('data-target');
+                if (targetId === 'inicio-catalogo') {
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                } else {
+                    const sec = document.getElementById(targetId);
+                    if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            });
+        });
+    }
+
+    fetch('index.php?action=obtener_carrito')
+        .then(r => r.json().catch(() => null))
+        .then(data => { if (data) procesarEstadoCarrito(data); })
+        .catch(() => {});
+
+    // ========================================================
     // 3. CONFIRMAR PEDIDO (CARRITO) - CON MODAL PERSONALIZADO
     // ========================================================
     const btnConfirmar = document.getElementById('btn-confirmar-pedido');
@@ -101,12 +344,22 @@ document.addEventListener("DOMContentLoaded", () => {
             btnConfirmar.disabled = true;
             btnConfirmar.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span> Procesando...';
 
-            fetch('index.php?action=confirmar_pedido')
+            const pedidoComentario = document.getElementById('pedido-comentario');
+            const pedidoParaLlevar = document.getElementById('pedido-para-llevar');
+            const params = new URLSearchParams();
+            if (pedidoComentario && pedidoComentario.value) params.set('comentario', pedidoComentario.value);
+            if (pedidoParaLlevar && pedidoParaLlevar.checked) params.set('para_llevar', '1');
+
+            fetch('index.php?action=confirmar_pedido', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: params.toString()
+            })
                 .then(response => response.json().catch(() => null))
                 .then(data => {
                     if (data && data.success) {
                         if (notifIcono) notifIcono.innerHTML = '<i class="fas fa-check-circle text-success" style="font-size: 4rem;"></i>';
-                        if (notifMensaje) notifMensaje.innerHTML = '<p class="text-white mb-0">¡Pedido confirmado para la <b>Mesa ' + data.mesa + '</b>!</p><p class="text-white-50 small mb-0">Total: €' + data.total + '</p>';
+                        if (notifMensaje) notifMensaje.innerHTML = '<p class="text-white mb-0">¡Pedido confirmado para la <b>Mesa ' + data.mesa + '</b>!</p><p class="text-white-50 small mb-0">Total: ' + fmtPrecio(data.total) + '</p>';
                         fetch('index.php?action=vaciarCarrito');
                     } else {
                         if (notifIcono) notifIcono.innerHTML = '<i class="fas fa-exclamation-triangle text-warning" style="font-size: 4rem;"></i>';
@@ -143,10 +396,10 @@ document.addEventListener("DOMContentLoaded", () => {
     // ========================================================
     setInterval(() => {
         const badge = document.getElementById('cart-count-badge');
-        if (!badge) return;
+        if (!badge && !btnFlotanteTotal) return;
         fetch('index.php?action=obtener_carrito')
             .then(r => r.json())
-            .then(data => syncBadges(data.count))
+            .then(data => procesarEstadoCarrito(data))
             .catch(() => {});
     }, 3000);
 
@@ -227,7 +480,7 @@ document.addEventListener("DOMContentLoaded", () => {
                                 }
                                 const ticketTotal = document.getElementById('ticket-total-amount');
                                 if (ticketTotal && data.total_mesa) {
-                                    ticketTotal.innerText = `€${data.total_mesa}`;
+                                    ticketTotal.innerText = fmtPrecio(data.total_mesa);
                                 }
 
                             } else {
@@ -255,12 +508,24 @@ document.addEventListener("DOMContentLoaded", () => {
             });
         }
 
+        const btnFinDia = document.getElementById('btn-fin-dia');
+        if (btnFinDia) {
+            btnFinDia.addEventListener('click', function() {
+                abrirConfirmacionCaja('fin_dia', '¿Generar el informe Fin de Día? Se abrirá el PDF en tamaño ticket y se descargará el archivo ESC/POS con las ventas de hoy.');
+            });
+        }
+
         const btnConfirmarAccionPos = document.getElementById('btn-confirmar-accion-pos');
         if (btnConfirmarAccionPos) {
             btnConfirmarAccionPos.addEventListener('click', function() {
                 
                 const modalConf = bootstrap.Modal.getInstance(document.getElementById('modalConfirmacionPos'));
                 if (modalConf) modalConf.hide();
+
+                if (accionPendientePos === 'fin_dia') {
+                    ejecutarFinDeDia();
+                    return;
+                }
 
                 let urlAccion = '';
                 if (accionPendientePos === 'cobrar') {
@@ -280,7 +545,7 @@ document.addEventListener("DOMContentLoaded", () => {
                                 if(ticketItems) ticketItems.innerHTML = '<tr><td colspan="4" class="text-center text-secondary small py-5">Pulsa una mesa para comenzar</td></tr>';
                                 
                                 const ticketTotal = document.getElementById('ticket-total-amount');
-                                if(ticketTotal) ticketTotal.innerText = '€0.00';
+                                if(ticketTotal) ticketTotal.innerText = fmtPrecio(0);
                                 
                                 const ticketHeader = document.querySelector('.ticket-header');
                                 if(ticketHeader) ticketHeader.innerHTML = '<i class="fas fa-receipt me-1"></i> MESA (Selecciona una)';
@@ -336,7 +601,7 @@ document.addEventListener("DOMContentLoaded", () => {
                             }
                             
                             document.getElementById('ticket-items').innerHTML = data.ticket_html;
-                            document.getElementById('ticket-total-amount').innerText = `€${data.total_mesa}`;
+                            document.getElementById('ticket-total-amount').innerText = fmtPrecio(data.total_mesa);
                             
                             const mesaSeleccionada = document.querySelector('.mesa-card.seleccionada');
                             if(mesaSeleccionada) {
@@ -346,7 +611,7 @@ document.addEventListener("DOMContentLoaded", () => {
                                     totalDiv.className = 'mesa-total';
                                     mesaSeleccionada.appendChild(totalDiv);
                                 }
-                                totalDiv.innerText = `€${data.total_mesa}`;
+                                totalDiv.innerText = fmtPrecio(data.total_mesa);
                             }
                             
                             setTimeout(() => { this.innerHTML = original; }, 500);
@@ -376,7 +641,7 @@ document.addEventListener("DOMContentLoaded", () => {
                         .then(r => r.json())
                         .then(data => {
                             document.getElementById('ticket-items').innerHTML = data.ticket_html;
-                            document.getElementById('ticket-total-amount').innerText = `€${data.total_mesa}`;
+                            document.getElementById('ticket-total-amount').innerText = fmtPrecio(data.total_mesa);
                             
                             const mesaSeleccionada = document.querySelector('.mesa-card.seleccionada');
                             if(mesaSeleccionada) {
@@ -384,13 +649,81 @@ document.addEventListener("DOMContentLoaded", () => {
                                 if(data.total_mesa == '0.00' && totalDiv) {
                                     totalDiv.remove();
                                 } else if(totalDiv) {
-                                    totalDiv.innerText = `€${data.total_mesa}`;
+                                    totalDiv.innerText = fmtPrecio(data.total_mesa);
                                 }
                             }
                         })
                         .catch(err => mostrarNotificacionCaja('error', 'No se pudo retirar el producto.', false));
                 }
             });
+        }
+
+        // ====================================================
+        // 4.2 FIN DE DÍA (PDF TICKET + ESC/POS)
+        // ====================================================
+        function ejecutarFinDeDia() {
+            fetch('index.php?action=modo_caja&pos_action=fin_de_dia')
+                .then(r => r.text())
+                .then(text => {
+                    let data;
+                    try {
+                        data = JSON.parse(text);
+                    } catch (e) {
+                        console.error('Respuesta no JSON del servidor:', text.slice(0, 500));
+                        mostrarNotificacionCaja('error', 'El servidor devolvió un error: ' + text.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 120), false);
+                        return;
+                    }
+
+                    if (!data.success) {
+                        mostrarNotificacionCaja('error', data.error || 'No se pudo generar el informe.', false);
+                        return;
+                    }
+
+                    function descargarBase64(b64, nombre, mime) {
+                        try {
+                            const bin = atob(b64);
+                            const bytes = new Uint8Array(bin.length);
+                            for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+                            const blob = new Blob([bytes], { type: mime });
+                            const url = URL.createObjectURL(blob);
+                            const enlace = document.createElement('a');
+                            enlace.href = url;
+                            enlace.download = nombre;
+                            document.body.appendChild(enlace);
+                            enlace.click();
+                            document.body.removeChild(enlace);
+                            URL.revokeObjectURL(url);
+                        } catch (e) {
+                            console.error('Error al descargar ' + nombre, e);
+                        }
+                    }
+
+                    if (data.pdf_base64) {
+                        descargarBase64(data.pdf_base64, 'fin_de_dia_' + data.fecha + '.pdf', 'application/pdf');
+
+                        const ventana = window.open('', '_blank', 'width=400,height=600');
+                        if (ventana) {
+                            ventana.document.write(
+                                '<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8">' +
+                                '<title>Fin de Día - El Buen Gusto</title>' +
+                                '<style>body{margin:0;}object{width:100%;height:100vh;border:none;}</style>' +
+                                '</head><body>' +
+                                '<object data="data:application/pdf;base64,' + data.pdf_base64 + '" type="application/pdf" width="100%" height="100%"></object>' +
+                                '<script>window.onload=function(){setTimeout(function(){window.print();},600);};</' + 'script>' +
+                                '</body></html>'
+                            );
+                            ventana.document.close();
+                            ventana.focus();
+                        }
+                    }
+
+                    if (data.escpos_base64) {
+                        descargarBase64(data.escpos_base64, 'fin_de_dia_' + data.fecha + '.bin', 'application/octet-stream');
+                    }
+
+                    mostrarNotificacionCaja('success', 'Informe Fin de Día generado. Total: ' + fmtPrecio(data.total) + (data.pdf_error ? ' (PDF no disponible: ' + data.pdf_error.slice(0, 60) + ')' : ''), false);
+                })
+                .catch(() => mostrarNotificacionCaja('error', 'No se pudo conectar con el servidor (¿vendrá bien subido vendor/?).', false));
         }
 
         // ====================================================
@@ -421,7 +754,7 @@ document.addEventListener("DOMContentLoaded", () => {
                         totalP.className = 'mesa-total';
                         card.appendChild(totalP);
                     }
-                    totalP.innerText = '€' + Number(mesa.pedido_total).toFixed(2);
+                    totalP.innerText = fmtPrecio(mesa.pedido_total);
                 } else if (totalP) {
                     totalP.remove();
                 }
@@ -442,7 +775,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 if (ticketItemsEl) ticketItemsEl.innerHTML = ticketHtml;
                 const ticketTotal = document.getElementById('ticket-total-amount');
                 if (ticketTotal && totalMesa !== null && totalMesa !== undefined) {
-                    ticketTotal.innerText = '€' + totalMesa;
+                    ticketTotal.innerText = fmtPrecio(totalMesa);
                 }
             }
         }

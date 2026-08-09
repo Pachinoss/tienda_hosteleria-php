@@ -19,14 +19,23 @@ class PedidoModel {
                 cantidad INT NOT NULL DEFAULT 1,
                 estado VARCHAR(20) NOT NULL DEFAULT 'pendiente',
                 origen VARCHAR(10) NOT NULL DEFAULT 'cliente',
+                comentario VARCHAR(255) DEFAULT NULL,
+                para_llevar TINYINT(1) NOT NULL DEFAULT 0,
                 creado_en TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
                 INDEX idx_mesa (mesa_id)
             )";
             $this->conn->exec($sql);
 
-            $stmt = $this->conn->query("SHOW COLUMNS FROM " . $this->table_name . " LIKE 'origen'");
-            if (!$stmt->fetch()) {
-                $this->conn->exec("ALTER TABLE " . $this->table_name . " ADD COLUMN origen VARCHAR(10) NOT NULL DEFAULT 'cliente' AFTER estado");
+            $col_comprobar = [
+                'origen' => "ALTER TABLE " . $this->table_name . " ADD COLUMN origen VARCHAR(10) NOT NULL DEFAULT 'cliente' AFTER estado",
+                'comentario' => "ALTER TABLE " . $this->table_name . " ADD COLUMN comentario VARCHAR(255) DEFAULT NULL AFTER origen",
+                'para_llevar' => "ALTER TABLE " . $this->table_name . " ADD COLUMN para_llevar TINYINT(1) NOT NULL DEFAULT 0 AFTER comentario",
+            ];
+            foreach ($col_comprobar as $col => $ddl) {
+                $stmt = $this->conn->query("SHOW COLUMNS FROM " . $this->table_name . " LIKE '" . $col . "'");
+                if ($stmt && !$stmt->fetch()) {
+                    $this->conn->exec($ddl);
+                }
             }
         } catch (Throwable $e) {
             error_log("PedidoModel::garantizarTabla: " . $e->getMessage());
@@ -69,7 +78,7 @@ class PedidoModel {
         }
     }
 
-    public function agregar($mesa_id, $producto_id, $nombre, $precio, $cantidad = 1, $origen = 'cliente') {
+    public function agregar($mesa_id, $producto_id, $nombre, $precio, $cantidad = 1, $origen = 'cliente', $comentario = null, $para_llevar = 0) {
         try {
             $item = $this->queryProducto($mesa_id, $producto_id);
             if ($item) {
@@ -77,9 +86,9 @@ class PedidoModel {
                 $stmt = $this->conn->prepare($query);
                 return $stmt->execute([$cantidad, $item['id']]);
             }
-            $query = "INSERT INTO " . $this->table_name . " (mesa_id, producto_id, nombre, precio, cantidad, origen) VALUES (?, ?, ?, ?, ?, ?)";
+            $query = "INSERT INTO " . $this->table_name . " (mesa_id, producto_id, nombre, precio, cantidad, origen, comentario, para_llevar) VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
             $stmt = $this->conn->prepare($query);
-            return $stmt->execute([$mesa_id, $producto_id, $nombre, $precio, $cantidad, $origen]);
+            return $stmt->execute([$mesa_id, $producto_id, $nombre, $precio, $cantidad, $origen, $comentario ?: null, $para_llevar ? 1 : 0]);
         } catch (Throwable $e) {
             error_log("PedidoModel::agregar: " . $e->getMessage());
             return false;
