@@ -1,4 +1,19 @@
 <?php
+/**
+ * ============================================================================
+ * LAYOUT FOOTER — pie comun, modales y carrito lateral (drawer)
+ * ============================================================================
+ * - Cierra el <div class="container"> que abrio layout_header.
+ * - Footer con 3 columnas (Marca col-lg-5 / Legal col-lg-2 / Horario col-lg-5)
+ *   alimentadas desde config/settings.php.
+ * - Modal de soporte (formulario Web3Forms) + modal de notificacion usado
+ *   por el carrito (confirmacion de pedido).
+ * - Drawer lateral "Mi Pedido" (#carrito-drawer): se rellena por AJAX con
+ *   obtener_carrito y contiene comentario para el personal, toggle "Para
+ *   llevar" y el boton "Ver y Confirmar Pedido".
+ * - Carga los CDN de Bootstrap y el JS principal (main.js).
+ * ============================================================================
+ */
  $current_action = isset($_GET['action']) ? $_GET['action'] : 'inicio';
  $mostrar_footer_container = !in_array($current_action, ['inicio', 'login', 'logout']);
  $settings = require __DIR__ . '/../../config/settings.php';
@@ -10,49 +25,39 @@ if ($mostrar_footer_container): ?>
     <div class="container">
         <div class="row g-4">
             
-            <div class="col-lg-4">
+            <div class="col-lg-6">
                 <h4 class="text-white fw-bold"><?php echo htmlspecialchars($settings['nombre']); ?></h4>
                 <p class="mt-3 lh-lg">
                     Panadería y restaurante colombiano en el corazón de Madrid. Tradición, sabor y calidad artesanal desde nuestro origen hasta tu mesa.
                 </p>
-                <div class="d-flex gap-3 mt-3 fs-5">
-                    <a href="<?php echo htmlspecialchars($settings['redes']['tiktok']); ?>" target="_blank" class="text-warning text-decoration-none"><i class="fab fa-tiktok"></i></a>
-                    <a href="<?php echo htmlspecialchars($settings['redes']['instagram']); ?>" target="_blank" class="text-warning text-decoration-none"><i class="fab fa-instagram"></i></a>
+                <div class="d-flex gap-3 mt-3 fs-4">
+                    <a href="<?php echo htmlspecialchars($settings['redes']['tiktok']); ?>" target="_blank" aria-label="TikTok de <?php echo htmlspecialchars($settings['nombre']); ?>" class="text-warning text-decoration-none me-3"><i class="fab fa-tiktok"></i></a>
+                    <a href="<?php echo htmlspecialchars($settings['redes']['instagram']); ?>" target="_blank" aria-label="Instagram de <?php echo htmlspecialchars($settings['nombre']); ?>" class="text-warning text-decoration-none me-3"><i class="fab fa-instagram"></i></a>
                 </div>
             </div>
 
-            <div class="col-6 col-lg-2">
-                <h6 class="text-warning text-uppercase fw-bold mb-3" style="letter-spacing: 2px;">Menú</h6>
-                <?php $mesa_cliente = $_SESSION['mesa_cliente'] ?? null; ?>
+            <div class="col-6 col-lg-3">
+                <h6 class="text-warning text-uppercase fw-bold mb-3" style="letter-spacing: 2px;">Legal</h6>
                 <ul class="list-unstyled d-flex flex-column gap-2">
-                    <li><a href="<?php echo $mesa_cliente ? 'index.php?mesa=' . $mesa_cliente : 'index.php'; ?>" class="text-decoration-none text-white-50">Inicio</a></li>
-                    <li><a href="<?php echo $mesa_cliente ? 'index.php?mesa=' . $mesa_cliente . '&amp;action=listar' : 'index.php?action=listar'; ?>" class="text-decoration-none text-white-50">Nuestra Carta</a></li>
-                    <li><a href="<?php echo $mesa_cliente ? 'index.php?mesa=' . $mesa_cliente . '#nosotros' : 'index.php#nosotros'; ?>" class="text-decoration-none text-white-50">Nosotros</a></li>
-                    <li><a href="<?php echo $mesa_cliente ? 'index.php?mesa=' . $mesa_cliente . '#contacto' : 'index.php#contacto'; ?>" class="text-decoration-none text-white-50">Contacto</a></li>
+                    <li><a href="index.php?action=privacidad" class="text-decoration-none text-white-50">Política de Privacidad</a></li>
+                    <li><a href="index.php?action=cookies" class="text-decoration-none text-white-50">Política de Cookies</a></li>
+                    <li><a href="index.php?action=devoluciones" class="text-decoration-none text-white-50">Devoluciones y Reembolsos</a></li>
+                    <li><a href="index.php?action=terminos" class="text-decoration-none text-white-50">Términos y Condiciones</a></li>
                 </ul>
             </div>
 
             <div class="col-6 col-lg-3">
-                <h6 class="text-warning text-uppercase fw-bold mb-3" style="letter-spacing: 2px;">Contacto</h6>
-                <ul class="list-unstyled d-flex flex-column gap-2">
-                    <li class="d-flex"><i class="fas fa-map-marker-alt text-warning me-2 mt-1"></i> <?php echo htmlspecialchars($settings['direccion_completa']); ?></li>
-                    <li class="d-flex align-items-center"><i class="fas fa-phone-alt text-warning me-2"></i> <?php echo htmlspecialchars($settings['telefono']); ?></li>
-                    <li class="d-flex align-items-center">
-                        <i class="fas fa-envelope text-warning me-2"></i> 
-                        <button type="button" class="btn btn-link text-white-50 p-0 text-decoration-none border-0 align-baseline text-start" data-bs-toggle="modal" data-bs-target="#modalSoporte">
-                            Contactar con soporte
-                        </button>
-                    </li>
-                </ul>
-            </div>
-
-            <div class="col-lg-3">
                 <h6 class="text-warning text-uppercase fw-bold mb-3" style="letter-spacing: 2px;">Horario</h6>
                 <ul class="list-unstyled d-flex flex-column gap-1">
                     <li class="d-flex justify-content-between"><span>Lun - Vie:</span> <span class="text-white fw-bold"><?php echo htmlspecialchars($settings['horarios']['lun_vie']); ?></span></li>
                     <li class="d-flex justify-content-between"><span>Sábados:</span> <span class="text-white fw-bold"><?php echo htmlspecialchars($settings['horarios']['sab']); ?></span></li>
                     <li class="d-flex justify-content-between"><span>Domingos:</span> <span class="text-white fw-bold"><?php echo htmlspecialchars($settings['horarios']['dom']); ?></span></li>
                 </ul>
+                <div class="mt-3">
+                    <button type="button" class="btn btn-link text-white-50 p-0 text-decoration-none border-0" data-bs-toggle="modal" data-bs-target="#modalSoporte">
+                        <i class="fas fa-envelope text-warning me-2"></i>Contactar con soporte
+                    </button>
+                </div>
             </div>
 
         </div>
@@ -111,6 +116,23 @@ if ($mostrar_footer_container): ?>
     </div>
 </div>
 
+<!-- MODAL DE CONFIRMACIÓN GENÉRICO (Sustituye al confirm/alert del navegador) -->
+<div class="modal fade" id="modalConfirmacion" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+        <div class="modal-content text-center border-0 shadow-lg" style="background-color: #2c3e50; color: white;">
+            <div class="modal-body p-4">
+                <i class="fas fa-question-circle text-warning mb-3" style="font-size: 3rem;"></i>
+                <h5 class="fw-bold mb-3" id="confirmacion-titulo">¿Estás seguro?</h5>
+                <p class="text-white-50 mb-4" id="confirmacion-mensaje"></p>
+                <div class="d-flex justify-content-center gap-2">
+                    <button type="button" class="btn btn-outline-light px-3" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="button" class="btn btn-warning px-3 fw-bold" id="btn-confirmar-accion">Confirmar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
 <div class="carrito-drawer-backdrop" id="carrito-drawer-backdrop"></div>
 <aside class="carrito-drawer" id="carrito-drawer" aria-hidden="true" aria-label="Carrito de compras">
     <div class="carrito-drawer-header">
@@ -124,14 +146,33 @@ if ($mostrar_footer_container): ?>
         </div>
     </div>
     <div class="carrito-drawer-footer">
+        <div class="mb-3">
+            <label for="pedido-comentario-drawer" class="form-label small fw-bold text-dark mb-1">
+                <i class="fas fa-comment-dots text-warning me-1"></i> Comentario para el personal
+            </label>
+            <textarea id="pedido-comentario-drawer" class="form-control form-control-sm" rows="2" maxlength="255"
+                      placeholder="Ej. sin cebolla, poco sal, al punto..."></textarea>
+        </div>
+        <div class="card border rounded shadow-sm mb-3">
+            <div class="card-body py-2 d-flex align-items-center justify-content-between gap-3">
+                <span class="fw-bold text-dark small">
+                    <i class="fas fa-shopping-bag text-warning me-1"></i> Para llevar
+                </span>
+                <div class="form-check form-switch mb-0 flex-shrink-0">
+                    <input class="form-check-input" type="checkbox" id="pedido-para-llevar-drawer" role="switch">
+                    <label class="form-check-label" for="pedido-para-llevar-drawer">
+                        <span class="visually-hidden">Para llevar</span>
+                    </label>
+                </div>
+            </div>
+        </div>
         <div class="d-flex justify-content-between align-items-center mb-2">
             <span class="text-dark fw-bold">Total</span>
             <strong class="fs-5 text-warning" id="carrito-drawer-total">€0.00</strong>
         </div>
-        <a id="carrito-drawer-ver" class="btn btn-warning w-100 fw-bold text-uppercase shadow-sm"
-           href="<?php echo (isset($_SESSION['mesa_cliente']) ? 'index.php?mesa=' . (int)$_SESSION['mesa_cliente'] . '&amp;action=verCarrito' : 'index.php?action=verCarrito'); ?>">
-            <i class="fas fa-credit-card me-1"></i> Ver y Confirmar Pedido
-        </a>
+        <button type="button" id="carrito-drawer-ver" class="btn btn-warning w-100 fw-bold text-uppercase shadow-sm">
+            <i class="fas fa-credit-card me-1"></i> Confirmar Pedido
+        </button>
     </div>
 </aside>
 

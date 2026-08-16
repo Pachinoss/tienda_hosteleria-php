@@ -1,4 +1,15 @@
 <?php
+/**
+ * ============================================================================
+ * VENTAS MODEL — tabla `ventas` (historico de ventas cobradas)
+ * ============================================================================
+ * Cada linea registrada preserva el snapshot (nombre/precio/cantidad) para
+ * que el informe de fin de dia no dependa de cambios futuros del catalogo.
+ *  - registrar()    : alta de linea (origen 'caja' por defecto).
+ *  - ventasDelDia() : lineas de una fecha (por defecto hoy).
+ *  - totalDelDia()  : suma importe*cantidad de la fecha.
+ * ============================================================================
+ */
 class VentasModel {
     private $conn;
     private $table_name = "ventas";

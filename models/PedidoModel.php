@@ -1,4 +1,21 @@
 <?php
+/**
+ * ============================================================================
+ * PEDIDO MODEL — tabla `pedidos_mesas` (pedidos confirmados por el cliente)
+ * ============================================================================
+ * Guarda las lineas de pedido confirmadas para cada mesa, con origen
+ * ('cliente' o 'caja'), comentario y para_llevar (fase 11 del PRD_V3).
+ * garantizarTabla() crea la tabla y añade columnas nuevas si faltan
+ * (SHOW COLUMNS + ALTER), de modo que el modelo se auto-migra al desplegar.
+ *
+ * Metodos clave:
+ *  - agregar(): incrementa cantidad si el producto ya existe en la mesa;
+ *               si no, inserta la linea nueva.
+ *  - listarPorMesa / totalPorMesa: datos del ticket del modo caja.
+ *  - ultimoPedidoCliente(): maximo id de pedidos 'cliente' -> usado por el
+ *    POS para detectar comandas nuevas y sonar la alerta.
+ * ============================================================================
+ */
 class PedidoModel {
     private $conn;
     private $table_name = "pedidos_mesas";

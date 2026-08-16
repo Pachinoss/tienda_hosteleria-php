@@ -1,7 +1,19 @@
-<?php require_once 'views/layouts/layout_header.php'; ?>
+<?php
+/**
+ * ============================================================================
+ * VISTA INICIO — pagina de inicio (portada + nosotros + contacto)
+ * ============================================================================
+ * - Portada "infinita": div con imagen de fondo fija (ver .portada-infinita
+ *   en style.css), texto de marca y boton "Ver Nuestra Carta" (mantiene la
+ *   mesa si el cliente entro por QR, ?mesa=N).
+ * - Seccion "nosotros": texto de marca e imagen.
+ * - Seccion "contacto": direccion, telefono, email y redes leidos de
+ *   config/settings.php (fuente unica), y mapa de Google embebido.
+ * ============================================================================
+ */
+require_once 'views/layouts/layout_header.php'; ?>
 
-<div class="position-relative overflow-hidden mt-n4">
-    <img src="https://images.unsplash.com/photo-1551504734-5ee1c4a1479b?q=80&w=2000&auto=format&fit=crop" class="w-100 vh-100 object-fit-cover" alt="Comida Colombiana">
+<div class="portada-infinita position-relative overflow-hidden mt-n4">
     <div class="position-absolute top-0 start-0 w-100 h-100 bg-dark bg-opacity-50 d-flex flex-column justify-content-center align-items-center text-center text-white p-4">
         <p class="text-warning text-uppercase fw-bold small mb-2" style="letter-spacing: 3px;">Tradición Colombiana en Madrid</p>
         <h1 class="display-1 fw-bold">El Buen Gusto</h1>
@@ -41,19 +53,19 @@
             <ul class="list-unstyled fs-5">
                 <li class="mb-3 d-flex align-items-start text-muted">
                     <i class="fas fa-map-marker-alt text-warning me-3 mt-1"></i>
-                    <span>Calle del Halcón, 38<br>Carabanchel, 28025 Madrid</span>
+                    <span><?php echo htmlspecialchars($settings['direccion_calle']); ?><br><?php echo htmlspecialchars($settings['ciudad'] . ', ' . $settings['codigo_postal']); ?></span>
                 </li>
                 <li class="mb-3 d-flex align-items-center text-muted">
                     <i class="fas fa-phone-alt text-warning me-3"></i>
-                    <a href="tel:+34686792215" class="text-muted text-decoration-none">+34 686 79 22 15</a>
+                    <a href="tel:<?php echo htmlspecialchars(preg_replace('/[^+0-9]/', '', $settings['telefono'])); ?>" class="text-muted text-decoration-none"><?php echo htmlspecialchars($settings['telefono']); ?></a>
                 </li>
                 <li class="mb-3 d-flex align-items-center text-muted">
                     <i class="fas fa-envelope text-warning me-3"></i>
-                    <a href="mailto:joanpabloorozco@gmail.com" class="text-muted text-decoration-none">joanpabloorozco@gmail.com</a>
+                    <a href="mailto:<?php echo htmlspecialchars($settings['email']); ?>" class="text-muted text-decoration-none"><?php echo htmlspecialchars($settings['email']); ?></a>
                 </li>
                 <li class="d-flex align-items-center gap-3 mt-4">
-                    <a href="https://www.tiktok.com/@elbuen_gusto0" target="_blank" class="text-muted fs-4 text-decoration-none"><i class="fab fa-tiktok"></i></a>
-                    <a href="https://www.instagram.com/elbuengusto_0/" target="_blank" class="text-muted fs-4 text-decoration-none"><i class="fab fa-instagram"></i></a>
+                    <a href="<?php echo htmlspecialchars($settings['redes']['tiktok']); ?>" target="_blank" class="text-muted fs-4 text-decoration-none"><i class="fab fa-tiktok"></i></a>
+                    <a href="<?php echo htmlspecialchars($settings['redes']['instagram']); ?>" target="_blank" class="text-muted fs-4 text-decoration-none"><i class="fab fa-instagram"></i></a>
                 </li>
             </ul>
         </div>

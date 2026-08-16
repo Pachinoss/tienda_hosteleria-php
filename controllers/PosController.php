@@ -1,4 +1,23 @@
 <?php
+/**
+ * ============================================================================
+ * POS CONTROLLER — Modo Caja (punto de venta para el propietario)
+ * ============================================================================
+ * Resuelve las acciones AJAX internas del modo caja (?pos_action=):
+ *  - estado_pos       : estado de todas las mesas + ticket actual (polling).
+ *  - seleccionar_mesa : marca la mesa ocupada si estaba libre y la fija.
+ *  - add_a_mesa        : agrega 1 unidad de un producto al pedido de la mesa.
+ *  - quitar_de_mesa    : quita 1 unidad (libera la mesa si queda vacia).
+ *  - cobrar_mesa       : registra las lineas en ventas y libera la mesa.
+ *  - liberar_mesa      : borra el pedido y libera la mesa sin cobrar.
+ *  - fin_de_dia        : genera informe del dia en PDF ticket + ESC/POS.
+ *
+ * PDF y ESC/POS (Fin de Día) se generan de forma autonoma, sin librerias:
+ * escribir el PDF a mano en generarPdfFinDeDia() y la trama ESC/POS en
+ * generarEscPosFinDeDia().
+ * El ticket se renderiza con el helper compartido renderTicketHtml().
+ * ============================================================================
+ */
 require_once __DIR__ . '/../config/database.php';
 require_once __DIR__ . '/../config/helpers.php';
 require_once __DIR__ . '/../models/MesaModel.php';
@@ -23,36 +42,11 @@ class PosController {
     }
 
     private function ticketHtml($mesa_id) {
-        ob_start();
         $items = $this->pedidoModel->listarPorMesa($mesa_id);
-        if (!empty($items)) {
-            foreach ($items as $item): ?>
-                <tr>
-                    <td class="small ps-2"><?php echo htmlspecialchars($item['nombre']); ?></td>
-                    <td class="text-center">x<?php echo $item['cantidad']; ?></td>
-                    <td class="text-end pe-2"><?php echo formatoPrecio($item['precio'] * $item['cantidad']); ?></td>
-                    <td class="text-center"><button class="btn btn-sm btn-outline-danger quitar-item" data-id="<?php echo htmlspecialchars($item['producto_id']); ?>"><i class="fas fa-times"></i></button></td>
-                </tr>
-            <?php endforeach;
-            $primero = $items[0];
-            $comentario = trim($primero['comentario'] ?? '');
-            $para_llevar = !empty($primero['para_llevar']);
-            if ($para_llevar || $comentario !== ''): ?>
-                <tr>
-                    <td colspan="4" class="small py-2" style="border-top:1px solid #34495e;">
-                        <?php if ($para_llevar): ?>
-                            <span class="badge bg-warning text-dark mb-1"><i class="fas fa-shopping-bag me-1"></i> PARA LLEVAR</span>
-                        <?php endif; ?>
-                        <?php if ($comentario !== ''): ?>
-                            <div class="text-warning small mt-1"><i class="fas fa-comment-dots me-1"></i><?php echo htmlspecialchars($comentario); ?></div>
-                        <?php endif; ?>
-                    </td>
-                </tr>
-            <?php endif;
-        } else {
-            echo '<tr><td colspan="4" class="text-center text-secondary small py-3">Mesa vacía</td></tr>';
+        if (empty($items)) {
+            return '<tr><td colspan="4" class="text-center text-secondary small py-3">Mesa vacía</td></tr>';
         }
-        return ob_get_clean();
+        return renderTicketHtml($items);
     }
 
     public function estadoPos() {

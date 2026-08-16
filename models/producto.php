@@ -1,4 +1,16 @@
 <?php
+/**
+ * ============================================================================
+ * PRODUCTO MODEL — acceso CRUD a la tabla `productos`
+ * ============================================================================
+ * Cada instancia representa un producto del catalogo. Los metodos se apoyan
+ * en el PDO recibido por constructor (sentencias preparadas).
+ *  - leerTodos() : lista todos los productos (usado por carta y modo caja).
+ *  - leerUno()   : carga en la instancia los datos de un id.
+ *  - crear/actualizar/eliminar : persisten los cambios, saneando la entrada
+ *    con htmlspecialchars + strip_tags antes de bindear.
+ * ============================================================================
+ */
 class Producto {
     private $conn;
     private $table_name = "productos";

@@ -1,4 +1,14 @@
-<?php require_once 'views/layouts/layout_header.php'; ?>
+<?php
+/**
+ * ============================================================================
+ * VISTA EDITAR — modificacion de un producto (solo propietario)
+ * ============================================================================
+ * Precarga los valores actuales ($this->producto) en el formulario. Envia
+ * POST a index.php?action=editar&id=... con token CSRF; el controlador
+ * valida, borra la imagen anterior si se sube una nueva y actualiza.
+ * ============================================================================
+ */
+require_once 'views/layouts/layout_header.php'; ?>
 <div class="row justify-content-center">
     <div class="col-md-9">
         <h2 class="mb-4">Editar Plato</h2>

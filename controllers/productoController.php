@@ -1,4 +1,15 @@
 <?php
+/**
+ * ============================================================================
+ * PRODUCTO CONTROLLER — CRUD del catalogo (vistas de administracion)
+ * ============================================================================
+ * Rutas : listar (carta), ver (detalle publico), nuevo, editar y borrar.
+ * - nuevo/editar/borrar validan el token CSRF antes de escribir en BD.
+ * - Las imagenes subidas se procesan con procesarImagenSubida() (helpers) y,
+ *   al editar/borrar, se eliminan los ficheros antiguos locales.
+ * - Tras cada operacion redirige a index.php?action=listar.
+ * ============================================================================
+ */
 require_once __DIR__ . '/../config/database.php';
 require_once __DIR__ . '/../models/producto.php';
 

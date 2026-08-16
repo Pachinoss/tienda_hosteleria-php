@@ -1,4 +1,26 @@
 <?php
+/**
+ * ============================================================================
+ * EL BUEN GUSTO — FRONT CONTROLLER (archivo de entrada único)
+ * ============================================================================
+ * Todas las peticiones de la web entran por este archivo (index.php).
+ *
+ * Flujo general:
+ *   1. Carga la configuracion desde .env y define el entorno (dev/prod).
+ *   2. Configura las directivas de sesion (httponly, cookies, duracion 16 h).
+ *   3. Arranca la sesion (PHP session_start).
+ *   4. Procesa el login del propietario (CSRF + regeneracion de id) y el logout.
+ *   5. Comprueba la expiracion de sesion (16 h desde el login).
+ *   6. Carga controladores y resuelve la ruta segun ?action:
+ *      - Publico:     inicio, listar, ver, add, quitar, eliminarDeCarrito,
+ *                     vaciarCarrito, confirmar_pedido, obtener_carrito, soporte.
+ *      - Legal:       privacidad, cookies, devoluciones, terminos.
+ *      - Propietario: login, logout, nuevo, editar, borrar, modo_caja,
+ *                     generar_qrs (protegidas con $_SESSION['logueado']).
+ * Las acciones AJAX se resuelven antes de generar cualquier HTML
+ * para no corromper las respuestas JSON.
+ * ============================================================================
+ */
 require_once __DIR__ . '/config/load_env.php';
 
 $app_env = getenv('APP_ENV') ?: 'production';
@@ -20,11 +42,6 @@ $es_https = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
     || (($_SERVER['SERVER_PORT'] ?? '') == 443);
 if ($es_https) {
     ini_set('session.cookie_secure', 1);
-    if ($app_env === 'production') {
-        session_regenerate_id(true);
-    }
-} elseif ($app_env === 'production') {
-    session_regenerate_id(true);
 }
 session_start();
 require_once 'config/helpers.php';
@@ -38,6 +55,9 @@ if (isset($_POST['btn_login'])) {
         $admin_pass = getenv('ADMIN_PASS') ?: '1234';
 
         if ($_POST['usuario'] === $admin_user && hash_equals($admin_pass, $_POST['password'])) {
+            if ($app_env === 'production') {
+                session_regenerate_id(true);
+            }
             $_SESSION['logueado'] = true;
             $_SESSION['login_time'] = time();
         } else {
@@ -113,9 +133,6 @@ switch ($action) {
     case 'quitar':
         $carritoController->quitar($id);
         break;
-    case 'verCarrito':
-        $carritoController->verCarrito();
-        break;
     case 'eliminarDeCarrito':
         $carritoController->eliminarDeCarrito($id);
         break;
@@ -146,6 +163,78 @@ switch ($action) {
         require_once 'views/modo_caja.php';
         break;
 
+    case 'anadir_mesa':
+        if (!isset($_SESSION['logueado'])) { header("Location: index.php"); exit; }
+        header('Content-Type: application/json');
+        try {
+            $db = (new Database())->getConnection();
+            if (!$db) {
+                echo json_encode(['success' => false, 'error' => 'No se pudo conectar a la base de datos.']);
+                exit;
+            }
+            $stmt = $db->query("SELECT COALESCE(MAX(numero), 0) + 1 FROM mesas");
+            $numero = (int)$stmt->fetchColumn();
+            $insert = $db->prepare("INSERT INTO mesas (numero, estado, pedido_total) VALUES (?, 'libre', 0.00)");
+            if (!$insert->execute([$numero])) {
+                echo json_encode(['success' => false, 'error' => 'No se pudo crear la mesa.']);
+                exit;
+            }
+            echo json_encode(['success' => true, 'mesa' => ['id' => (int)$db->lastInsertId(), 'numero' => $numero]]);
+        } catch (Throwable $e) {
+            error_log("anadir_mesa: " . $e->getMessage());
+            echo json_encode(['success' => false, 'error' => 'Error interno al crear la mesa.']);
+        }
+        exit;
+
+    case 'eliminar_mesa':
+        if (!isset($_SESSION['logueado'])) { header("Location: index.php"); exit; }
+        header('Content-Type: application/json');
+        try {
+            $db = (new Database())->getConnection();
+            if (!$db) {
+                echo json_encode(['success' => false, 'error' => 'No se pudo conectar a la base de datos.']);
+                exit;
+            }
+            $id = filter_var(isset($_GET['id']) ? $_GET['id'] : null, FILTER_VALIDATE_INT);
+            if (!$id) {
+                echo json_encode(['success' => false, 'error' => 'Mesa no válida.']);
+                exit;
+            }
+            $stmt = $db->prepare("SELECT estado FROM mesas WHERE id = ?");
+            $stmt->execute([$id]);
+            $mesa = $stmt->fetch(PDO::FETCH_ASSOC);
+            if (!$mesa) {
+                echo json_encode(['success' => false, 'error' => 'La mesa no existe.']);
+                exit;
+            }
+            if ($mesa['estado'] !== 'libre') {
+                echo json_encode(['success' => false, 'error' => 'No se puede eliminar una mesa ocupada.']);
+                exit;
+            }
+            $stmt = $db->prepare("SELECT COUNT(*) FROM carrito_mesas WHERE mesa_id = ?");
+            $stmt->execute([$id]);
+            if ((int)$stmt->fetchColumn() > 0) {
+                echo json_encode(['success' => false, 'error' => 'La mesa todavía tiene un pedido en curso.']);
+                exit;
+            }
+            $stmt = $db->prepare("SELECT COUNT(*) FROM pedidos_mesas WHERE mesa_id = ? AND estado = 'pendiente'");
+            $stmt->execute([$id]);
+            if ((int)$stmt->fetchColumn() > 0) {
+                echo json_encode(['success' => false, 'error' => 'La mesa todavía tiene un pedido en curso.']);
+                exit;
+            }
+            $del = $db->prepare("DELETE FROM mesas WHERE id = ?");
+            if (!$del->execute([$id])) {
+                echo json_encode(['success' => false, 'error' => 'No se pudo eliminar la mesa.']);
+                exit;
+            }
+            echo json_encode(['success' => true]);
+        } catch (Throwable $e) {
+            error_log("eliminar_mesa: " . $e->getMessage());
+            echo json_encode(['success' => false, 'error' => 'Error interno al eliminar la mesa.']);
+        }
+        exit;
+
     case 'generar_qrs':
         if (!isset($_SESSION['logueado'])) { header("Location: index.php"); exit; }
         require_once 'views/generar_qrs.php';
@@ -155,10 +244,37 @@ switch ($action) {
         require_once 'views/login.php';
         break;
 
+    case 'privacidad':
+        require_once 'views/legal/privacidad.php';
+        break;
+    case 'cookies':
+        require_once 'views/legal/cookies.php';
+        break;
+    case 'devoluciones':
+        require_once 'views/legal/devoluciones.php';
+        break;
+    case 'terminos':
+        require_once 'views/legal/terminos.php';
+        break;
+
     case 'soporte':
-        $nombre = $_POST['name'] ?? '';
-        $email = $_POST['email'] ?? '';
-        $mensaje = $_POST['message'] ?? '';
+        // Validación y saneamiento de la entrada del formulario de soporte
+        $nombre = filter_var(trim($_POST['name'] ?? ''), FILTER_SANITIZE_FULL_SPECIAL_CHARS);
+        $email = filter_var(trim($_POST['email'] ?? ''), FILTER_VALIDATE_EMAIL);
+        $mensaje = filter_var(trim($_POST['message'] ?? ''), FILTER_SANITIZE_FULL_SPECIAL_CHARS);
+
+        if (!$email) {
+            header('Content-Type: application/json');
+            echo json_encode(['success' => false, 'message' => 'El correo electrónico no es válido.']);
+            exit;
+        }
+        if ($nombre === '' || $mensaje === '') {
+            header('Content-Type: application/json');
+            echo json_encode(['success' => false, 'message' => 'Rellena todos los campos del formulario.']);
+            exit;
+        }
+        $nombre = mb_substr($nombre, 0, 100, 'UTF-8');
+        $mensaje = mb_substr($mensaje, 0, 1000, 'UTF-8');
 
         $web3forms_key = getenv('WEB3FORMS_KEY');
         if ($web3forms_key) {

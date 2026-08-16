@@ -1,4 +1,16 @@
 <?php
+/**
+ * ============================================================================
+ * SETTINGS — Configuracion del negocio (UNICA fuente de datos publicos)
+ * ============================================================================
+ * Array central con los datos del local usados por:
+ * - layout_header.php  -> <title>, meta description, Open Graph, JSON-LD.
+ * - layout_footer.php  -> nombre, redes y horarios del footer.
+ * - views/inicio.php   -> direccion, telefono, email, redes de la seccion contacto.
+ * - generar_qrs.php    -> base URL de los QR de mesa.
+ * Cambiar aqui un dato actualiza toda la web.
+ * ============================================================================
+ */
 return [
     'nombre' => 'El Buen Gusto',
     'nombre_comercial' => 'Panadería El Buen Gusto Paisa',

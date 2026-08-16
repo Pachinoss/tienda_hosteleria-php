@@ -1,3 +1,17 @@
+/**
+ * ============================================================================
+ * STYLE.CSS — Estilos de la aplicacion El Buen Gusto
+ * ============================================================================
+ * Acompaña a Bootstrap 5 (CDN) y define la identidad visual del local:
+ *  - Paleta: fondo crema (#fff8f0), acentos amarillos (#ffc107) y oscuros.
+ *  - Portada "infinita" (inicio.php): imagen de fondo fija a pantalla completa.
+ *  - Scrollbars ocultas (se mantiene el desplazamiento).
+ *  - Transiciones de botones y tarjetas con hover.
+ *  - Barra sticky de categorias, buscador y secciones de la carta.
+ *  - Drawer lateral del carrito (slide-in) y botones flotante/final de pedido.
+ *  - Modo Caja (POS): paneles, tarjetas de producto, ticket y calculadora.
+ *  - Media queries responsive (columnas, < 360 px p. ej. tarjetas QR).
+ */
 html {
     scroll-behavior: smooth;
 }
@@ -7,22 +21,26 @@ body {
     background-color: #fff8f0;
 }
 
+/* PORTADA INFINITA (inicio.php): la imagen queda como fondo fijo tipo lienzo */
+.portada-infinita {
+    min-height: 100vh;
+    background-image: url('https://images.unsplash.com/photo-1551504734-5ee1c4a1479b?q=80&w=2000&auto=format&fit=crop');
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+}
+
+/* Ocultar todos los scrollbars (se mantiene el desplazamiento) */
 ::-webkit-scrollbar {
-    width: 10px;
-    height: 8px;
+    width: 0;
+    height: 0;
+    display: none;
 }
 
-::-webkit-scrollbar-track {
-    background: #fff8f0;
-}
-
-::-webkit-scrollbar-thumb {
-    background: #ffc107;
-    border-radius: 8px;
-}
-
-::-webkit-scrollbar-thumb:hover {
-    background: #e0aa00;
+* {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
 }
 
 .btn {
@@ -33,13 +51,11 @@ body {
     transform: translateY(1px) scale(0.97);
 }
 
-#btn-ver-pedido,
-#btn-ver-pedido-final a {
+#btn-ver-pedido-final-btn {
     transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease;
 }
 
-#btn-ver-pedido:hover,
-#btn-ver-pedido-final a:hover {
+#btn-ver-pedido-final-btn:hover {
     transform: translateY(-3px);
     box-shadow: 0 12px 28px rgba(255, 193, 7, 0.45) !important;
 }
@@ -186,27 +202,8 @@ body {
     touch-action: pan-y;
 }
 
-.grid-productos::-webkit-scrollbar {
-    width: 10px;
-}
-
-.grid-productos::-webkit-scrollbar-track {
-    background: #e9ecef;
-}
-
-.grid-productos::-webkit-scrollbar-thumb {
-    background: #212529;
-    border-radius: 5px;
-    min-height: 40px;
-}
-
-.grid-productos::-webkit-scrollbar-thumb:hover {
-    background: #000;
-}
-
 .grid-productos {
-    scrollbar-width: thin;
-    scrollbar-color: #212529 #e9ecef;
+    scrollbar-width: none;
 }
 
 .card-caja {
@@ -296,27 +293,8 @@ body {
     width: 100%;
 }
 
-.ticket-body::-webkit-scrollbar {
-    width: 10px;
-}
-
-.ticket-body::-webkit-scrollbar-track {
-    background: #1a252f;
-}
-
-.ticket-body::-webkit-scrollbar-thumb {
-    background: #ffc107;
-    border-radius: 5px;
-    min-height: 40px;
-}
-
-.ticket-body::-webkit-scrollbar-thumb:hover {
-    background: #e0aa00;
-}
-
 .ticket-body {
-    scrollbar-width: thin;
-    scrollbar-color: #ffc107 #1a252f;
+    scrollbar-width: none;
 }
 
 .ticket-total {
@@ -331,13 +309,22 @@ body {
     border-top: 2px solid #ffc107;
 }
 
-/* CALCULADORA (Ajustada para que los botones sean grandes) */
+/* CALCULADORA (Ajustada para que los botones sean grandes).
+   Oculta por defecto: se despliega con el boton "Calculadora" (clase .abierta).
+   Si al abrirse supera el alto disponible, aparece scroll interno. */
 .calc-area {
     padding: 10px;
-    display: flex;
+    display: none;
     flex-direction: column;
     gap: 8px;
     background: #1f2c38;
+}
+
+.calc-area.abierta {
+    display: flex;
+    max-height: 60vh;
+    overflow-y: auto;
+    min-height: 0;
 }
 
 .calc-display {
@@ -508,16 +495,7 @@ body {
 }
 
 .categorias-scroll {
-    scrollbar-width: thin;
-}
-
-.categorias-scroll::-webkit-scrollbar {
-    height: 5px;
-}
-
-.categorias-scroll::-webkit-scrollbar-thumb {
-    background: #ffc107;
-    border-radius: 4px;
+    scrollbar-width: none;
 }
 
 .cat-scroll {
@@ -536,16 +514,38 @@ body {
     scroll-margin-top: 95px;
 }
 
-/* STEPPER DE CANTIDAD EN TARJETAS */
+/* STEPPER DE CANTIDAD EN TARJETAS (responsive) */
+.acciones-card {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    width: 100%;
+    flex-wrap: nowrap;
+}
+
+.btn-ver-producto {
+    width: 138px;
+    height: 38px;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
 .stepper-catalogo {
     display: inline-flex;
     align-items: center;
+    justify-content: center;
     gap: 6px;
+    margin: 0 auto;
+    min-width: 0;
 }
 
 .stepper-catalogo .step-mas,
 .stepper-catalogo .step-menos {
-    width: 38px;
+    width: 78px;
     min-width: 38px;
     height: 38px;
     padding: 0;
@@ -558,6 +558,80 @@ body {
 .stepper-catalogo .step-mas-texto {
     display: none;
 }
+
+/* Con cantidad (escritorio): "Ver" mantiene su tamaño, − cantidad + juntos */
+.acciones-card.con-cantidad {
+    flex-wrap: nowrap;
+}
+
+.acciones-card.con-cantidad .btn-ver-producto {
+    width: 138px;
+    padding: 0;
+}
+
+.stepper-catalogo.con-cantidad {
+    gap: 6px;
+}
+
+.stepper-catalogo.con-cantidad .step-mas,
+.stepper-catalogo.con-cantidad .step-menos {
+    flex: 0 0 38px;
+    width: 38px;
+    min-width: 38px;
+}
+
+.stepper-catalogo.con-cantidad .step-cantidad {
+    flex: 0 0 auto;
+    min-width: 18px;
+    padding: 0 4px;
+    text-align: center;
+}
+
+/* MÓVIL: Ver y Añadir siempre juntos, mitad y mitad, sin desbordar */
+@media (max-width: 767.98px) {
+    .btn-ver-producto {
+        flex: 1 1 0;
+        width: auto;
+    }
+
+    .stepper-catalogo {
+        flex: 1 1 0;
+        margin: 0;
+    }
+
+    .stepper-catalogo .step-mas {
+        flex: 1 1 0;
+        width: auto;
+        min-width: 0;
+    }
+
+    /* Con cantidad en móvil: Ver cede espacio, − cantidad + se comprimen si falta ancho */
+    .acciones-card.con-cantidad .btn-ver-producto {
+        flex: 0 1 44px;
+        min-width: 30px;
+        width: 44px;
+    }
+
+    .stepper-catalogo.con-cantidad .step-mas,
+    .stepper-catalogo.con-cantidad .step-menos {
+        flex: 0 1 38px;
+        min-width: 34px;
+        width: 38px;
+    }
+
+    .stepper-catalogo.con-cantidad .step-cantidad {
+        flex: 0 1 20px;
+        min-width: 14px;
+    }
+}
+
+/* Pantallas muy pequeñas: último recurso, permitir salto de línea */
+@media (max-width: 339.98px) {
+    .acciones-card.con-cantidad {
+        flex-wrap: wrap;
+    }
+}
+
 
 /* CARRITO LATERAL DESLIZANTE (drawer) */
 .carrito-drawer-backdrop {
@@ -655,3 +729,136 @@ body {
     align-items: center;
     gap: 6px;
 }
+
+/* QR (generar_qrs.php): en pantallas < 360px, una sola columna para evitar desbordes */
+@media (max-width: 359.98px) {
+    [data-qr-card] {
+        flex: 0 0 100%;
+        max-width: 100%;
+    }
+    [data-qr-card] .btn {
+        flex: 1 1 auto;
+        min-width: 0;
+        white-space: normal;
+        font-size: 0.78rem;
+    }
+}
+
+/* Footer responsive (movil): compacta bloques, tipografia y espaciados
+   para que el pie no ocupe mas de la cuenta en pantallas pequenas */
+@media (max-width: 575.98px) {
+    footer {
+        padding-top: 2rem;
+        padding-bottom: 0.5rem;
+    }
+    footer .row.g-4 {
+        --bs-gutter-y: 1.2rem;
+    }
+    footer h4 {
+        font-size: 1.05rem;
+        margin-bottom: 0.4rem;
+    }
+    footer h6 {
+        font-size: 0.72rem;
+        letter-spacing: 1px;
+        margin-bottom: 0.6rem !important;
+    }
+    footer p {
+        font-size: 0.82rem;
+        line-height: 1.45;
+        margin-top: 0.25rem;
+    }
+    footer ul {
+        gap: 0.3rem !important;
+    }
+    footer ul li,
+    footer ul li a,
+    footer li span {
+        font-size: 0.8rem;
+    }
+    footer .d-flex.fs-4 {
+        font-size: 1.05rem !important;
+        margin-top: 0.6rem !important;
+    }
+    footer hr {
+        margin-top: 1.25rem;
+        margin-bottom: 0.75rem;
+    }
+}
+
+/* ========================================== */
+/* MODO CAJA (POS) RESPONSIVO — apartir de 360px */
+/* ========================================== */
+@media (max-width: 767.98px) {
+    .pos-container {
+        flex-direction: column;
+        height: auto;
+        overflow: visible;
+    }
+
+    .col-productos,
+    .col-calculadora,
+    .col-mesas {
+        flex: none;
+    }
+
+    /* Mesas en franja horizontal arriba, para seleccionarlas sin scroll largo */
+    .col-mesas {
+        order: -1;
+        display: flex;
+        flex-direction: row;
+        overflow-x: auto;
+        overflow-y: hidden;
+        gap: 6px;
+        padding: 6px;
+        scrollbar-width: none;
+    }
+    .col-mesas::-webkit-scrollbar {
+        display: none;
+    }
+    .mesa-card {
+        flex: 0 0 104px;
+        margin-bottom: 0;
+        padding: 8px 6px;
+        white-space: nowrap;
+    }
+
+    .col-productos {
+        height: 46vh;
+        min-height: 300px;
+    }
+
+    .grid-productos {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .col-calculadora {
+        border-left: none;
+        border-right: none;
+        border-top: 2px solid #ffc107;
+        border-bottom: 2px solid #ffc107;
+    }
+
+    .ticket-total {
+        font-size: 1rem;
+    }
+
+    .ticket-body td,
+    .ticket-body th {
+        white-space: normal;
+        word-break: break-word;
+    }
+
+    .calc-display {
+        font-size: 1.5rem;
+    }
+
+    .calc-btn,
+    .calc-grid .btn {
+        padding: 10px 0;
+        font-size: 1.1rem;
+    }
+}
+
+
+

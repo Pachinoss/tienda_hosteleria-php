@@ -1,4 +1,15 @@
-<?php require_once 'views/layouts/layout_header.php'; ?>
+<?php
+/**
+ * ============================================================================
+ * VISTA NUEVO — alta de producto (solo propietario)
+ * ============================================================================
+ * Formulario multipart con token CSRF. Envia POST a index.php?action=nuevo;
+ * ProductoController::nuevo() valida el token, procesa la imagen subida
+ * (o la URL externa) y crea el producto. Sin campos obligatorios aqui el
+ * navegador evita el envio, y el servidor vuelve a proteger cada operacion.
+ * ============================================================================
+ */
+require_once 'views/layouts/layout_header.php'; ?>
 <div class="row justify-content-center">
     <div class="col-md-8">
         <h2 class="mb-4">Añadir Nuevo Plato</h2>

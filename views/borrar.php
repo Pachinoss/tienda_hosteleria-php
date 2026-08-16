@@ -1,4 +1,14 @@
-<?php require_once 'views/layouts/layout_header.php'; ?>
+<?php
+/**
+ * ============================================================================
+ * VISTA BORRAR — confirmacion de eliminacion de producto (solo propietario)
+ * ============================================================================
+ * Pagina de confirmacion ANTES de borrar: pide confirmacion explicita via
+ * POST con token CSRF. El borrado fisico (fila + imagen) lo ejecuta
+ * ProductoController::borrar(); un GET a esta vista nunca elimina nada.
+ * ============================================================================
+ */
+require_once 'views/layouts/layout_header.php'; ?>
 <div class="row justify-content-center">
     <div class="col-md-6 text-center">
         <h2 class="text-danger">Confirmar Eliminación</h2>

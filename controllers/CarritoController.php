@@ -1,4 +1,21 @@
 <?php
+/**
+ * ============================================================================
+ * CARRITO CONTROLLER — carrito del cliente (por mesa y por sesion)
+ * ============================================================================
+ * El carrito puede vivir en dos sitios, dependiendo de si el cliente accedio
+ * escaneando el QR de una mesa (?mesa=N):
+ *  - Con mesa  -> tabla carrito_mesas (compartido: todos los dispositivos
+ *                 que usen la misma mesa ven y modifican el mismo carrito).
+ *  - Sin mesa  -> $_SESSION['carrito'] con copia de seguridad en cookie.
+ *
+ * Rutas AJAX (devuelven JSON):  add, quitar, obtener_carrito, confirmar_pedido.
+ * Rutas HTTP (redirigen a listar): eliminarDeCarrito, vaciarCarrito.
+ *
+ * confirmarPedido(): valida la mesa, guarda cada linea como pedido
+ * (con comentario y para_llevar), vacia el carrito y marca la mesa ocupada.
+ * ============================================================================
+ */
 require_once __DIR__ . '/../config/database.php';
 require_once __DIR__ . '/../models/producto.php';
 require_once __DIR__ . '/../models/PedidoModel.php';
@@ -145,7 +162,7 @@ class CarritoController {
         exit;
     }
 
-    private function respuestaCarrito() {
+    private function agregadoCarrito() {
         $mesa_id = $this->mesaIdActual();
         if ($mesa_id) {
             $items = $this->carritoMesa->obtener($mesa_id);
@@ -156,67 +173,7 @@ class CarritoController {
         $count = 0;
         $total = 0;
         $cantidades = [];
-        foreach ($items as $item) {
-            $cantidad = (int)($item['cantidad'] ?? 1);
-            $count += $cantidad;
-            $total += (float)$item['precio'] * $cantidad;
-            $pid = $item['producto_id'] ?? $item['id'];
-            $cantidades[(string)$pid] = $cantidad;
-        }
-
-        header('Content-Type: application/json');
-        echo json_encode(['count' => $count, 'total' => number_format($total, 2), 'cantidades' => $cantidades]);
-    }
-
-    public function eliminarDeCarrito($id) {
-        $mesa_id = $this->mesaIdActual();
-        if ($mesa_id) {
-            $this->carritoMesa->eliminar($mesa_id, $id);
-        } else {
-            if (isset($_SESSION['carrito'][$id])) { unset($_SESSION['carrito'][$id]); }
-            $this->guardarCookie();
-        }
-        header("Location: index.php?action=verCarrito" . $this->sufijoMesa());
-        exit;
-    }
-
-    public function vaciarCarrito() {
-        $mesa_id = $this->mesaIdActual();
-        if ($mesa_id) {
-            $this->carritoMesa->vaciar($mesa_id);
-        } else {
-            unset($_SESSION['carrito']);
-            $this->guardarCookie();
-        }
-        header("Location: index.php?action=verCarrito" . $this->sufijoMesa());
-        exit;
-    }
-
-    public function verCarrito() {
-        $mesa_id = $this->mesaIdActual();
-        $carrito_items = $mesa_id ? $this->carritoMesa->obtener($mesa_id) : ($_SESSION['carrito'] ?? []);
-        $es_mesa_compartida = (bool)$mesa_id;
-        $total_general = $mesa_id ? $this->carritoMesa->total($mesa_id) : 0;
-        require_once __DIR__ . '/../views/cliente/carrito.php';
-    }
-
-    public function obtenerCarrito() {
-        header('Content-Type: application/json');
-        $mesa_id = $this->mesaIdActual();
-
-        if ($mesa_id) {
-            $items = $this->carritoMesa->obtener($mesa_id);
-        } else {
-            $items = $_SESSION['carrito'] ?? [];
-            foreach ($items as &$it) {
-                $it['cantidad'] = $it['cantidad'] ?? 1;
-            }
-        }
-
-        $count = 0;
-        $total = 0;
         $lista = [];
-        $cantidades = [];
         foreach ($items as $item) {
             $cantidad = (int)($item['cantidad'] ?? 1);
             $count += $cantidad;
@@ -232,8 +189,43 @@ class CarritoController {
                 'imagen_url' => obtenerUrlImagen($item['imagen'] ?? ''),
             ];
         }
+        return ['count' => $count, 'total' => number_format($total, 2), 'cantidades' => $cantidades, 'lista' => $lista];
+    }
 
-        echo json_encode(['count' => $count, 'total' => number_format($total, 2), 'items' => $lista, 'cantidades' => $cantidades]);
+    private function respuestaCarrito() {
+        $a = $this->agregadoCarrito();
+        header('Content-Type: application/json');
+        echo json_encode(['count' => $a['count'], 'total' => $a['total'], 'cantidades' => $a['cantidades']]);
+    }
+
+    public function eliminarDeCarrito($id) {
+        $mesa_id = $this->mesaIdActual();
+        if ($mesa_id) {
+            $this->carritoMesa->eliminar($mesa_id, $id);
+        } else {
+            if (isset($_SESSION['carrito'][$id])) { unset($_SESSION['carrito'][$id]); }
+            $this->guardarCookie();
+        }
+        header("Location: index.php?action=listar" . $this->sufijoMesa());
+        exit;
+    }
+
+    public function vaciarCarrito() {
+        $mesa_id = $this->mesaIdActual();
+        if ($mesa_id) {
+            $this->carritoMesa->vaciar($mesa_id);
+        } else {
+            unset($_SESSION['carrito']);
+            $this->guardarCookie();
+        }
+        header("Location: index.php?action=listar" . $this->sufijoMesa());
+        exit;
+    }
+
+    public function obtenerCarrito() {
+        header('Content-Type: application/json');
+        $a = $this->agregadoCarrito();
+        echo json_encode(['count' => $a['count'], 'total' => $a['total'], 'items' => $a['lista'], 'cantidades' => $a['cantidades']]);
         exit;
     }
 
@@ -305,7 +297,7 @@ class CarritoController {
             echo json_encode(['success' => true, 'mesa' => $mesa_numero, 'total' => number_format($total, 2)]);
         } catch (Throwable $e) {
             error_log("confirmarPedido: " . $e->getMessage());
-            echo json_encode(['success' => false, 'error' => 'No se pudo guardar el pedido: ' . $e->getMessage()]);
+            echo json_encode(['success' => false, 'error' => 'No se pudo guardar el pedido, inténtalo de nuevo.']);
         }
         exit;
     }

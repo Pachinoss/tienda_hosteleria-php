@@ -1,4 +1,14 @@
-<?php require_once 'views/layouts/layout_header.php'; ?>
+<?php
+/**
+ * ============================================================================
+ * VISTA VER — detalle de un producto (pagina publica)
+ * ============================================================================
+ * Muestra la imagen, nombre, descripcion y precio (formato espanol) del
+ * producto ya cargado por ProductoController::ver($id). Si el visitante no
+ * es el propietario ofrece "Añadir al Pedido" (mantiene la mesa si aplica).
+ * ============================================================================
+ */
+require_once 'views/layouts/layout_header.php'; ?>
 <div class="row justify-content-center">
     <div class="col-md-8">
         <div class="card shadow">

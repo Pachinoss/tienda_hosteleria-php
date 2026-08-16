@@ -1,4 +1,17 @@
 <?php
+/**
+ * ============================================================================
+ * CARRITO MESA MODEL — tabla `carrito_mesas` (carrito compartido por mesa)
+ * ============================================================================
+ * Carrito "en vivo" de la mesa: todos los clientes que escanean el mismo QR
+ * comparten estas filas (clave unica mesa_id + producto_id). Se convierte en
+ * pedido confirmado cuando el cliente pulsa "Ver y Confirmar Pedido".
+ *  - agregar()     : +1 (limite 99 uds/unidad), inserta si no existe.
+ *  - decrementar() : -1 y elimina la linea si llega a 0.
+ *  - obtener/contar/total : estado del carrito para badges y drawer.
+ *  - eliminar/vaciar       : quitar una linea o vaciar la mesa.
+ * ============================================================================
+ */
 class CarritoMesaModel {
     private $conn;
     private $table_name = "carrito_mesas";

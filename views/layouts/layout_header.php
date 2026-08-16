@@ -1,4 +1,19 @@
 <?php
+/**
+ * ============================================================================
+ * LAYOUT HEADER — cabecera comun de todas las paginas publicas
+ * ============================================================================
+ * - Resuelve el contador del carrito: si hay mesa activa lo lee de
+ *   carrito_mesas (compartido); si no, de $_SESSION['carrito'].
+ * - Carga config/settings.php y genera el <head> completo: title dinamico
+ *   segun ?action, meta description, canonical, Open Graph, Twitter Cards
+ *   y el JSON-LD Schema.org del restaurante (fase 12 del PRD_V3).
+ * - Pinta la barra de navegacion: marca, Inicio, Menu, Nosotros, Contacto,
+ *   y segun sesion el boton de carrito/Acceso o el panel de administracion
+ *   (Añadir, QR, Salir) para el propietario.
+ * - Abre el contenedor <div class="container"> que layout_footer cierra.
+ * ============================================================================
+ */
  $current_action = isset($_GET['action']) ? $_GET['action'] : 'inicio';
  $mostrar_carrito = !in_array($current_action, ['inicio', 'login', 'logout']);
  $cantidad_carrito = 0;
@@ -36,11 +51,14 @@ $url_logo = $base_url . $settings['logo'];
 $titulos = [
     'inicio' => $settings['nombre'] . ' - Panadería y Restaurante Colombiano en Madrid',
     'listar' => 'Nuestra Carta - ' . $settings['nombre'],
-    'verCarrito' => 'Mi Pedido - ' . $settings['nombre'],
     'ver' => 'Detalle del Producto - ' . $settings['nombre'],
     'login' => 'Acceso Propietario - ' . $settings['nombre'],
     'modo_caja' => 'Modo Caja - ' . $settings['nombre'],
     'generar_qrs' => 'Códigos QR - ' . $settings['nombre'],
+    'privacidad' => 'Política de Privacidad - ' . $settings['nombre'],
+    'cookies' => 'Política de Cookies - ' . $settings['nombre'],
+    'devoluciones' => 'Política de Devoluciones y Reembolsos - ' . $settings['nombre'],
+    'terminos' => 'Términos y Condiciones de Uso - ' . $settings['nombre'],
 ];
 $titulo_pagina = $titulos[$current_action] ?? $settings['nombre'] . ' - Restaurante';
 ?>
@@ -163,10 +181,10 @@ $titulo_pagina = $titulos[$current_action] ?? $settings['nombre'] . ' - Restaura
 
                     <?php if($mostrar_carrito): ?>
                         <li class="nav-item">
-                            <a class="nav-link text-warning fs-5 position-relative" href="<?php echo $url_base_mesa; ?>verCarrito">
+                            <button type="button" class="btn btn-link nav-link text-warning fs-5 position-relative p-0 border-0" id="enlace-carrito-navbar" aria-label="Ver mi pedido">
                                 <i class="fas fa-shopping-bag"></i>
                                 <span id="cart-count-badge" class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-warning text-dark" style="display: <?= $cantidad_carrito > 0 ? 'inline' : 'none' ?>;"><?= $cantidad_carrito ?></span>
-                            </a>
+                            </button>
                         </li>
                     <?php endif; ?>
                 <?php endif; ?>

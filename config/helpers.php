@@ -1,4 +1,17 @@
 <?php
+/**
+ * ============================================================================
+ * HELPERS — Funciones auxiliares compartidas por toda la app
+ * ============================================================================
+ * - Token CSRF: generacion/validacion para formularios de administracion.
+ * - Log de actividad: registra las acciones del propietario en logs/actividad.log.
+ * - Redirecciones con mensaje flash (una sola lectura via obtenerError()).
+ * - Procesado de imagenes subidas (redimension a 400px, conversion WebP/JPG).
+ * - Formateo de precio en espanol: "3,80 €" (formatoPrecio).
+ * - Render del ticket del modo caja (renderTicketHtml): linea compartida por
+ *   PosController y por el render inicial de views/modo_caja.php.
+ * ============================================================================
+ */
 function generarTokenCsrf() {
     if (empty($_SESSION['_token'])) {
         $_SESSION['_token'] = bin2hex(random_bytes(32));
@@ -76,15 +89,40 @@ function procesarImagenSubida($archivo, $nombre_base = 'producto') {
 }
 
 function obtenerUrlImagen($imagen) {
-    if (empty($imagen)) {
-        return 'views/public/img/sin_imagen.svg';
-    }
-    if (str_starts_with($imagen, 'http://') || str_starts_with($imagen, 'https://')) {
-        return $imagen;
-    }
-    return $imagen;
+    return ($imagen === '' || $imagen === null) ? 'views/public/img/sin_imagen.svg' : $imagen;
 }
 
 function formatoPrecio($n) {
     return number_format((float)$n, 2, ',', '.') . ' €';
+}
+
+function renderTicketHtml($items) {
+    $html = '';
+    foreach ($items as $item) {
+        $html .= '<tr>' .
+            '<td class="small ps-2">' . htmlspecialchars($item['nombre']) . '</td>' .
+            '<td class="text-center">x' . $item['cantidad'] . '</td>' .
+            '<td class="text-end pe-2">' . formatoPrecio($item['precio'] * $item['cantidad']) . '</td>' .
+            '<td class="text-center"><button class="btn btn-sm btn-outline-danger quitar-item" data-id="' . htmlspecialchars($item['producto_id']) . '"><i class="fas fa-times"></i></button></td>' .
+            '</tr>';
+    }
+
+    $comentario = '';
+    $para_llevar = false;
+    foreach ($items as $item) {
+        $c = trim($item['comentario'] ?? '');
+        if ($c !== '' && $comentario === '') $comentario = $c;
+        if (!empty($item['para_llevar'])) $para_llevar = true;
+    }
+    if ($para_llevar || $comentario !== '') {
+        $html .= '<tr><td colspan="4" class="small py-2" style="border-top:1px solid #34495e;">';
+        if ($para_llevar) {
+            $html .= '<span class="badge bg-warning text-dark mb-1"><i class="fas fa-shopping-bag me-1"></i> PARA LLEVAR</span>';
+        }
+        if ($comentario !== '') {
+            $html .= '<div class="text-warning small mt-1"><i class="fas fa-comment-dots me-1"></i>' . htmlspecialchars($comentario) . '</div>';
+        }
+        $html .= '</td></tr>';
+    }
+    return $html;
 }

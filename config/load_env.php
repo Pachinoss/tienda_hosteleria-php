@@ -1,4 +1,15 @@
 <?php
+/**
+ * ============================================================================
+ * LOAD_ENV — Cargador de variables de entorno
+ * ============================================================================
+ * Lee el archivo .env de la raiz del proyecto y expone cada variable KL=valor
+ * con putenv() y $_ENV. Se usa para centralizar datos sensibles/entorno
+ * (BD, credenciales admin, clave Web3Forms) fuera del codigo.
+ * En el hosting el .env NO se sube si .gitignore lo excluye; este archivo
+ * simplemente deja de encontrar nada y se usan los valores por defecto.
+ * ============================================================================
+ */
 function loadEnv($path) {
     if (!file_exists($path)) {
         error_log(".env file not found at: " . $path);

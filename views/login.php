@@ -1,4 +1,15 @@
-<?php require_once 'views/layouts/layout_header.php'; ?>
+<?php
+/**
+ * ============================================================================
+ * VISTA LOGIN — acceso del propietario
+ * ============================================================================
+ * Formulario que envia POST a index.php?action=login con un token CSRF
+ * oculto. El procesado (validacion de credenciales y sesion) ocurre en el
+ * front controller; aqui solo se muestra el formulario y, si existe,
+ * el mensaje de error recibido ($error_login).
+ * ============================================================================
+ */
+require_once 'views/layouts/layout_header.php'; ?>
 <div class="row justify-content-center mt-5">
     <div class="col-md-5">
         <div class="card shadow border-0">

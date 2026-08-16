@@ -1,4 +1,16 @@
 <?php
+/**
+ * ============================================================================
+ * MESA MODEL — tabla `mesas` (estado fisico de cada mesa del local)
+ * ============================================================================
+ * Estados: 'libre' | 'ocupada'. Ademas mantiene pedido_total (la suma actual
+ * del pedido de la mesa) para mostrarlo en los paneles del modo caja.
+ *  - leerTodas()     : para el grid de mesas del POS y la pagina de QR.
+ *  - cambiarEstado() : libre/ocupada.
+ *  - actualizarTotal(): sincroniza el total tras cada cambio de pedido.
+ *  - liberar()       : deja la mesa libre con total a cero.
+ * ============================================================================
+ */
 class MesaModel {
     private $conn;
     private $table_name = "mesas";

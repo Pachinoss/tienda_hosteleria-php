@@ -1,30 +1,34 @@
 /**
- * Archivo principal de JavaScript para la gestión de la interfaz de usuario,
- * carrito de compras y sistema POS (Modo Caja).
+ * ============================================================================
+ * MAIN.JS — JavaScript principal de la aplicacion
+ * ============================================================================
+ * Se ejecuta al terminar el DOM y organiza la UI en secciones:
+ *
+ *  1.  Carrito AJAX: sincroniza los badges (navbar, flotante, final).
+ *  2.  Boton flotante "Ver mi Pedido": se muestra/oculta segun el scroll
+ *      (se oculta cuando el boton final de la carta es visible).
+ *  2.2 Drawer lateral "Mi Pedido": abre/cierra, render desde obtener_carrito,
+ *      steppers de las tarjetas (- / cantidad / +), buscador de la carta,
+ *      scroll-spy de categorias, persistencia de comentario y "para llevar"
+ *      en sessionStorage.
+ *  3.  Confirmacion del pedido desde el drawer (POST confirmar_pedido),
+ *      modal de notificacion y redireccion a la carta.
+ *  3.1 Sincronizacion en tiempo real del contador (polling 3 s).
+ *  4.  Modo Caja (solo si existe .pos-container): reloj, seleccion de mesa,
+ *      anadir/quitar productos, cobrar/liberar, fin de dia (PDF + ESC/POS),
+ *      polling de estado de mesas y deteccion de comandas nuevas (audio).
+ *  5.  Formulario de soporte (proxy Web3Forms).
+ *
+ *  Funciones globales (usadas con onclick desde las vistas):
+ *  filtrar/filtrarCatalogo, añadir/limpiar/calcular (calculadora POS),
+ *  safeEvalMath (evaluador seguro de operaciones aritmeticas).
  */
 document.addEventListener("DOMContentLoaded", () => {
     
     // ========================================================
-    // 1. RELOJ Y FECHA PRINCIPAL
-    // ========================================================
-    const timeElement = document.getElementById("current-date");
-    if (timeElement) {
-        const hoy = new Date();
-        const anio = hoy.getFullYear();
-        const mes = String(hoy.getMonth() + 1).padStart(2, '0');
-        const dia = String(hoy.getDate()).padStart(2, '0');
-        
-        timeElement.setAttribute("datetime", `${anio}-${mes}-${dia}`);
-        
-        const opciones = { day: '2-digit', month: 'long', year: 'numeric' };
-        timeElement.textContent = hoy.toLocaleDateString('es-ES', opciones);
-    }
-
-    // ========================================================
-    // 2. CARRITO DE COMPRAS AJAX (UNIFICADO)
+    // 1. CARRITO DE COMPRAS AJAX (UNIFICADO)
     // ========================================================
     const cartBadge = document.getElementById('cart-count-badge');
-    const listBadge = document.getElementById('cart-count-badge-listado');
     const floatBadge = document.getElementById('cart-count-badge-flotante');
     const finalBadge = document.getElementById('cart-count-badge-final');
 
@@ -33,79 +37,30 @@ document.addEventListener("DOMContentLoaded", () => {
     const syncBadges = (count) => {
         if (count > 0) {
             if (cartBadge) { cartBadge.style.display = 'inline'; cartBadge.innerText = count; }
-            if (listBadge) { listBadge.style.display = 'inline'; listBadge.innerText = count; }
             if (floatBadge) { floatBadge.style.display = 'inline'; floatBadge.innerText = count; }
             if (finalBadge) { finalBadge.style.display = 'inline'; finalBadge.innerText = count; }
         } else {
             if (cartBadge) cartBadge.style.display = 'none';
-            if (listBadge) listBadge.style.display = 'none';
             if (floatBadge) floatBadge.style.display = 'none';
             if (finalBadge) finalBadge.style.display = 'none';
         }
     };
 
-    document.querySelectorAll('.btn-add-cart').forEach(button => {
-        button.addEventListener('click', function(e) {
-            e.preventDefault();
-            e.stopImmediatePropagation();
-            
-            const id = this.getAttribute('data-id') || (new URL(this.href)).searchParams.get('id');
-            const mesa = this.getAttribute('data-mesa') || '';
-            if(!id) return;
-
-            const url = `index.php?action=add&id=${id}&ajax=true${mesa ? '&mesa=' + mesa : ''}`;
-            const originalHtml = this.innerHTML;
-            const originalClass = this.className;
-            
-            this.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
-            this.classList.add('disabled');
-            
-            fetch(url)
-                .then(response => {
-                    if (!response.ok) throw new Error("Error en red");
-                    return response.json();
-                })
-                .then(data => {
-                    syncBadges(data.count);
-                    document.dispatchEvent(new CustomEvent('carrito-actualizado', { detail: { count: data.count } }));
-                    
-                    this.innerHTML = '<i class="fas fa-check"></i>';
-                    this.classList.remove('disabled', 'btn-warning');
-                    this.classList.add('btn-outline-success');
-                    
-                    setTimeout(() => {
-                        this.innerHTML = originalHtml;
-                        this.className = originalClass;
-                        this.classList.remove('disabled');
-                    }, 1500);
-                })
-                .catch(error => {
-                    console.error("Error al añadir al carrito:", error);
-                    this.innerHTML = originalHtml;
-                    this.className = originalClass;
-                    this.classList.remove('disabled');
-                });
-        });
-    });
-
     // ========================================================
-    // 2.1 BOTÓN FLOTANTE "VER MI PEDIDO" (listar.php)
+    // 2. BOTÓN FLOTANTE "VER MI PEDIDO" (listar.php)
     // ========================================================
-    const btnVerPedido = document.getElementById('btn-ver-pedido');
     const btnFlotante = document.getElementById('btn-ver-pedido-flotante');
     const btnVerPedidoFinal = document.getElementById('btn-ver-pedido-final');
     const finalCarta = document.getElementById('final-carta');
-    if (btnVerPedido && btnFlotante) {
+    if (btnFlotante) {
         const actualizarBotonFlotante = () => {
             const alturaVista = window.innerHeight || document.documentElement.clientHeight;
-            const r = btnVerPedido.getBoundingClientRect();
-            const topVisible = r.bottom > 0 && r.top < alturaVista;
             let finalVisible = false;
             if (finalCarta) {
                 const fr = finalCarta.getBoundingClientRect();
                 finalVisible = fr.top < alturaVista;
             }
-            btnFlotante.classList.toggle('oculto', topVisible || finalVisible);
+            btnFlotante.classList.toggle('oculto', finalVisible);
             if (btnVerPedidoFinal) {
                 btnVerPedidoFinal.classList.toggle('oculto', !finalVisible);
             }
@@ -119,7 +74,7 @@ document.addEventListener("DOMContentLoaded", () => {
     // ========================================================
     // 2.2 CARRITO LATERAL + STEPPER + BÚSQUEDA (PRD V3 F10)
     // ========================================================
-    const enlaceCarritoNavbar = document.querySelector('.navbar .nav-link[href*="verCarrito"]');
+    const enlaceCarritoNavbar = document.getElementById('enlace-carrito-navbar');
     const btnFlotanteTotal = document.getElementById('btn-flotante-total');
     const drawer = document.getElementById('carrito-drawer');
     const drawerBackdrop = document.getElementById('carrito-drawer-backdrop');
@@ -144,12 +99,14 @@ document.addEventListener("DOMContentLoaded", () => {
             const textoMas = stepper.querySelector('.step-mas-texto');
             if (span) span.textContent = qty > 0 ? qty : '';
             if (btnMenos) btnMenos.style.display = qty > 0 ? 'inline-block' : 'none';
+            stepper.classList.toggle('con-cantidad', qty > 0);
+            const acciones = stepper.closest('.acciones-card');
+            if (acciones) acciones.classList.toggle('con-cantidad', qty > 0);
             if (btnMas) {
                 btnMas.classList.toggle('btn-warning', qty === 0);
                 btnMas.classList.toggle('btn-outline-dark', qty > 0);
             }
             if (textoMas) textoMas.textContent = '';
-            //if (textoMas) textoMas.textContent = qty > 0 ? '' : 'Añadir';
         });
     }
 
@@ -233,7 +190,27 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     }
 
-    [btnVerPedido, btnFlotante, enlaceCarritoNavbar].forEach(el => {
+    // Comentario para el personal: se escribe en el drawer "Ver mi Pedido" y se guarda
+    const comentarioDrawer = document.getElementById('pedido-comentario-drawer');
+    if (comentarioDrawer) {
+        const guardado = sessionStorage.getItem('comentario_pedido') || '';
+        if (guardado) comentarioDrawer.value = guardado;
+        comentarioDrawer.addEventListener('input', () => {
+            sessionStorage.setItem('comentario_pedido', comentarioDrawer.value);
+        });
+    }
+
+    // "Para llevar": switch en el drawer "Ver mi Pedido", también se guarda
+    const paraLlevarDrawer = document.getElementById('pedido-para-llevar-drawer');
+    if (paraLlevarDrawer) {
+        paraLlevarDrawer.checked = sessionStorage.getItem('para_llevar_pedido') === '1';
+        paraLlevarDrawer.addEventListener('change', () => {
+            sessionStorage.setItem('para_llevar_pedido', paraLlevarDrawer.checked ? '1' : '');
+        });
+    }
+
+    const btnVerPedidoFinalBtn = document.getElementById('btn-ver-pedido-final-btn');
+    [btnFlotante, enlaceCarritoNavbar, btnVerPedidoFinalBtn].forEach(el => {
         if (el) el.addEventListener('click', (e) => {
             e.preventDefault();
             abrirCarritoDrawer();
@@ -324,11 +301,11 @@ document.addEventListener("DOMContentLoaded", () => {
         .catch(() => {});
 
     // ========================================================
-    // 3. CONFIRMAR PEDIDO (CARRITO) - CON MODAL PERSONALIZADO
+    // 3. CONFIRMAR PEDIDO DESDE EL DRAWER "VER MI PEDIDO"
     // ========================================================
-    const btnConfirmar = document.getElementById('btn-confirmar-pedido');
-    if (btnConfirmar) {
-        btnConfirmar.addEventListener('click', () => {
+    const btnConfirmarDrawer = document.getElementById('carrito-drawer-ver');
+    if (btnConfirmarDrawer) {
+        btnConfirmarDrawer.addEventListener('click', () => {
             const modalNotifElement = document.getElementById('modalNotificacion');
             if (!modalNotifElement) return;
 
@@ -341,14 +318,14 @@ document.addEventListener("DOMContentLoaded", () => {
             const notifIcono = document.getElementById('notificacion-icono');
             const notifMensaje = document.getElementById('notificacion-mensaje');
 
-            btnConfirmar.disabled = true;
-            btnConfirmar.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span> Procesando...';
+            btnConfirmarDrawer.disabled = true;
+            btnConfirmarDrawer.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span> Procesando...';
 
-            const pedidoComentario = document.getElementById('pedido-comentario');
-            const pedidoParaLlevar = document.getElementById('pedido-para-llevar');
+            const comentario = sessionStorage.getItem('comentario_pedido') || '';
+            const paraLlevar = sessionStorage.getItem('para_llevar_pedido') === '1';
             const params = new URLSearchParams();
-            if (pedidoComentario && pedidoComentario.value) params.set('comentario', pedidoComentario.value);
-            if (pedidoParaLlevar && pedidoParaLlevar.checked) params.set('para_llevar', '1');
+            if (comentario) params.set('comentario', comentario);
+            if (paraLlevar) params.set('para_llevar', '1');
 
             fetch('index.php?action=confirmar_pedido', {
                 method: 'POST',
@@ -360,32 +337,36 @@ document.addEventListener("DOMContentLoaded", () => {
                     if (data && data.success) {
                         if (notifIcono) notifIcono.innerHTML = '<i class="fas fa-check-circle text-success" style="font-size: 4rem;"></i>';
                         if (notifMensaje) notifMensaje.innerHTML = '<p class="text-white mb-0">¡Pedido confirmado para la <b>Mesa ' + data.mesa + '</b>!</p><p class="text-white-50 small mb-0">Total: ' + fmtPrecio(data.total) + '</p>';
-                        fetch('index.php?action=vaciarCarrito');
+                        sessionStorage.removeItem('comentario_pedido');
+                        sessionStorage.removeItem('para_llevar_pedido');
+                        cerrarCarritoDrawer();
                     } else {
                         if (notifIcono) notifIcono.innerHTML = '<i class="fas fa-exclamation-triangle text-warning" style="font-size: 4rem;"></i>';
-                        if (notifMensaje) notifMensaje.innerHTML = '<p class="text-white mb-0">' + (data.error || 'No se pudo confirmar el pedido.') + '</p>';
+                        if (notifMensaje) notifMensaje.innerHTML = '<p class="text-white mb-0">' + escaparHtml(data.error || 'No se pudo confirmar el pedido.') + '</p>';
                     }
 
                     const success = !!(data && data.success);
+                    btnConfirmarDrawer.disabled = false;
+                    btnConfirmarDrawer.innerHTML = '<i class="fas fa-credit-card me-1"></i> Ver y Confirmar Pedido';
                     const modalNotifInstance = bootstrap.Modal.getOrCreateInstance(modalNotifElement);
                     modalNotifInstance.show();
 
                     let timerRedireccion = setTimeout(() => {
                         modalNotifInstance.hide();
-                        window.location.href = 'index.php?action=' + (success ? 'listar' : 'verCarrito');
+                        window.location.href = 'index.php?action=listar';
                     }, 3000);
 
                     const btnAceptarModal = modalNotifElement.querySelector('[data-bs-dismiss="modal"]');
                     if (btnAceptarModal) {
                         btnAceptarModal.onclick = () => {
                             clearTimeout(timerRedireccion);
-                            window.location.href = 'index.php?action=' + (success ? 'listar' : 'verCarrito');
+                            window.location.href = 'index.php?action=listar';
                         };
                     }
                 })
                 .catch(() => {
-                    btnConfirmar.disabled = false;
-                    btnConfirmar.innerHTML = '<i class="fas fa-credit-card me-2"></i> Confirmar Pedido';
+                    btnConfirmarDrawer.disabled = false;
+                    btnConfirmarDrawer.innerHTML = '<i class="fas fa-credit-card me-1"></i> Ver y Confirmar Pedido';
                     alert('Error de conexión al confirmar el pedido.');
                 });
         });
@@ -497,7 +478,7 @@ document.addEventListener("DOMContentLoaded", () => {
         const btnCobrar = document.getElementById('btn-cobrar');
         if (btnCobrar) {
             btnCobrar.addEventListener('click', function() {
-                abrirConfirmacionCaja('cobrar', '¿Confirmar cobro de la mesa? Esto registrará el pago y dejará la mesa libre.');
+                abrirConfirmacionCaja('cobrar', '¿Confirmar cobro de la mesa? Esto registrará el pago, imprimirá el ticket y dejará la mesa libre.');
             });
         }
 
@@ -505,6 +486,94 @@ document.addEventListener("DOMContentLoaded", () => {
         if (btnLiberar) {
             btnLiberar.addEventListener('click', function() {
                 abrirConfirmacionCaja('liberar', '¿Deseas liberar esta mesa sin cobrar? Se borrará el pedido actual.');
+            });
+        }
+
+        // ====================================================
+        // 4.2.1 IMPRESIÓN DE COMANDA / TICKET
+        // ====================================================
+        function escaparImpresion(s) {
+            return String(s).replace(/[&<>"']/g, c => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            })[c]);
+        }
+
+        function capturarTicketActual() {
+            const ticket = document.getElementById('ticket-items');
+            if (!ticket) return null;
+            const filas = ticket.querySelectorAll('tr');
+            let contenido = '';
+            let hayFilas = false;
+            filas.forEach(tr => {
+                const tds = tr.querySelectorAll('td');
+                if (tds.length >= 3) {
+                    hayFilas = true;
+                    const nombre = tds[0].textContent.replace(/\s+/g, ' ').trim();
+                    const cant = tds[1].textContent.replace(/\s+/g, ' ').trim();
+                    const precio = tds[2].textContent.replace(/\s+/g, ' ').trim();
+                    contenido += '<tr><td>' + escaparImpresion(nombre) + '</td>' +
+                        '<td style="text-align:center;white-space:nowrap;">' + escaparImpresion(cant) + '</td>' +
+                        '<td style="text-align:right;white-space:nowrap;">' + escaparImpresion(precio) + '</td></tr>';
+                } else if (tds.length === 1) {
+                    contenido += '<tr><td colspan="3" style="font-size:9px;color:#555;padding-top:4px;">' +
+                        escaparImpresion(tds[0].textContent.replace(/\s+/g, ' ').trim()) + '</td></tr>';
+                }
+            });
+            if (!hayFilas) return null;
+
+            const header = document.querySelector('.ticket-header');
+            const titulo = header ? header.textContent.replace(/\s+/g, ' ').trim() : 'MESA';
+            const totalEl = document.getElementById('ticket-total-amount');
+            return { titulo: titulo, contenido: contenido, total: totalEl ? totalEl.textContent.trim() : '' };
+        }
+
+        function imprimirTicketEnVentana(ticket, tipo) {
+            const fecha = new Date().toLocaleString('es-ES', {
+                day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit'
+            });
+            const html =
+                '<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8">' +
+                '<title>' + escaparImpresion(tipo) + '</title>' +
+                '<style>' +
+                'body{font-family:monospace;font-size:11px;width:80mm;margin:0 auto;color:#000;}' +
+                'h3{text-align:center;margin:0 0 2px;font-size:14px;}' +
+                '.sub{text-align:center;margin-bottom:4px;}' +
+                'table{width:100%;border-collapse:collapse;}' +
+                'td{padding:2px 0;vertical-align:top;}' +
+                '.linea{border-top:1px dashed #999;margin:6px 0;}' +
+                '.total{display:flex;justify-content:space-between;font-weight:bold;font-size:13px;padding-top:4px;}' +
+                '@media print{@page{margin:8mm;}body{width:80mm;}}' +
+                '</style></head><body>' +
+                '<h3>' + escaparImpresion(tipo) + '</h3>' +
+                '<div class="sub">' + escaparImpresion(ticket.titulo) + '</div>' +
+                '<div class="sub">' + escaparImpresion(fecha) + '</div>' +
+                '<div class="linea"></div>' +
+                '<table>' + ticket.contenido + '</table>' +
+                '<div class="linea"></div>' +
+                '<div class="total"><span>TOTAL</span><span>' + escaparImpresion(ticket.total) + '</span></div>' +
+                '</body></html>';
+
+            const ventana = window.open('', '_blank', 'width=400,height=600');
+            if (!ventana) {
+                mostrarNotificacionCaja('error', 'Permite las ventanas emergentes para imprimir.', false);
+                return;
+            }
+            ventana.document.write(html);
+            ventana.document.close();
+            ventana.focus();
+            ventana.onload = function () { ventana.print(); };
+            setTimeout(function () { ventana.print(); }, 500);
+        }
+
+        const btnImprimirComanda = document.getElementById('btn-imprimir-comanda');
+        if (btnImprimirComanda) {
+            btnImprimirComanda.addEventListener('click', function() {
+                const ticket = capturarTicketActual();
+                if (!ticket) {
+                    mostrarNotificacionCaja('error', 'Selecciona una mesa con pedido para imprimir su comanda.', false);
+                    return;
+                }
+                imprimirTicketEnVentana(ticket, 'COMANDA');
             });
         }
 
@@ -535,11 +604,18 @@ document.addEventListener("DOMContentLoaded", () => {
                 }
 
                 if (urlAccion) {
+                    let ticketCobrar = null;
+                    if (accionPendientePos === 'cobrar') ticketCobrar = capturarTicketActual();
+
                     fetch(urlAccion)
                         .then(r => r.json())
                         .then(data => {
                             if (data && data.success) {
                                 const msjExito = accionPendientePos === 'cobrar' ? '¡Pago cobrado con éxito!' : 'Mesa liberada correctamente.';
+
+                                if (accionPendientePos === 'cobrar' && ticketCobrar) {
+                                    setTimeout(() => imprimirTicketEnVentana(ticketCobrar, 'TICKET'), 300);
+                                }
                                 
                                 const ticketItems = document.getElementById('ticket-items');
                                 if(ticketItems) ticketItems.innerHTML = '<tr><td colspan="4" class="text-center text-secondary small py-5">Pulsa una mesa para comenzar</td></tr>';
@@ -584,7 +660,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 const productoId = this.getAttribute('data-id');
                 const original = this.innerHTML;
                 
-                this.innerHTML = '<i class="fas fa-check text-success" style="font-size: 64px;"></i>';
+                this.innerHTML = '<i class="fas fa-check text-success" style="font-size: 54px;"></i>';
                 this.disabled = true;
                 
                 fetch(`index.php?action=modo_caja&pos_action=add_a_mesa&id=${productoId}`)
@@ -603,6 +679,8 @@ document.addEventListener("DOMContentLoaded", () => {
                             document.getElementById('ticket-items').innerHTML = data.ticket_html;
                             document.getElementById('ticket-total-amount').innerText = fmtPrecio(data.total_mesa);
                             
+                            reproducirComanda();
+
                             const mesaSeleccionada = document.querySelector('.mesa-card.seleccionada');
                             if(mesaSeleccionada) {
                                 let totalDiv = mesaSeleccionada.querySelector('.mesa-total');
@@ -629,6 +707,20 @@ document.addEventListener("DOMContentLoaded", () => {
                     });
             }, true);
         });
+
+        // ====================================================
+        // 4.1.2 DESPLIEGUE/PLIEGUE DE LA CALCULADORA
+        // ====================================================
+        const btnToggleCalc = document.getElementById('btn-toggle-calc');
+        const calcArea = document.querySelector('.calc-area');
+        if (btnToggleCalc && calcArea) {
+            btnToggleCalc.addEventListener('click', () => {
+                const abierta = calcArea.classList.toggle('abierta');
+                btnToggleCalc.innerHTML = abierta
+                    ? '<i class="fas fa-calculator me-1"></i> Ocultar Calculadora'
+                    : '<i class="fas fa-calculator me-1"></i> Calculadora';
+            });
+        }
 
         const ticketItems = document.getElementById('ticket-items');
         if (ticketItems) {
@@ -782,17 +874,62 @@ document.addEventListener("DOMContentLoaded", () => {
 
         let ultimoPedidoClienteVisto = 0;
         const audioComanda = document.getElementById('audio-comanda');
+        let audioCtx = null;
+
+        function obtenerAudioContext() {
+            if (!audioCtx) {
+                const Ctor = window.AudioContext || window.webkitAudioContext;
+                if (Ctor) audioCtx = new Ctor();
+            }
+            if (audioCtx && audioCtx.state === 'suspended') {
+                audioCtx.resume().catch(() => {});
+            }
+            return audioCtx;
+        }
+
+        // Sonido de reserva generado con Web Audio (dos tonos), garantizado
+        // aunque el navegador bloquee el autoplay o el mp3 no cargue.
+        function sonarDispositivo() {
+            const ac = obtenerAudioContext();
+            if (!ac) return;
+            const ahora = ac.currentTime;
+            [0, 0.17].forEach((retraso, i) => {
+                const osc = ac.createOscillator();
+                const gain = ac.createGain();
+                osc.type = 'sine';
+                osc.frequency.value = [880, 1174.66][i];
+                const t0 = ahora + retraso;
+                gain.gain.setValueAtTime(0.0001, t0);
+                gain.gain.exponentialRampToValueAtTime(0.28, t0 + 0.02);
+                gain.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.18);
+                osc.connect(gain);
+                gain.connect(ac.destination);
+                osc.start(t0);
+                osc.stop(t0 + 0.22);
+            });
+        }
 
         function reproducirComanda() {
-            if (!audioComanda) return;
-            try {
-                audioComanda.currentTime = 0;
-                audioComanda.play();
-            } catch (e) {}
+            obtenerAudioContext();
+            if (audioComanda && audioComanda.readyState >= 2) {
+                try {
+                    audioComanda.currentTime = 0;
+                    const promesa = audioComanda.play();
+                    if (promesa && promesa.catch) {
+                        promesa.catch(() => sonarDispositivo());
+                    }
+                    return;
+                } catch (e) {
+                    sonarDispositivo();
+                    return;
+                }
+            }
+            sonarDispositivo();
         }
 
         if (audioComanda) {
             const desbloquearAudio = () => {
+                obtenerAudioContext();
                 try {
                     audioComanda.play().then(() => {
                         audioComanda.pause();
@@ -1012,4 +1149,59 @@ function filtrarCatalogo(categoria, btn) {
             tarjeta.style.display = 'none';
         }
     });
+}
+
+// ========================================================
+// MODAL DE CONFIRMACIÓN GENÉRICO (sustituye a confirm())
+// Uso: confirmarModal({titulo, mensaje, textoAceptar}, callback)
+//      El callback se ejecuta una sola vez al pulsar "Confirmar".
+// ========================================================
+function confirmarModal(opciones, alConfirmar) {
+    const modalEl = document.getElementById('modalConfirmacion');
+    const tituloEl = document.getElementById('confirmacion-titulo');
+    const mensajeEl = document.getElementById('confirmacion-mensaje');
+    const btnConfirmar = document.getElementById('btn-confirmar-accion');
+    if (!modalEl || !tituloEl || !mensajeEl || !btnConfirmar) return false;
+
+    tituloEl.textContent = (opciones && opciones.titulo) || '¿Estás seguro?';
+    mensajeEl.textContent = (opciones && opciones.mensaje) || '';
+    btnConfirmar.innerHTML = (opciones && opciones.textoAceptar) || '<i class="fas fa-check me-1"></i> Confirmar';
+    modalEl._onConfirm = (typeof alConfirmar === 'function') ? alConfirmar : null;
+
+    if (!modalEl.dataset.registrado) {
+        modalEl.dataset.registrado = '1';
+        btnConfirmar.addEventListener('click', () => {
+            const cb = modalEl._onConfirm;
+            modalEl._onConfirm = null;
+            modalEl.querySelectorAll('[data-bs-dismiss="modal"]').forEach(b => b.click());
+            if (typeof cb === 'function') cb();
+        });
+    }
+
+    bootstrap.Modal.getOrCreateInstance(modalEl).show();
+    return true;
+}
+
+// ========================================================
+// MODAL DE NOTIFICACIÓN GENÉRICO (sustituye a alert())
+// Uso: notificarModal(iconoHtml, mensajeHtml)
+// ========================================================
+function notificarModal(iconoHtml, mensaje) {
+    const modalEl = document.getElementById('modalNotificacion');
+    const modalContent = modalEl && modalEl.querySelector('.modal-content');
+    const notifIcono = document.getElementById('notificacion-icono');
+    const notifMensaje = document.getElementById('notificacion-mensaje');
+    if (!modalEl || !notifIcono || !notifMensaje) return false;
+
+    if (modalContent) {
+        modalContent.style.backgroundColor = '#2c3e50';
+        modalContent.style.color = 'white';
+    }
+    notifIcono.innerHTML = iconoHtml || '<i class="fas fa-info-circle text-info" style="font-size: 4rem;"></i>';
+    notifMensaje.innerHTML = '<p class="text-white mb-0">' + String(mensaje).replace(/[&<>"']/g, c => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    })[c]) + '</p>';
+
+    bootstrap.Modal.getOrCreateInstance(modalEl).show();
+    return true;
 }
