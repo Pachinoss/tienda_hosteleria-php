@@ -71,6 +71,18 @@ class PedidoModel {
         }
     }
 
+    public function ultimoPedidoClienteConMesa() {
+        try {
+            $query = "SELECT id, mesa_id FROM " . $this->table_name . " WHERE origen = 'cliente' ORDER BY id DESC LIMIT 1";
+            $stmt = $this->conn->prepare($query);
+            $stmt->execute();
+            return $stmt->fetch(PDO::FETCH_ASSOC);
+        } catch (Throwable $e) {
+            error_log("PedidoModel::ultimoPedidoClienteConMesa: " . $e->getMessage());
+            return null;
+        }
+    }
+
     public function listarPorMesa($mesa_id) {
         try {
             $query = "SELECT * FROM " . $this->table_name . " WHERE mesa_id = ? ORDER BY id ASC";

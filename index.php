@@ -111,6 +111,7 @@ if ($action === 'modo_caja' && isset($_GET['pos_action'])) {
         case 'add_a_mesa': $posController->addAMesa(); break;
         case 'quitar_de_mesa': $posController->quitarDeMesa(); break;
         case 'estado_pos': $posController->estadoPos(); break;
+        case 'comanda_escpos': $posController->comandaEscPos(); break;
         case 'fin_de_dia': $posController->finDeDia(); break;
     }
 }

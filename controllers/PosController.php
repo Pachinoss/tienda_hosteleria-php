@@ -49,6 +49,16 @@ class PosController {
         return renderTicketHtml($items);
     }
 
+    private function comandaFilas($items) {
+        $filas = '';
+        foreach ($items as $item) {
+            $filas .= '<tr><td>' . htmlspecialchars($item['nombre']) . '</td>' .
+                '<td style="text-align:center;white-space:nowrap;">x' . (int)$item['cantidad'] . '</td>' .
+                '<td style="text-align:right;white-space:nowrap;">' . formatoPrecio($item['precio'] * $item['cantidad']) . '</td></tr>';
+        }
+        return $filas;
+    }
+
     public function estadoPos() {
         $mesas = [];
         $stmt = $this->mesaModel->leerTodas();
@@ -59,6 +69,26 @@ class PosController {
                 'estado' => $mesa['estado'],
                 'pedido_total' => $mesa['pedido_total'],
             ];
+        }
+
+        $ultimo_pedido_cliente = $this->pedidoModel->ultimoPedidoCliente();
+        $comanda_nueva = null;
+        if ($ultimo_pedido_cliente > 0) {
+            $nuevo = $this->pedidoModel->ultimoPedidoClienteConMesa();
+            if ($nuevo) {
+                $stmtMesa = $this->db->prepare("SELECT numero FROM mesas WHERE id = ?");
+                $stmtMesa->execute([$nuevo['mesa_id']]);
+                $numero = $stmtMesa->fetchColumn();
+                if ($numero !== false) {
+                    $items = $this->pedidoModel->listarPorMesa($nuevo['mesa_id']);
+                    $comanda_nueva = [
+                        'mesa_numero' => (int)$numero,
+                        'contenido' => $this->comandaFilas($items),
+                        'total' => number_format($this->pedidoModel->totalPorMesa($nuevo['mesa_id']), 2),
+                        'escpos_base64' => $this->generarEscPosComanda($items, $numero),
+                    ];
+                }
+            }
         }
 
         $mesa_id = $_SESSION['mesa_id'] ?? null;
@@ -76,7 +106,8 @@ class PosController {
             'ticket_html' => $ticket_html,
             'total_mesa' => $total_mesa,
             'mesa_activa' => $mesa_id,
-            'ultimo_pedido_cliente' => $this->pedidoModel->ultimoPedidoCliente(),
+            'ultimo_pedido_cliente' => $ultimo_pedido_cliente,
+            'comanda_nueva' => $comanda_nueva,
         ]);
         exit;
     }
@@ -355,6 +386,86 @@ class PosController {
         $out .= "\x1D\x56\x42"; // corte parcial
 
         return base64_encode($out);
+    }
+
+    private function generarEscPosComanda($items, $numero) {
+        $out = "\x1B\x40"; // ESC @ inicializar
+
+        $out .= "\x1B\x61\x01"; // centrar
+        $out .= "\x1D\x21\x11"; // fuente doble (ancho x alto)
+        $out .= $this->textoEscPos("EL BUEN GUSTO") . "\x0A";
+        $out .= "\x1D\x21\x00"; // fuente normal
+        $out .= "\x1B\x45\x01";
+        $out .= $this->textoEscPos("COMANDA") . "\x0A";
+        $out .= "\x1B\x45\x00";
+        $out .= $this->textoEscPos("MESA Nº " . (int)$numero) . "\x0A";
+        $out .= $this->textoEscPos(date('d/m/Y H:i')) . "\x0A\x0A";
+
+        $out .= "\x1B\x61\x00"; // izquierda
+        $out .= $this->textoEscPos(str_repeat('-', 32)) . "\x0A";
+
+        $comentario = '';
+        $para_llevar = false;
+        foreach ($items as $item) {
+            $nombre = $this->padEscPos(mb_strtoupper($item['nombre'], 'UTF-8'), 32);
+            $out .= $this->textoEscPos($nombre) . "\x0A";
+            $out .= $this->textoEscPos("  " . $this->padEscPos("x" . (int)$item['cantidad'], 10) . $this->padEscPosR("€" . number_format((float)$item['precio'] * (int)$item['cantidad'], 2), 20)) . "\x0A";
+            $c = trim($item['comentario'] ?? '');
+            if ($c !== '' && $comentario === '') $comentario = $c;
+            if (!empty($item['para_llevar'])) $para_llevar = true;
+        }
+
+        if ($para_llevar) {
+            $out .= $this->textoEscPos(str_repeat('-', 32)) . "\x0A";
+            $out .= "\x1B\x61\x01";
+            $out .= "\x1D\x21\x11";
+            $out .= $this->textoEscPos("PARA LLEVAR") . "\x0A";
+            $out .= "\x1D\x21\x00";
+            $out .= "\x1B\x61\x00";
+        }
+        if ($comentario !== '') {
+            $out .= $this->textoEscPos("NOTA: " . $this->padEscPos($comentario, 30)) . "\x0A";
+        }
+
+        $out .= $this->textoEscPos(str_repeat('-', 32)) . "\x0A";
+        $out .= "\x1B\x61\x01"; // centrar
+        $out .= $this->textoEscPos("Enviada a cocina") . "\x0A";
+        $out .= "\x0A\x0A\x0A";
+        $out .= "\x1D\x56\x42"; // corte parcial
+
+        return base64_encode($out);
+    }
+
+    public function comandaEscPos() {
+        header('Content-Type: application/json');
+        try {
+            $mesa_id = filter_var($_GET['id'] ?? null, FILTER_VALIDATE_INT);
+            if (!$mesa_id) {
+                echo json_encode(['success' => false, 'error' => 'Mesa no válida.']);
+                exit;
+            }
+            $items = $this->pedidoModel->listarPorMesa($mesa_id);
+            if (empty($items)) {
+                echo json_encode(['success' => false, 'error' => 'La mesa no tiene pedido.']);
+                exit;
+            }
+            $stmt = $this->db->prepare("SELECT numero FROM mesas WHERE id = ?");
+            $stmt->execute([$mesa_id]);
+            $numero = $stmt->fetchColumn();
+            if ($numero === false) {
+                echo json_encode(['success' => false, 'error' => 'La mesa no existe.']);
+                exit;
+            }
+            echo json_encode([
+                'success' => true,
+                'mesa_numero' => (int)$numero,
+                'escpos_base64' => $this->generarEscPosComanda($items, $numero),
+            ]);
+        } catch (Throwable $e) {
+            error_log("comandaEscPos: " . $e->getMessage());
+            echo json_encode(['success' => false, 'error' => 'Error interno al generar la comanda ESC/POS.']);
+        }
+        exit;
     }
 
     private function textoEscPos($texto) {

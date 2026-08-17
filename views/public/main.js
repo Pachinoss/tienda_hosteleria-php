@@ -527,7 +527,26 @@ document.addEventListener("DOMContentLoaded", () => {
             return { titulo: titulo, contenido: contenido, total: totalEl ? totalEl.textContent.trim() : '' };
         }
 
-        function imprimirTicketEnVentana(ticket, tipo) {
+        function descargarBin(b64, nombre) {
+            try {
+                const bin = atob(b64);
+                const bytes = new Uint8Array(bin.length);
+                for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+                const blob = new Blob([bytes], { type: 'application/octet-stream' });
+                const url = URL.createObjectURL(blob);
+                const enlace = document.createElement('a');
+                enlace.href = url;
+                enlace.download = nombre;
+                document.body.appendChild(enlace);
+                enlace.click();
+                document.body.removeChild(enlace);
+                URL.revokeObjectURL(url);
+            } catch (e) {
+                console.error('Error al descargar ' + nombre, e);
+            }
+        }
+
+        function imprimirTicketEnVentana(ticket, tipo, silencioso) {
             const fecha = new Date().toLocaleString('es-ES', {
                 day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit'
             });
@@ -542,7 +561,8 @@ document.addEventListener("DOMContentLoaded", () => {
                 'td{padding:2px 0;vertical-align:top;}' +
                 '.linea{border-top:1px dashed #999;margin:6px 0;}' +
                 '.total{display:flex;justify-content:space-between;font-weight:bold;font-size:13px;padding-top:4px;}' +
-                '@media print{@page{margin:8mm;}body{width:80mm;}}' +
+                '@page{size:80mm auto;margin:5mm;}' +
+                '@media print{body{width:70mm;margin:0 auto;}}' +
                 '</style></head><body>' +
                 '<h3>' + escaparImpresion(tipo) + '</h3>' +
                 '<div class="sub">' + escaparImpresion(ticket.titulo) + '</div>' +
@@ -552,6 +572,37 @@ document.addEventListener("DOMContentLoaded", () => {
                 '<div class="linea"></div>' +
                 '<div class="total"><span>TOTAL</span><span>' + escaparImpresion(ticket.total) + '</span></div>' +
                 '</body></html>';
+
+            if (silencioso) {
+                let iframe = document.getElementById('iframe-impresion-comanda');
+                if (!iframe) {
+                    iframe = document.createElement('iframe');
+                    iframe.id = 'iframe-impresion-comanda';
+                    iframe.setAttribute('aria-hidden', 'true');
+                    iframe.style.position = 'fixed';
+                    iframe.style.left = '-10000px';
+                    iframe.style.top = '0';
+                    iframe.style.width = '80mm';
+                    iframe.style.height = '100mm';
+                    iframe.style.border = '0';
+                    iframe.style.opacity = '0';
+                    iframe.style.pointerEvents = 'none';
+                    document.body.appendChild(iframe);
+                }
+                const docImpresa = iframe.contentWindow.document;
+                docImpresa.open();
+                docImpresa.write(html);
+                docImpresa.close();
+                const dispararImpresion = () => {
+                    try {
+                        iframe.contentWindow.focus();
+                        iframe.contentWindow.print();
+                    } catch (e) {}
+                };
+                if (docImpresa.readyState === 'complete') dispararImpresion();
+                else setTimeout(dispararImpresion, 300);
+                return;
+            }
 
             const ventana = window.open('', '_blank', 'width=400,height=600');
             if (!ventana) {
@@ -573,7 +624,18 @@ document.addEventListener("DOMContentLoaded", () => {
                     mostrarNotificacionCaja('error', 'Selecciona una mesa con pedido para imprimir su comanda.', false);
                     return;
                 }
-                imprimirTicketEnVentana(ticket, 'COMANDA');
+                imprimirTicketEnVentana(ticket, 'COMANDA', false);
+                const mesaSel = document.querySelector('.mesa-card.seleccionada');
+                if (mesaSel) {
+                    fetch('index.php?action=modo_caja&pos_action=comanda_escpos&id=' + encodeURIComponent(mesaSel.getAttribute('data-id')))
+                        .then(r => r.json())
+                        .then(data => {
+                            if (data && data.success) {
+                                descargarBin(data.escpos_base64, 'comanda_mesa_' + data.mesa_numero + '_' + Date.now() + '.bin');
+                            }
+                        })
+                        .catch(() => {});
+                }
             });
         }
 
@@ -605,7 +667,17 @@ document.addEventListener("DOMContentLoaded", () => {
 
                 if (urlAccion) {
                     let ticketCobrar = null;
-                    if (accionPendientePos === 'cobrar') ticketCobrar = capturarTicketActual();
+                    let escposCobrar = null;
+                    if (accionPendientePos === 'cobrar') {
+                        ticketCobrar = capturarTicketActual();
+                        const mesaSel = document.querySelector('.mesa-card.seleccionada');
+                        if (mesaSel) {
+                            fetch('index.php?action=modo_caja&pos_action=comanda_escpos&id=' + encodeURIComponent(mesaSel.getAttribute('data-id')))
+                                .then(r => r.json())
+                                .then(d => { if (d && d.success) escposCobrar = d.escpos_base64; })
+                                .catch(() => {});
+                        }
+                    }
 
                     fetch(urlAccion)
                         .then(r => r.json())
@@ -613,8 +685,9 @@ document.addEventListener("DOMContentLoaded", () => {
                             if (data && data.success) {
                                 const msjExito = accionPendientePos === 'cobrar' ? '¡Pago cobrado con éxito!' : 'Mesa liberada correctamente.';
 
-                                if (accionPendientePos === 'cobrar' && ticketCobrar) {
-                                    setTimeout(() => imprimirTicketEnVentana(ticketCobrar, 'TICKET'), 300);
+                                if (accionPendientePos === 'cobrar') {
+                                    if (ticketCobrar) setTimeout(() => imprimirTicketEnVentana(ticketCobrar, 'TICKET', false), 200);
+                                    if (escposCobrar) descargarBin(escposCobrar, 'ticket_mesa_' + Date.now() + '.bin');
                                 }
                                 
                                 const ticketItems = document.getElementById('ticket-items');
@@ -943,7 +1016,7 @@ document.addEventListener("DOMContentLoaded", () => {
             document.addEventListener('keydown', desbloquearAudio);
         }
 
-        function detectarComandaNueva(ultimoPedidoCliente) {
+        function detectarComandaNueva(ultimoPedidoCliente, comandaNueva) {
             if (!ultimoPedidoCliente) return;
             if (ultimoPedidoClienteVisto === 0) {
                 ultimoPedidoClienteVisto = ultimoPedidoCliente;
@@ -952,6 +1025,9 @@ document.addEventListener("DOMContentLoaded", () => {
             if (ultimoPedidoCliente > ultimoPedidoClienteVisto) {
                 ultimoPedidoClienteVisto = ultimoPedidoCliente;
                 reproducirComanda();
+                if (comandaNueva && comandaNueva.escpos_base64) {
+                    descargarBin(comandaNueva.escpos_base64, 'comanda_mesa_' + comandaNueva.mesa_numero + '_' + Date.now() + '.bin');
+                }
             }
         }
 
@@ -960,7 +1036,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 .then(r => r.json())
                 .then(data => {
                     aplicarEstadoMesas(data.mesas);
-                    detectarComandaNueva(data.ultimo_pedido_cliente);
+                    detectarComandaNueva(data.ultimo_pedido_cliente, data.comanda_nueva);
                     if (data.mesa_activa) {
                         aplicarTicket(data.ticket_html, data.total_mesa, data.mesa_activa);
                     }
