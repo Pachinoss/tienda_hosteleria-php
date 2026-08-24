@@ -498,144 +498,89 @@ document.addEventListener("DOMContentLoaded", () => {
             })[c]);
         }
 
-        function capturarTicketActual() {
-            const ticket = document.getElementById('ticket-items');
-            if (!ticket) return null;
-            const filas = ticket.querySelectorAll('tr');
-            let contenido = '';
-            let hayFilas = false;
-            filas.forEach(tr => {
-                const tds = tr.querySelectorAll('td');
-                if (tds.length >= 3) {
-                    hayFilas = true;
-                    const nombre = tds[0].textContent.replace(/\s+/g, ' ').trim();
-                    const cant = tds[1].textContent.replace(/\s+/g, ' ').trim();
-                    const precio = tds[2].textContent.replace(/\s+/g, ' ').trim();
-                    contenido += '<tr><td>' + escaparImpresion(nombre) + '</td>' +
-                        '<td style="text-align:center;white-space:nowrap;">' + escaparImpresion(cant) + '</td>' +
-                        '<td style="text-align:right;white-space:nowrap;">' + escaparImpresion(precio) + '</td></tr>';
-                } else if (tds.length === 1) {
-                    contenido += '<tr><td colspan="3" style="font-size:9px;color:#555;padding-top:4px;">' +
-                        escaparImpresion(tds[0].textContent.replace(/\s+/g, ' ').trim()) + '</td></tr>';
-                }
-            });
-            if (!hayFilas) return null;
-
-            const header = document.querySelector('.ticket-header');
-            const titulo = header ? header.textContent.replace(/\s+/g, ' ').trim() : 'MESA';
-            const totalEl = document.getElementById('ticket-total-amount');
-            return { titulo: titulo, contenido: contenido, total: totalEl ? totalEl.textContent.trim() : '' };
-        }
-
-        function descargarBin(b64, nombre) {
-            try {
-                const bin = atob(b64);
-                const bytes = new Uint8Array(bin.length);
-                for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-                const blob = new Blob([bytes], { type: 'application/octet-stream' });
-                const url = URL.createObjectURL(blob);
-                const enlace = document.createElement('a');
-                enlace.href = url;
-                enlace.download = nombre;
-                document.body.appendChild(enlace);
-                enlace.click();
-                document.body.removeChild(enlace);
-                URL.revokeObjectURL(url);
-            } catch (e) {
-                console.error('Error al descargar ' + nombre, e);
-            }
-        }
-
-        function imprimirTicketEnVentana(ticket, tipo, silencioso) {
-            const fecha = new Date().toLocaleString('es-ES', {
-                day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit'
-            });
-            const html =
-                '<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8">' +
-                '<title>' + escaparImpresion(tipo) + '</title>' +
-                '<style>' +
-                'body{font-family:monospace;font-size:11px;width:80mm;margin:0 auto;color:#000;}' +
-                'h3{text-align:center;margin:0 0 2px;font-size:14px;}' +
-                '.sub{text-align:center;margin-bottom:4px;}' +
-                'table{width:100%;border-collapse:collapse;}' +
-                'td{padding:2px 0;vertical-align:top;}' +
-                '.linea{border-top:1px dashed #999;margin:6px 0;}' +
-                '.total{display:flex;justify-content:space-between;font-weight:bold;font-size:13px;padding-top:4px;}' +
-                '@page{size:80mm auto;margin:5mm;}' +
-                '@media print{body{width:70mm;margin:0 auto;}}' +
-                '</style></head><body>' +
-                '<h3>' + escaparImpresion(tipo) + '</h3>' +
-                '<div class="sub">' + escaparImpresion(ticket.titulo) + '</div>' +
-                '<div class="sub">' + escaparImpresion(fecha) + '</div>' +
-                '<div class="linea"></div>' +
-                '<table>' + ticket.contenido + '</table>' +
-                '<div class="linea"></div>' +
-                '<div class="total"><span>TOTAL</span><span>' + escaparImpresion(ticket.total) + '</span></div>' +
-                '</body></html>';
-
-            if (silencioso) {
-                let iframe = document.getElementById('iframe-impresion-comanda');
-                if (!iframe) {
-                    iframe = document.createElement('iframe');
-                    iframe.id = 'iframe-impresion-comanda';
-                    iframe.setAttribute('aria-hidden', 'true');
-                    iframe.style.position = 'fixed';
-                    iframe.style.left = '-10000px';
-                    iframe.style.top = '0';
-                    iframe.style.width = '80mm';
-                    iframe.style.height = '100mm';
-                    iframe.style.border = '0';
-                    iframe.style.opacity = '0';
-                    iframe.style.pointerEvents = 'none';
-                    document.body.appendChild(iframe);
-                }
-                const docImpresa = iframe.contentWindow.document;
-                docImpresa.open();
-                docImpresa.write(html);
-                docImpresa.close();
-                const dispararImpresion = () => {
-                    try {
-                        iframe.contentWindow.focus();
-                        iframe.contentWindow.print();
-                    } catch (e) {}
-                };
-                if (docImpresa.readyState === 'complete') dispararImpresion();
-                else setTimeout(dispararImpresion, 300);
-                return;
-            }
-
+        function abrirPdfImprimir(pdfBase64, titulo) {
+            if (!pdfBase64) return false;
             const ventana = window.open('', '_blank', 'width=400,height=600');
-            if (!ventana) {
-                mostrarNotificacionCaja('error', 'Permite las ventanas emergentes para imprimir.', false);
-                return;
-            }
-            ventana.document.write(html);
+            if (!ventana) return false;
+            ventana.document.write(
+                '<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8">' +
+                '<title>' + escaparImpresion(titulo || 'Ticket - El Buen Gusto') + '</title>' +
+                '<style>body{margin:0;}object{width:100%;height:100vh;border:none;}</style>' +
+                '</head><body>' +
+                '<object data="data:application/pdf;base64,' + pdfBase64 + '" type="application/pdf" width="100%" height="100%"></object>' +
+                '<script>window.onload=function(){setTimeout(function(){window.print();},600);};</' + 'script>' +
+                '</body></html>'
+            );
             ventana.document.close();
             ventana.focus();
-            ventana.onload = function () { ventana.print(); };
-            setTimeout(function () { ventana.print(); }, 500);
+            return true;
         }
 
+        function imprimirPdfSilencioso(pdfBase64, titulo) {
+            if (!pdfBase64) return;
+            let iframe = document.getElementById('iframe-pdf-impresion');
+            if (!iframe) {
+                iframe = document.createElement('iframe');
+                iframe.id = 'iframe-pdf-impresion';
+                iframe.setAttribute('aria-hidden', 'true');
+                iframe.style.position = 'fixed';
+                iframe.style.left = '-10000px';
+                iframe.style.top = '0';
+                iframe.style.width = '80mm';
+                iframe.style.height = '120mm';
+                iframe.style.border = '0';
+                iframe.style.opacity = '0';
+                iframe.style.pointerEvents = 'none';
+                document.body.appendChild(iframe);
+            }
+            const doc = iframe.contentWindow.document;
+            doc.open();
+            doc.write(
+                '<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8">' +
+                '<title>' + escaparImpresion(titulo || 'Comanda - El Buen Gusto') + '</title>' +
+                '<style>body{margin:0;}object{width:100%;height:100vh;border:none;}</style>' +
+                '</head><body>' +
+                '<object data="data:application/pdf;base64,' + pdfBase64 + '" type="application/pdf" width="100%" height="100%"></object>' +
+                '</body></html>'
+            );
+            doc.close();
+            let reintentos = 0;
+            const disparar = () => {
+                try {
+                    iframe.contentWindow.focus();
+                    iframe.contentWindow.print();
+                } catch (e) {
+                    console.error('Error al imprimir PDF silencioso:', e);
+                }
+            };
+            const intentar = setInterval(() => {
+                reintentos++;
+                if (reintentos <= 5) disparar();
+                else clearInterval(intentar);
+            }, 900);
+        }
+
+        
+        
         const btnImprimirComanda = document.getElementById('btn-imprimir-comanda');
         if (btnImprimirComanda) {
             btnImprimirComanda.addEventListener('click', function() {
-                const ticket = capturarTicketActual();
-                if (!ticket) {
+                const mesaSel = document.querySelector('.mesa-card.seleccionada');
+                if (!mesaSel) {
                     mostrarNotificacionCaja('error', 'Selecciona una mesa con pedido para imprimir su comanda.', false);
                     return;
                 }
-                imprimirTicketEnVentana(ticket, 'COMANDA', false);
-                const mesaSel = document.querySelector('.mesa-card.seleccionada');
-                if (mesaSel) {
-                    fetch('index.php?action=modo_caja&pos_action=comanda_escpos&id=' + encodeURIComponent(mesaSel.getAttribute('data-id')))
-                        .then(r => r.json())
-                        .then(data => {
-                            if (data && data.success) {
-                                descargarBin(data.escpos_base64, 'comanda_mesa_' + data.mesa_numero + '_' + Date.now() + '.bin');
-                            }
-                        })
-                        .catch(() => {});
-                }
+                mostrarNotificacionCaja('info', 'Generando comanda PDF en tamaño ticket…', false);
+                fetch('index.php?action=modo_caja&pos_action=comanda_pdf&id=' + encodeURIComponent(mesaSel.getAttribute('data-id')))
+                    .then(r => r.json())
+                    .then(data => {
+                        if (data && data.success) {
+                            abrirPdfImprimir(data.pdf_base64, 'Comanda Mesa ' + data.mesa_numero + ' - El Buen Gusto');
+                        } else {
+                            mostrarNotificacionCaja('error', (data && data.error) || 'La mesa no tiene pedido.', false);
+                        }
+                    })
+                    .catch(() => mostrarNotificacionCaja('error', 'Fallo de conexión al generar la comanda PDF.', false));
             });
         }
 
@@ -666,15 +611,13 @@ document.addEventListener("DOMContentLoaded", () => {
                 }
 
                 if (urlAccion) {
-                    let ticketCobrar = null;
-                    let escposCobrar = null;
+                    let pdfCobrar = null;
                     if (accionPendientePos === 'cobrar') {
-                        ticketCobrar = capturarTicketActual();
                         const mesaSel = document.querySelector('.mesa-card.seleccionada');
                         if (mesaSel) {
-                            fetch('index.php?action=modo_caja&pos_action=comanda_escpos&id=' + encodeURIComponent(mesaSel.getAttribute('data-id')))
+                            fetch('index.php?action=modo_caja&pos_action=comanda_pdf&id=' + encodeURIComponent(mesaSel.getAttribute('data-id')))
                                 .then(r => r.json())
-                                .then(d => { if (d && d.success) escposCobrar = d.escpos_base64; })
+                                .then(d => { if (d && d.success) pdfCobrar = d.pdf_base64; })
                                 .catch(() => {});
                         }
                     }
@@ -685,9 +628,8 @@ document.addEventListener("DOMContentLoaded", () => {
                             if (data && data.success) {
                                 const msjExito = accionPendientePos === 'cobrar' ? '¡Pago cobrado con éxito!' : 'Mesa liberada correctamente.';
 
-                                if (accionPendientePos === 'cobrar') {
-                                    if (ticketCobrar) setTimeout(() => imprimirTicketEnVentana(ticketCobrar, 'TICKET', false), 200);
-                                    if (escposCobrar) descargarBin(escposCobrar, 'ticket_mesa_' + Date.now() + '.bin');
+                                if (accionPendientePos === 'cobrar' && pdfCobrar) {
+                                    setTimeout(() => abrirPdfImprimir(pdfCobrar, 'Ticket - El Buen Gusto'), 250);
                                 }
                                 
                                 const ticketItems = document.getElementById('ticket-items');
@@ -1025,8 +967,9 @@ document.addEventListener("DOMContentLoaded", () => {
             if (ultimoPedidoCliente > ultimoPedidoClienteVisto) {
                 ultimoPedidoClienteVisto = ultimoPedidoCliente;
                 reproducirComanda();
-                if (comandaNueva && comandaNueva.escpos_base64) {
-                    descargarBin(comandaNueva.escpos_base64, 'comanda_mesa_' + comandaNueva.mesa_numero + '_' + Date.now() + '.bin');
+                if (comandaNueva && comandaNueva.pdf_base64) {
+                    imprimirPdfSilencioso(comandaNueva.pdf_base64, 'Comanda Mesa ' + comandaNueva.mesa_numero + ' - El Buen Gusto');
+                    mostrarNotificacionCaja('success', 'Comanda de la mesa ' + comandaNueva.mesa_numero + ' enviada a imprimir.', false);
                 }
             }
         }

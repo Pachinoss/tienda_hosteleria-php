@@ -49,16 +49,6 @@ class PosController {
         return renderTicketHtml($items);
     }
 
-    private function comandaFilas($items) {
-        $filas = '';
-        foreach ($items as $item) {
-            $filas .= '<tr><td>' . htmlspecialchars($item['nombre']) . '</td>' .
-                '<td style="text-align:center;white-space:nowrap;">x' . (int)$item['cantidad'] . '</td>' .
-                '<td style="text-align:right;white-space:nowrap;">' . formatoPrecio($item['precio'] * $item['cantidad']) . '</td></tr>';
-        }
-        return $filas;
-    }
-
     public function estadoPos() {
         $mesas = [];
         $stmt = $this->mesaModel->leerTodas();
@@ -83,9 +73,8 @@ class PosController {
                     $items = $this->pedidoModel->listarPorMesa($nuevo['mesa_id']);
                     $comanda_nueva = [
                         'mesa_numero' => (int)$numero,
-                        'contenido' => $this->comandaFilas($items),
                         'total' => number_format($this->pedidoModel->totalPorMesa($nuevo['mesa_id']), 2),
-                        'escpos_base64' => $this->generarEscPosComanda($items, $numero),
+                        'pdf_base64' => $this->generarPdfComanda($items, $numero),
                     ];
                 }
             }
@@ -388,55 +377,93 @@ class PosController {
         return base64_encode($out);
     }
 
-    private function generarEscPosComanda($items, $numero) {
-        $out = "\x1B\x40"; // ESC @ inicializar
-
-        $out .= "\x1B\x61\x01"; // centrar
-        $out .= "\x1D\x21\x11"; // fuente doble (ancho x alto)
-        $out .= $this->textoEscPos("EL BUEN GUSTO") . "\x0A";
-        $out .= "\x1D\x21\x00"; // fuente normal
-        $out .= "\x1B\x45\x01";
-        $out .= $this->textoEscPos("COMANDA") . "\x0A";
-        $out .= "\x1B\x45\x00";
-        $out .= $this->textoEscPos("MESA Nº " . (int)$numero) . "\x0A";
-        $out .= $this->textoEscPos(date('d/m/Y H:i')) . "\x0A\x0A";
-
-        $out .= "\x1B\x61\x00"; // izquierda
-        $out .= $this->textoEscPos(str_repeat('-', 32)) . "\x0A";
+    private function generarPdfComanda($items, $numero) {
+        $ancho = 226.77;
+        $margen = 12;
+        $tam_base = 8.5;
 
         $comentario = '';
         $para_llevar = false;
         foreach ($items as $item) {
-            $nombre = $this->padEscPos(mb_strtoupper($item['nombre'], 'UTF-8'), 32);
-            $out .= $this->textoEscPos($nombre) . "\x0A";
-            $out .= $this->textoEscPos("  " . $this->padEscPos("x" . (int)$item['cantidad'], 10) . $this->padEscPosR("€" . number_format((float)$item['precio'] * (int)$item['cantidad'], 2), 20)) . "\x0A";
             $c = trim($item['comentario'] ?? '');
             if ($c !== '' && $comentario === '') $comentario = $c;
             if (!empty($item['para_llevar'])) $para_llevar = true;
         }
 
-        if ($para_llevar) {
-            $out .= $this->textoEscPos(str_repeat('-', 32)) . "\x0A";
-            $out .= "\x1B\x61\x01";
-            $out .= "\x1D\x21\x11";
-            $out .= $this->textoEscPos("PARA LLEVAR") . "\x0A";
-            $out .= "\x1D\x21\x00";
-            $out .= "\x1B\x61\x00";
+        $lineas = [];
+        $lineas[] = ['EL BUEN GUSTO', 11, true, 'center'];
+        $lineas[] = ['COMANDA', 9, true, 'center'];
+        $lineas[] = ['MESA Nº ' . (int)$numero, $tam_base, true, 'center'];
+        $lineas[] = [date('d/m/Y') . '  ' . date('H:i'), $tam_base, false, 'center'];
+        $lineas[] = 'sep';
+        $lineas[] = [$this->padEscPos('Producto', 22) . $this->padEscPos('Cant', 6) . $this->padEscPosR('Importe', 10), $tam_base, true, 'left'];
+        $lineas[] = 'sep';
+        foreach ($items as $it) {
+            $nombre = mb_strtoupper(mb_substr($it['nombre'], 0, 22, 'UTF-8'), 'UTF-8');
+            $cant = 'x' . (int)$it['cantidad'];
+            $importe = '€' . number_format((float)$it['precio'] * (int)$it['cantidad'], 2, ',', '.');
+            $lineas[] = [$nombre, $tam_base, false, 'left'];
+            $lineas[] = [$this->padEscPos($cant, 8) . $this->padEscPosR($importe, 14), $tam_base, false, 'left'];
         }
+        $lineas[] = 'sep';
+        if ($para_llevar) $lineas[] = ['PARA LLEVAR', 10, true, 'center'];
         if ($comentario !== '') {
-            $out .= $this->textoEscPos("NOTA: " . $this->padEscPos($comentario, 30)) . "\x0A";
+            $lineas[] = ['NOTA: ' . $this->padEscPos($comentario, 34), $tam_base, false, 'left'];
+        }
+        $lineas[] = ['Enviada a cocina', $tam_base, false, 'center'];
+
+        $alto = 40;
+        foreach ($lineas as $l) {
+            $alto += ($l === 'sep') ? 7 : 12.5;
+        }
+        $alto += 30;
+
+        $content = '';
+        $y = $alto - 30;
+        foreach ($lineas as $l) {
+            if ($l === 'sep') {
+                $content .= sprintf("%.2f %.2f m %.2f %.2f l S\n", $margen, $y, $ancho - $margen, $y);
+                $y -= 7;
+                continue;
+            }
+            list($texto, $tam, $negrita, $align) = $l;
+            $str = $this->pdfEnc($texto);
+            $sw = strlen($str) * 0.6 * $tam;
+            $x = $margen;
+            if ($align === 'center') $x = ($ancho - $sw) / 2;
+            if ($align === 'right') $x = $ancho - $margen - $sw;
+            $font = $negrita ? 'F2' : 'F1';
+            $y -= 12.5;
+            $content .= sprintf("BT /%s %.1f Tf %.2f %.2f Td (%s) Tj ET\n", $font, $tam, $x, $y, $str);
         }
 
-        $out .= $this->textoEscPos(str_repeat('-', 32)) . "\x0A";
-        $out .= "\x1B\x61\x01"; // centrar
-        $out .= $this->textoEscPos("Enviada a cocina") . "\x0A";
-        $out .= "\x0A\x0A\x0A";
-        $out .= "\x1D\x56\x42"; // corte parcial
+        $media = sprintf("[0 0 %.2f %.2f]", $ancho, $alto);
+        $objects = [
+            1 => "<< /Type /Catalog /Pages 2 0 R >>",
+            2 => "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+            3 => "<< /Type /Page /Parent 2 0 R /MediaBox $media /Contents 4 0 R /Resources << /Font << /F1 5 0 R /F2 6 0 R >> >> >>",
+            4 => "<< /Length " . strlen($content) . " >>\nstream\n$content\nendstream",
+            5 => "<< /Type /Font /Subtype /Type1 /BaseFont /Courier /Encoding /WinAnsiEncoding >>",
+            6 => "<< /Type /Font /Subtype /Type1 /BaseFont /Courier-Bold /Encoding /WinAnsiEncoding >>",
+        ];
 
-        return base64_encode($out);
+        $pdf = "%PDF-1.4\n";
+        $offsets = [];
+        foreach ($objects as $num => $obj) {
+            $offsets[$num] = strlen($pdf);
+            $pdf .= "$num 0 obj\n$obj\nendobj\n";
+        }
+        $xref = strlen($pdf);
+        $pdf .= "xref\n0 " . (count($objects) + 1) . "\n0000000000 65535 f \n";
+        foreach ($offsets as $num => $off) {
+            $pdf .= sprintf("%010d 00000 n \n", $off);
+        }
+        $pdf .= "trailer\n<< /Size " . (count($objects) + 1) . " /Root 1 0 R >>\nstartxref\n$xref\n%%EOF\n";
+
+        return base64_encode($pdf);
     }
 
-    public function comandaEscPos() {
+    public function comandaPdf() {
         header('Content-Type: application/json');
         try {
             $mesa_id = filter_var($_GET['id'] ?? null, FILTER_VALIDATE_INT);
@@ -459,11 +486,11 @@ class PosController {
             echo json_encode([
                 'success' => true,
                 'mesa_numero' => (int)$numero,
-                'escpos_base64' => $this->generarEscPosComanda($items, $numero),
+                'pdf_base64' => $this->generarPdfComanda($items, $numero),
             ]);
         } catch (Throwable $e) {
-            error_log("comandaEscPos: " . $e->getMessage());
-            echo json_encode(['success' => false, 'error' => 'Error interno al generar la comanda ESC/POS.']);
+            error_log("comandaPdf: " . $e->getMessage());
+            echo json_encode(['success' => false, 'error' => 'Error interno al generar la comanda PDF.']);
         }
         exit;
     }
