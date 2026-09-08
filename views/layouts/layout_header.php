@@ -49,7 +49,7 @@ $url_canonica = $base_url . 'index.php' . ($current_action !== 'inicio' ? '?acti
 $url_logo = $base_url . $settings['logo'];
 
 $titulos = [
-    'inicio' => $settings['nombre'] . ' - Panadería y Restaurante Colombiano en Madrid',
+    'inicio' => $settings['nombre'] . ' - Panadería y Restaurante Tradicional en Madrid',
     'listar' => 'Nuestra Carta - ' . $settings['nombre'],
     'ver' => 'Detalle del Producto - ' . $settings['nombre'],
     'login' => 'Acceso Propietario - ' . $settings['nombre'],
@@ -123,6 +123,7 @@ $titulo_pagina = $titulos[$current_action] ?? $settings['nombre'] . ' - Restaura
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="views/public/style.css">
+    <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/3.4.0/model-viewer.min.js"></script>
 </head>
 <body>
 
@@ -131,9 +132,9 @@ $titulo_pagina = $titulos[$current_action] ?? $settings['nombre'] . ' - Restaura
         <a class="navbar-brand d-flex align-items-center text-decoration-none" href="index.php">
             <img src="views/public/img/logoenpng.png" alt="Logo" class="rounded-circle border border-warning me-3" width="50" height="50">
             <div class="lh-1">
-                <span class="text-white fw-bold text-uppercase fs-5">El Buen Gusto</span>
+                <span class="text-white fw-bold text-uppercase fs-5">"nombre de tu local"</span>
                 <br>
-                <span class="text-warning text-uppercase" style="font-size: 0.7rem; letter-spacing: 2px;">Cocina Colombiana</span>
+                <span class="text-warning text-uppercase" style="font-size: 0.7rem; letter-spacing: 2px;">comida tradicional</span>
             </div>
         </a>
         

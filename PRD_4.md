@@ -1,4 +1,4 @@
-# PRD 4: Corrección de Errores, Incongruencias y Código Muerto — El Buen Gusto
+# PRD 4: Corrección de Errores, Incongruencias y Código Muerto — nombre de tu local
 
 **Versión:** 4.0
 **Fecha:** 2026-08-12

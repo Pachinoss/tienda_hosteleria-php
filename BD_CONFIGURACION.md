@@ -1,4 +1,4 @@
-# Configuración de Base de Datos — El Buen Gusto
+# Configuración de Base de Datos — nombre de tu local
 
 Guía completa para crear la base de datos de la aplicación y que funcione correctamente.
 

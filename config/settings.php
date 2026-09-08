@@ -12,10 +12,10 @@
  * ============================================================================
  */
 return [
-    'nombre' => 'El Buen Gusto',
-    'nombre_comercial' => 'Panadería El Buen Gusto Paisa',
-    'eslogan' => 'Cocina Colombiana',
-    'descripcion' => 'Panadería y restaurante colombiano en Carabanchel, Madrid. Tradición, sabor y calidad artesanal desde nuestro origen hasta tu mesa.',
+    'nombre' => 'nombre de tu local',
+    'nombre_comercial' => 'Panadería nombre de tu local Paisa',
+    'eslogan' => 'comida tradicional',
+    'descripcion' => 'Panadería y restaurante en Carabanchel, Madrid. Tradición, sabor y calidad artesanal desde nuestro origen hasta tu mesa.',
     'direccion_calle' => 'Calle del Halcón, 38',
     'ciudad' => 'Madrid',
     'codigo_postal' => '28025',

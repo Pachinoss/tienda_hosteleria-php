@@ -504,7 +504,7 @@ document.addEventListener("DOMContentLoaded", () => {
             if (!ventana) return false;
             ventana.document.write(
                 '<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8">' +
-                '<title>' + escaparImpresion(titulo || 'Ticket - El Buen Gusto') + '</title>' +
+                '<title>' + escaparImpresion(titulo || 'Ticket - nombre de tu local') + '</title>' +
                 '<style>body{margin:0;}object{width:100%;height:100vh;border:none;}</style>' +
                 '</head><body>' +
                 '<object data="data:application/pdf;base64,' + pdfBase64 + '" type="application/pdf" width="100%" height="100%"></object>' +
@@ -537,7 +537,7 @@ document.addEventListener("DOMContentLoaded", () => {
             doc.open();
             doc.write(
                 '<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8">' +
-                '<title>' + escaparImpresion(titulo || 'Comanda - El Buen Gusto') + '</title>' +
+                '<title>' + escaparImpresion(titulo || 'Comanda - nombre de tu local') + '</title>' +
                 '<style>body{margin:0;}object{width:100%;height:100vh;border:none;}</style>' +
                 '</head><body>' +
                 '<object data="data:application/pdf;base64,' + pdfBase64 + '" type="application/pdf" width="100%" height="100%"></object>' +
@@ -575,7 +575,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     .then(r => r.json())
                     .then(data => {
                         if (data && data.success) {
-                            abrirPdfImprimir(data.pdf_base64, 'Comanda Mesa ' + data.mesa_numero + ' - El Buen Gusto');
+                            abrirPdfImprimir(data.pdf_base64, 'Comanda Mesa ' + data.mesa_numero + ' - nombre de tu local');
                         } else {
                             mostrarNotificacionCaja('error', (data && data.error) || 'La mesa no tiene pedido.', false);
                         }
@@ -629,7 +629,7 @@ document.addEventListener("DOMContentLoaded", () => {
                                 const msjExito = accionPendientePos === 'cobrar' ? '¡Pago cobrado con éxito!' : 'Mesa liberada correctamente.';
 
                                 if (accionPendientePos === 'cobrar' && pdfCobrar) {
-                                    setTimeout(() => abrirPdfImprimir(pdfCobrar, 'Ticket - El Buen Gusto'), 250);
+                                    setTimeout(() => abrirPdfImprimir(pdfCobrar, 'Ticket - nombre de tu local'), 250);
                                 }
                                 
                                 const ticketItems = document.getElementById('ticket-items');
@@ -812,7 +812,7 @@ document.addEventListener("DOMContentLoaded", () => {
                         if (ventana) {
                             ventana.document.write(
                                 '<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8">' +
-                                '<title>Fin de Día - El Buen Gusto</title>' +
+                                '<title>Fin de Día - nombre de tu local</title>' +
                                 '<style>body{margin:0;}object{width:100%;height:100vh;border:none;}</style>' +
                                 '</head><body>' +
                                 '<object data="data:application/pdf;base64,' + data.pdf_base64 + '" type="application/pdf" width="100%" height="100%"></object>' +
@@ -968,7 +968,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 ultimoPedidoClienteVisto = ultimoPedidoCliente;
                 reproducirComanda();
                 if (comandaNueva && comandaNueva.pdf_base64) {
-                    imprimirPdfSilencioso(comandaNueva.pdf_base64, 'Comanda Mesa ' + comandaNueva.mesa_numero + ' - El Buen Gusto');
+                    imprimirPdfSilencioso(comandaNueva.pdf_base64, 'Comanda Mesa ' + comandaNueva.mesa_numero + ' - nombre de tu local');
                     mostrarNotificacionCaja('success', 'Comanda de la mesa ' + comandaNueva.mesa_numero + ' enviada a imprimir.', false);
                 }
             }

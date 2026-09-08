@@ -58,6 +58,17 @@ class ProductoController {
                 $this->producto->imagen = $_POST['imagen_url'] ?? '';
             }
 
+            // Nuevo modelo 3D
+            if (!empty($_FILES['modelo_3d']['name'])) {
+                $ruta_3d = procesarModeloSubido($_FILES['modelo_3d']);
+                if ($ruta_3d === false) {
+                    redirigirConError('index.php?action=nuevo', 'Error al procesar el modelo 3D. Formatos: GLB, GLTF. Máx 10MB.');
+                }
+                $this->producto->modelo_3d = $ruta_3d;
+            } else {
+                $this->producto->modelo_3d = null;
+            }
+
             if($this->producto->crear()) {
                 logActividad('CREAR', "Producto: {$_POST['nombre']}");
                 header("Location: index.php?action=listar");
@@ -92,6 +103,21 @@ class ProductoController {
                 $this->producto->imagen = $ruta;
             } else {
                 $this->producto->imagen = $_POST['imagen_actual'] ?? '';
+            }
+
+            // Nuevo modelo 3D
+            if (!empty($_FILES['modelo_3d']['name'])) {
+                $ruta_3d = procesarModeloSubido($_FILES['modelo_3d']);
+                if ($ruta_3d === false) {
+                    redirigirConError("index.php?action=editar&id=$id", 'Error al procesar el modelo 3D. Formatos: GLB, GLTF. Máx 10MB.');
+                }
+                if (!empty($this->producto->modelo_3d)) {
+                    $ruta_antigua_3d = __DIR__ . '/../' . $this->producto->modelo_3d;
+                    if (file_exists($ruta_antigua_3d)) unlink($ruta_antigua_3d);
+                }
+                $this->producto->modelo_3d = $ruta_3d;
+            } else {
+                $this->producto->modelo_3d = $_POST['modelo_actual'] ?? null;
             }
 
             if($this->producto->actualizar()) {

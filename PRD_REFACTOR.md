@@ -1,4 +1,4 @@
-# PRD: Refactorización y Corrección de Seguridad - El Buen Gusto
+# PRD: Refactorización y Corrección de Seguridad - nombre de tu local
 
 **Versión:** 1.0  
 **Fecha:** 2026-07-24  

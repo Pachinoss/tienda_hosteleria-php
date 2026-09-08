@@ -1,9 +1,9 @@
-# PRD V3: UX de Carta Digital, Carrito y SEO — El Buen Gusto
+# PRD V3: UX de Carta Digital, Carrito y SEO — nombre de tu local
 
 **Versión:** 3.0
 **Fecha:** 2026-08-08
 **Estado:** Borrador para análisis
-**Basado en:** Auditoría comparativa El Buen Gusto vs sobreelcielo.last.shop (Last.app) — debilidades 2, 3, 4, 6, 7, 8 y 9
+**Basado en:** Auditoría comparativa nombre de tu local vs sobreelcielo.last.shop (Last.app) — debilidades 2, 3, 4, 6, 7, 8 y 9
 
 ---
 

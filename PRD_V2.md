@@ -1,4 +1,4 @@
-# PRD V2: Mejoras Competitivas — El Buen Gusto vs Last.app
+# PRD V2: Mejoras Competitivas — nombre de tu local vs Last.app
 
 **Versión:** 2.0
 **Fecha:** 2026-07-31

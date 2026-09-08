@@ -15,8 +15,8 @@ require_once 'views/layouts/layout_header.php'; ?>
 
 <div class="portada-infinita position-relative overflow-hidden mt-n4">
     <div class="position-absolute top-0 start-0 w-100 h-100 bg-dark bg-opacity-50 d-flex flex-column justify-content-center align-items-center text-center text-white p-4">
-        <p class="text-warning text-uppercase fw-bold small mb-2" style="letter-spacing: 3px;">Tradición Colombiana en Madrid</p>
-        <h1 class="display-1 fw-bold">El Buen Gusto</h1>
+        <p class="text-warning text-uppercase fw-bold small mb-2" style="letter-spacing: 3px;">comida tradicional en Madrid</p>
+        <h1 class="display-1 fw-bold">nombre de tu local</h1>
         <div class="bg-warning mx-auto my-4" style="width: 80px; height: 4px;"></div>
         <p class="lead fw-light mb-4">Sabores auténticos, recetas heredadas y la pasión por la buena mesa se unen en cada uno de nuestros platos.</p>
         <a href="<?php echo (isset($_SESSION['mesa_cliente']) ? 'index.php?mesa=' . $_SESSION['mesa_cliente'] . '&amp;action=listar' : 'index.php?action=listar'); ?>" class="btn btn-outline-light btn-lg px-5 text-uppercase fw-semibold shadow-lg">
@@ -38,7 +38,7 @@ require_once 'views/layouts/layout_header.php'; ?>
             <h2 class="fw-bold mt-2 mb-4 display-5">Sobre Nosotros</h2>
             <hr class="w-25 text-warning border-3 opacity-100">
             <p class="text-muted fs-5 lh-lg">
-                En <strong class="text-dark">Panadería El Buen Gusto Paisa</strong> no solo cocinamos comida, cocinamos tradición. Desde nuestros orígenes, nos hemos dedicado a rescatar las recetas de la abuela, utilizando ingredientes frescos y técnicas auténticas.
+                En <strong class="text-dark">Panadería "nombre de tu local" </strong> no solo cocinamos comida, cocinamos tradición. Desde nuestros orígenes, nos hemos dedicado a rescatar las recetas de la abuela, utilizando ingredientes frescos y técnicas auténticas.
             </p>
             <p class="text-muted fs-5 lh-lg">
                 Cada plato es una celebración de nuestra cultura, preparado con el cariño y el respeto que merece la verdadera gastronomía paisa, directamente desde Carabanchel para tu paladar.

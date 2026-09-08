@@ -1,4 +1,4 @@
-# PRD Mejoras: Calidad, Robustez y Mantenimiento — El Buen Gusto
+# PRD Mejoras: Calidad, Robustez y Mantenimiento — nombre de tu local
 
 **Versión:** 1.0
 **Fecha:** 2026-08-12
