@@ -71,7 +71,7 @@ $titulo_pagina = $titulos[$current_action] ?? $settings['nombre'] . ' - Restaura
     <meta name="description" content="<?php echo htmlspecialchars($settings['descripcion']); ?>">
     <meta name="robots" content="index, follow">
     <meta name="author" content="<?php echo htmlspecialchars($settings['nombre_comercial']); ?>">
-    <meta name="theme-color" content="#ffc107">
+    <meta name="theme-color" content="#173c32">
     <link rel="canonical" href="<?php echo htmlspecialchars($url_canonica); ?>">
     <link rel="icon" type="image/png" href="views/public/img/logoenpng.png">
 
@@ -123,22 +123,26 @@ $titulo_pagina = $titulos[$current_action] ?? $settings['nombre'] . ' - Restaura
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="views/public/style.css">
+    <link rel="stylesheet" href="views/public/design.css?v=6">
+    <?php if ($current_action === 'ver'): ?>
     <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/3.4.0/model-viewer.min.js"></script>
+    <?php endif; ?>
 </head>
-<body>
+<body class="page-<?php echo htmlspecialchars($current_action); ?>">
+<a class="skip-link" href="#contenido">Saltar al contenido</a>
 
 <nav class="navbar navbar-expand-lg navbar-dark bg-dark border-bottom border-warning border-1 py-3">
     <div class="container">
         <a class="navbar-brand d-flex align-items-center text-decoration-none" href="index.php">
             <img src="views/public/img/logoenpng.png" alt="Logo" class="rounded-circle border border-warning me-3" width="50" height="50">
             <div class="lh-1">
-                <span class="text-white fw-bold text-uppercase fs-5">"nombre de tu local"</span>
+                <span class="text-white fw-bold text-uppercase fs-5"><?php echo htmlspecialchars($settings['nombre']); ?></span>
                 <br>
                 <span class="text-warning text-uppercase" style="font-size: 0.7rem; letter-spacing: 2px;">comida tradicional</span>
             </div>
         </a>
         
-        <button class="navbar-toggler border-warning" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+        <button class="navbar-toggler border-warning" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Abrir navegación">
             <span class="navbar-toggler-icon"></span>
         </button>
 
@@ -156,7 +160,7 @@ $titulo_pagina = $titulos[$current_action] ?? $settings['nombre'] . ' - Restaura
                     <a class="nav-link text-white-50 text-uppercase fw-semibold small <?php echo ($current_action == 'inicio') ? 'active text-white' : ''; ?>" href="<?php echo $mesa_cliente ? 'index.php?mesa=' . $mesa_cliente : 'index.php'; ?>">Inicio</a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link text-white-50 text-uppercase fw-semibold small <?php echo ($current_action == 'listar') ? 'active text-white' : ''; ?>" href="<?php echo $url_base_mesa; ?>listar">Menú</a>
+                    <a class="nav-link text-white-50 text-uppercase fw-semibold small <?php echo ($current_action == 'listar') ? 'active text-white' : ''; ?>" href="<?php echo $url_base_mesa; ?>listar">La carta</a>
                 </li>
                 <li class="nav-item">
                     <a class="nav-link text-white-50 text-uppercase fw-semibold small" href="<?php echo $mesa_cliente ? 'index.php?mesa=' . $mesa_cliente . '#nosotros' : 'index.php#nosotros'; ?>">Nosotros</a>
@@ -170,14 +174,14 @@ $titulo_pagina = $titulos[$current_action] ?? $settings['nombre'] . ' - Restaura
                         <a href="index.php?action=nuevo" class="btn btn-warning btn-sm fw-semibold shadow-sm"><i class="fas fa-plus me-1"></i>Añadir</a>
                     </li>
                     <li class="nav-item">
-                        <a href="index.php?action=generar_qrs" class="nav-link text-white-50 small"><i class="fas fa-qrcode"></i></a>
+                        <a href="index.php?action=generar_qrs" class="nav-link text-white-50 small" aria-label="Gestionar códigos QR"><i class="fas fa-qrcode"></i></a>
                     </li>
                     <li class="nav-item">
                         <a href="index.php?action=logout" class="nav-link text-warning small">Salir</a>
                     </li>
                 <?php else: ?>
                     <li class="nav-item ms-2">
-                        <a href="index.php?action=login" class="btn btn-outline-warning btn-sm text-uppercase fw-semibold small">Acceso</a>
+                        <a href="index.php?action=login" class="btn btn-outline-warning btn-sm text-uppercase fw-semibold small">Gestión</a>
                     </li>
 
                     <?php if($mostrar_carrito): ?>
@@ -204,7 +208,4 @@ if ($error_msg): ?>
     </div>
 <?php endif; ?>
 
-<?php if($mostrar_carrito): ?>
-<div class="container mt-5">
-<?php endif; ?>
-<br>
+<main id="contenido" tabindex="-1" class="<?php echo $current_action === 'inicio' ? 'home-main' : 'container page-content'; ?>">

@@ -1,82 +1,37 @@
-<?php
-/**
- * ============================================================================
- * VISTA INICIO — pagina de inicio (portada + nosotros + contacto)
- * ============================================================================
- * - Portada "infinita": div con imagen de fondo fija (ver .portada-infinita
- *   en style.css), texto de marca y boton "Ver Nuestra Carta" (mantiene la
- *   mesa si el cliente entro por QR, ?mesa=N).
- * - Seccion "nosotros": texto de marca e imagen.
- * - Seccion "contacto": direccion, telefono, email y redes leidos de
- *   config/settings.php (fuente unica), y mapa de Google embebido.
- * ============================================================================
- */
-require_once 'views/layouts/layout_header.php'; ?>
-
-<div class="portada-infinita position-relative overflow-hidden mt-n4">
-    <div class="position-absolute top-0 start-0 w-100 h-100 bg-dark bg-opacity-50 d-flex flex-column justify-content-center align-items-center text-center text-white p-4">
-        <p class="text-warning text-uppercase fw-bold small mb-2" style="letter-spacing: 3px;">comida tradicional en Madrid</p>
-        <h1 class="display-1 fw-bold">nombre de tu local</h1>
-        <div class="bg-warning mx-auto my-4" style="width: 80px; height: 4px;"></div>
-        <p class="lead fw-light mb-4">Sabores auténticos, recetas heredadas y la pasión por la buena mesa se unen en cada uno de nuestros platos.</p>
-        <a href="<?php echo (isset($_SESSION['mesa_cliente']) ? 'index.php?mesa=' . $_SESSION['mesa_cliente'] . '&amp;action=listar' : 'index.php?action=listar'); ?>" class="btn btn-outline-light btn-lg px-5 text-uppercase fw-semibold shadow-lg">
-            Ver Nuestra Carta
-        </a>
-        <a href="#nosotros" class="position-absolute bottom-0 text-white mb-4 text-decoration-none">
-            <i class="fas fa-chevron-down fs-4 opacity-50"></i>
-        </a>
+<?php require_once 'views/layouts/layout_header.php'; ?>
+<section class="home-hero">
+    <div class="hero-copy">
+        <span class="eyebrow">PANADERÍA & RESTAURANTE · MADRID</span>
+        <h1>La buena mesa<br>empieza <em>aquí.</em></h1>
+        <p>Un momento para disfrutar de la cocina colombiana, de los sabores de siempre y de la compañía.</p>
+        <div class="hero-actions">
+            <a href="<?php echo $url_base_mesa; ?>listar" class="btn btn-warning">Explorar la carta <i class="fas fa-arrow-right ms-3" aria-hidden="true"></i></a>
+            <a href="#contacto" class="hero-secondary">Ven a conocernos</a>
+        </div>
+        <div class="hero-location"><i class="fas fa-location-dot" aria-hidden="true"></i> <?php echo htmlspecialchars($settings['direccion_calle'] . ' · ' . $settings['ciudad']); ?></div>
     </div>
+    <div class="hero-photo">
+        <img src="https://images.unsplash.com/photo-1555396273-367ea4eb4db5?q=80&w=1000&auto=format&fit=crop" alt="Ambiente de restaurante" width="1000" height="1100" fetchpriority="high">
+        <div class="hero-caption"><span>SABORES QUE NOS REÚNEN</span><strong>Tradición en cada encuentro.</strong></div>
+    </div>
+</section>
+<div class="home-service-strip">
+    <span><i class="fas fa-utensils" aria-hidden="true"></i> Cocina colombiana</span>
+    <span><i class="fas fa-bread-slice" aria-hidden="true"></i> Panadería y restaurante</span>
+    <span><i class="fas fa-qrcode" aria-hidden="true"></i> Tu carta, siempre a mano</span>
 </div>
-
-<div class="container my-5 py-5">
-    <section id="nosotros" class="row align-items-center mb-5">
-        <div class="col-lg-6 mb-4 mb-lg-0">
-            <img src="https://images.unsplash.com/photo-1555396273-367ea4eb4db5?q=80&w=1000&auto=format&fit=crop" class="img-fluid shadow-lg border border-dark border-4" alt="Cocina">
-        </div>
-        <div class="col-lg-6 ps-lg-5">
-            <span class="text-warning text-uppercase fw-bold small" style="letter-spacing: 2px;">Nuestra Esencia</span>
-            <h2 class="fw-bold mt-2 mb-4 display-5">Sobre Nosotros</h2>
-            <hr class="w-25 text-warning border-3 opacity-100">
-            <p class="text-muted fs-5 lh-lg">
-                En <strong class="text-dark">Panadería "nombre de tu local" </strong> no solo cocinamos comida, cocinamos tradición. Desde nuestros orígenes, nos hemos dedicado a rescatar las recetas de la abuela, utilizando ingredientes frescos y técnicas auténticas.
-            </p>
-            <p class="text-muted fs-5 lh-lg">
-                Cada plato es una celebración de nuestra cultura, preparado con el cariño y el respeto que merece la verdadera gastronomía paisa, directamente desde Carabanchel para tu paladar.
-            </p>
-        </div>
-    </section>
-
-    <section id="contacto" class="row align-items-center">
-        <div class="col-lg-5 mb-4 mb-lg-0 pe-lg-5">
-            <span class="text-warning text-uppercase fw-bold small" style="letter-spacing: 2px;">Ven a Visitarnos</span>
-            <h2 class="fw-bold mt-2 mb-4 display-5">Contáctanos</h2>
-            <ul class="list-unstyled fs-5">
-                <li class="mb-3 d-flex align-items-start text-muted">
-                    <i class="fas fa-map-marker-alt text-warning me-3 mt-1"></i>
-                    <span><?php echo htmlspecialchars($settings['direccion_calle']); ?><br><?php echo htmlspecialchars($settings['ciudad'] . ', ' . $settings['codigo_postal']); ?></span>
-                </li>
-                <li class="mb-3 d-flex align-items-center text-muted">
-                    <i class="fas fa-phone-alt text-warning me-3"></i>
-                    <a href="tel:<?php echo htmlspecialchars(preg_replace('/[^+0-9]/', '', $settings['telefono'])); ?>" class="text-muted text-decoration-none"><?php echo htmlspecialchars($settings['telefono']); ?></a>
-                </li>
-                <li class="mb-3 d-flex align-items-center text-muted">
-                    <i class="fas fa-envelope text-warning me-3"></i>
-                    <a href="mailto:<?php echo htmlspecialchars($settings['email']); ?>" class="text-muted text-decoration-none"><?php echo htmlspecialchars($settings['email']); ?></a>
-                </li>
-                <li class="d-flex align-items-center gap-3 mt-4">
-                    <a href="<?php echo htmlspecialchars($settings['redes']['tiktok']); ?>" target="_blank" class="text-muted fs-4 text-decoration-none"><i class="fab fa-tiktok"></i></a>
-                    <a href="<?php echo htmlspecialchars($settings['redes']['instagram']); ?>" target="_blank" class="text-muted fs-4 text-decoration-none"><i class="fab fa-instagram"></i></a>
-                </li>
-            </ul>
-        </div>
-        <div class="col-lg-7">
-            <div class="shadow-lg border border-dark border-4 overflow-hidden">
-                <iframe 
-                    src="https://maps.google.com/maps?q=Calle+del+Halcon+38,+Carabanchel,+28025+Madrid&t=&z=16&ie=UTF8&iwloc=&output=embed" 
-                    width="100%" height="400px" style="border:0;" allowfullscreen="" loading="lazy">
-                </iframe>
-            </div>
-        </div>
-    </section>
-</div>
+<section id="nosotros" class="container story-section">
+    <div><span class="eyebrow">NUESTRA ESENCIA</span><h2>El sabor de nuestras raíces.<br>Tu sitio en Madrid.</h2></div>
+    <div class="story-copy"><p>En <?php echo htmlspecialchars($settings['nombre']); ?>, la cocina colombiana es el punto de encuentro. Una mesa para compartir, conversar y volver a los sabores de siempre.</p><p>Descubre los platos, desayunos y propuestas de panadería en nuestra carta. Si ya estás en el local, escanea el código QR de tu mesa para preparar tu pedido.</p><a href="<?php echo $url_base_mesa; ?>listar" class="text-link">Descubre la carta <span aria-hidden="true">↗</span></a></div>
+</section>
+<section id="contacto" class="container visit-section">
+    <div class="visit-details"><span class="eyebrow">TE ESPERAMOS</span><h2>Nos vemos<br>en la mesa.</h2>
+        <address><?php echo htmlspecialchars($settings['direccion_completa']); ?></address>
+        <a class="contact-phone" href="tel:<?php echo htmlspecialchars(preg_replace('/[^+0-9]/', '', $settings['telefono'])); ?>"><?php echo htmlspecialchars($settings['telefono']); ?></a>
+        <a class="contact-email" href="mailto:<?php echo htmlspecialchars($settings['email']); ?>"><?php echo htmlspecialchars($settings['email']); ?></a>
+        <dl class="opening-hours"><div><dt>Lunes a viernes</dt><dd><?php echo htmlspecialchars($settings['horarios']['lun_vie']); ?></dd></div><div><dt>Sábado</dt><dd><?php echo htmlspecialchars($settings['horarios']['sab']); ?></dd></div><div><dt>Domingo</dt><dd><?php echo htmlspecialchars($settings['horarios']['dom']); ?></dd></div></dl>
+        <a class="btn btn-dark" href="https://www.google.com/maps/search/?api=1&amp;query=<?php echo rawurlencode($settings['direccion_completa']); ?>" target="_blank" rel="noopener noreferrer">Cómo llegar <i class="fas fa-arrow-up-right-from-square ms-2" aria-hidden="true"></i></a>
+    </div>
+    <div class="visit-map"><iframe title="Ubicación del restaurante" src="https://maps.google.com/maps?q=<?php echo rawurlencode($settings['direccion_completa']); ?>&amp;z=16&amp;output=embed" width="100%" height="540" style="border:0" loading="lazy" allowfullscreen></iframe></div>
+</section>
 <?php require_once 'views/layouts/layout_footer.php'; ?>

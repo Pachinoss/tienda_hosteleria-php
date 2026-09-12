@@ -73,7 +73,7 @@ class PosController {
                     $items = $this->pedidoModel->listarPorMesa($nuevo['mesa_id']);
                     $comanda_nueva = [
                         'mesa_numero' => (int)$numero,
-                        'total' => number_format($this->pedidoModel->totalPorMesa($nuevo['mesa_id']), 2),
+                        'total' => number_format($this->pedidoModel->totalPorMesa($nuevo['mesa_id']), 2, '.', ''),
                         'pdf_base64' => $this->generarPdfComanda($items, $numero),
                     ];
                 }
@@ -86,7 +86,7 @@ class PosController {
         if ($mesa_id) {
             $items = $this->pedidoModel->listarPorMesa($mesa_id);
             $ticket_html = !empty($items) ? $this->ticketHtml($mesa_id) : null;
-            $total_mesa = number_format($this->pedidoModel->totalPorMesa($mesa_id), 2);
+            $total_mesa = number_format($this->pedidoModel->totalPorMesa($mesa_id), 2, '.', '');
         }
 
         header('Content-Type: application/json');
@@ -114,7 +114,7 @@ class PosController {
         $total_mesa = $this->pedidoModel->totalPorMesa($mesa_id);
 
         header('Content-Type: application/json');
-        echo json_encode(['success' => true, 'ticket_html' => $ticket_html, 'total_mesa' => number_format($total_mesa, 2)]);
+        echo json_encode(['success' => true, 'ticket_html' => $ticket_html, 'total_mesa' => number_format($total_mesa, 2, '.', '')]);
         exit;
     }
 
@@ -183,7 +183,7 @@ class PosController {
         $ticket_html = $this->ticketHtml($mesa_id);
 
         header('Content-Type: application/json');
-        echo json_encode(['ticket_html' => $ticket_html, 'total_mesa' => number_format($total_mesa, 2)]);
+        echo json_encode(['ticket_html' => $ticket_html, 'total_mesa' => number_format($total_mesa, 2, '.', '')]);
         exit;
     }
 
@@ -212,7 +212,7 @@ class PosController {
             $ticket_html = $this->ticketHtml($mesa_id);
         }
 
-        echo json_encode(['ticket_html' => $ticket_html, 'total_mesa' => number_format($total_mesa, 2)]);
+        echo json_encode(['ticket_html' => $ticket_html, 'total_mesa' => number_format($total_mesa, 2, '.', '')]);
         exit;
     }
 
@@ -243,7 +243,7 @@ class PosController {
             echo json_encode([
                 'success' => true,
                 'fecha' => $fecha,
-                'total' => number_format($total, 2),
+                'total' => number_format($total, 2, '.', ''),
                 'items' => $items,
                 'pdf_base64' => $pdf_base64,
                 'pdf_error' => $pdf_error,

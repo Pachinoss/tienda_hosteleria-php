@@ -31,3 +31,7 @@ desktop.ini
 # Node / Assets compilados (si aplica)
 node_modules/
 dist/
+
+# Esquema y fixtures versionados (sin datos reales)
+!database/schema_v6_baseline.sql
+!database/fixtures_v6.sql

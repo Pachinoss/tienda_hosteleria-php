@@ -189,7 +189,7 @@ class CarritoController {
                 'imagen_url' => obtenerUrlImagen($item['imagen'] ?? ''),
             ];
         }
-        return ['count' => $count, 'total' => number_format($total, 2), 'cantidades' => $cantidades, 'lista' => $lista];
+        return ['count' => $count, 'total' => number_format($total, 2, '.', ''), 'cantidades' => $cantidades, 'lista' => $lista];
     }
 
     private function respuestaCarrito() {
@@ -294,7 +294,7 @@ class CarritoController {
             $this->mesaModel->cambiarEstado($mesa_id, 'ocupada');
             $this->mesaModel->actualizarTotal($mesa_id, $total);
 
-            echo json_encode(['success' => true, 'mesa' => $mesa_numero, 'total' => number_format($total, 2)]);
+            echo json_encode(['success' => true, 'mesa' => $mesa_numero, 'total' => number_format($total, 2, '.', '')]);
         } catch (Throwable $e) {
             error_log("confirmarPedido: " . $e->getMessage());
             echo json_encode(['success' => false, 'error' => 'No se pudo guardar el pedido, inténtalo de nuevo.']);

@@ -17,10 +17,8 @@
  $current_action = isset($_GET['action']) ? $_GET['action'] : 'inicio';
  $mostrar_footer_container = !in_array($current_action, ['inicio', 'login', 'logout']);
  $settings = require __DIR__ . '/../../config/settings.php';
-if ($mostrar_footer_container): ?>
-</div> 
-<?php endif; ?>
-<br>
+?>
+</main>
 <footer class="bg-dark text-white-50 pt-5 pb-2 small">
     <div class="container">
         <div class="row g-4">
@@ -31,8 +29,8 @@ if ($mostrar_footer_container): ?>
                     Panadería y restaurante colombiano en el corazón de Madrid. Tradición, sabor y calidad artesanal desde nuestro origen hasta tu mesa.
                 </p>
                 <div class="d-flex gap-3 mt-3 fs-4">
-                    <a href="<?php echo htmlspecialchars($settings['redes']['tiktok']); ?>" target="_blank" aria-label="TikTok de <?php echo htmlspecialchars($settings['nombre']); ?>" class="text-warning text-decoration-none me-3"><i class="fab fa-tiktok"></i></a>
-                    <a href="<?php echo htmlspecialchars($settings['redes']['instagram']); ?>" target="_blank" aria-label="Instagram de <?php echo htmlspecialchars($settings['nombre']); ?>" class="text-warning text-decoration-none me-3"><i class="fab fa-instagram"></i></a>
+                    <a href="<?php echo htmlspecialchars($settings['redes']['tiktok']); ?>" target="_blank" rel="noopener noreferrer" aria-label="TikTok de <?php echo htmlspecialchars($settings['nombre']); ?>" class="text-warning text-decoration-none me-3"><i class="fab fa-tiktok"></i></a>
+                    <a href="<?php echo htmlspecialchars($settings['redes']['instagram']); ?>" target="_blank" rel="noopener noreferrer" aria-label="Instagram de <?php echo htmlspecialchars($settings['nombre']); ?>" class="text-warning text-decoration-none me-3"><i class="fab fa-instagram"></i></a>
                 </div>
             </div>
 
@@ -64,7 +62,7 @@ if ($mostrar_footer_container): ?>
         
         <hr class="border-secondary mt-4 mb-3">
         <div class="text-center">
-            <p class="mb-0">&copy; <?= date('Y') ?> <?php echo htmlspecialchars($settings['nombre_comercial']); ?> S.L. Todos los derechos reservados.</p>
+            <p class="mb-0">&copy; <?= date('Y') ?> <?php echo htmlspecialchars($settings['nombre_comercial']); ?>. Todos los derechos reservados.</p>
         </div>
     </div>
 </footer>
@@ -75,21 +73,21 @@ if ($mostrar_footer_container): ?>
         <div class="modal-content border-warning shadow-lg">
             <div class="modal-header bg-dark text-white border-bottom border-warning">
                 <h5 class="modal-title" id="modalSoporteLabel"><i class="fas fa-headset text-warning me-2"></i> Enviar Mensaje a Soporte</h5>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
             </div>
             <div class="modal-body text-dark p-4">
                 <form id="form-soporte">
                     <div class="mb-3">
                         <label for="name" class="form-label fw-bold">Tu Nombre</label>
-                        <input type="text" class="form-control" name="name" required placeholder="Ej. Juan Pérez">
+                        <input type="text" class="form-control" id="name" name="name" autocomplete="name" required placeholder="Ej. Juan Pérez">
                     </div>
                     <div class="mb-3">
                         <label for="email" class="form-label fw-bold">Tu Correo Electrónico</label>
-                        <input type="email" class="form-control" name="email" required placeholder="ejemplo@correo.com">
+                        <input type="email" class="form-control" id="email" name="email" autocomplete="email" required placeholder="ejemplo@correo.com">
                     </div>
                     <div class="mb-4">
                         <label for="message" class="form-label fw-bold">Mensaje</label>
-                        <textarea class="form-control" name="message" rows="4" required placeholder="¿En qué te podemos ayudar?"></textarea>
+                        <textarea class="form-control" id="message" name="message" rows="4" required placeholder="¿En qué te podemos ayudar?"></textarea>
                     </div>
                     <div class="d-flex justify-content-end gap-2">
                         <button type="button" class="btn btn-secondary fw-semibold" data-bs-dismiss="modal">Cancelar</button>
@@ -134,7 +132,7 @@ if ($mostrar_footer_container): ?>
 </div>
 
 <div class="carrito-drawer-backdrop" id="carrito-drawer-backdrop"></div>
-<aside class="carrito-drawer" id="carrito-drawer" aria-hidden="true" aria-label="Carrito de compras">
+<aside class="carrito-drawer" id="carrito-drawer" aria-hidden="true" aria-label="Mi pedido" role="dialog" aria-modal="true" inert>
     <div class="carrito-drawer-header">
         <h5 class="mb-0"><i class="fas fa-shopping-bag me-2"></i> Mi Pedido</h5>
         <button type="button" class="btn-close btn-close-white" id="carrito-drawer-cerrar" aria-label="Cerrar carrito"></button>
@@ -146,6 +144,7 @@ if ($mostrar_footer_container): ?>
         </div>
     </div>
     <div class="carrito-drawer-footer">
+        <p class="order-context"><?php echo $mesa_cliente ? 'Pedido para la mesa ' . (int)$mesa_cliente : 'Para enviar tu pedido, escanea el QR de tu mesa.'; ?></p>
         <div class="mb-3">
             <label for="pedido-comentario-drawer" class="form-label small fw-bold text-dark mb-1">
                 <i class="fas fa-comment-dots text-warning me-1"></i> Comentario para el personal
@@ -168,7 +167,7 @@ if ($mostrar_footer_container): ?>
         </div>
         <div class="d-flex justify-content-between align-items-center mb-2">
             <span class="text-dark fw-bold">Total</span>
-            <strong class="fs-5 text-warning" id="carrito-drawer-total">€0.00</strong>
+            <strong class="fs-5 text-warning" id="carrito-drawer-total" aria-live="polite">0,00 €</strong>
         </div>
         <button type="button" id="carrito-drawer-ver" class="btn btn-warning w-100 fw-bold text-uppercase shadow-sm">
             <i class="fas fa-credit-card me-1"></i> Confirmar Pedido
@@ -177,7 +176,7 @@ if ($mostrar_footer_container): ?>
 </aside>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-<script src="views/public/main.js"></script>
+<script src="views/public/main.js?v=6"></script>
 
 </body>
 </html>

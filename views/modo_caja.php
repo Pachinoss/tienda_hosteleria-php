@@ -33,8 +33,13 @@ $productoModel = $controller->getProducto();
 $stmt = $productoModel->leerTodos();
 $db_mesas = (new Database())->getConnection();
 $stmtMesas = (new MesaModel($db_mesas))->leerTodas();
+$mesas_caja = $stmtMesas->fetchAll(PDO::FETCH_ASSOC);
 $pedidoModel = new PedidoModel($db_mesas);
 $mesa_activa_id = $_SESSION['mesa_id'] ?? null;
+$mesa_activa_numero = null;
+foreach ($mesas_caja as $mesa_caja) {
+    if ((string)$mesa_caja['id'] === (string)$mesa_activa_id) $mesa_activa_numero = (int)$mesa_caja['numero'];
+}
 $pedidos_mesa_activa = $mesa_activa_id ? $pedidoModel->listarPorMesa($mesa_activa_id) : [];
 $total_inicio = $mesa_activa_id ? $pedidoModel->totalPorMesa($mesa_activa_id) : 0;
 ?>
@@ -47,8 +52,9 @@ $total_inicio = $mesa_activa_id ? $pedidoModel->totalPorMesa($mesa_activa_id) : 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="views/public/style.css">
+    <link rel="stylesheet" href="views/public/design.css?v=6">
 </head>
-<body>
+<body class="page-modo_caja">
 
     <div class="top-bar">
         <div class="d-flex align-items-center gap-3">
@@ -59,7 +65,7 @@ $total_inicio = $mesa_activa_id ? $pedidoModel->totalPorMesa($mesa_activa_id) : 
             <button type="button" class="btn btn-outline-warning btn-sm" data-bs-toggle="modal" data-bs-target="#modalAjustes">
                 <i class="fas fa-cog me-1"></i> Ajustes
             </button>
-            <a href="index.php" class="btn btn-outline-danger btn-sm"><i class="fas fa-sign-out-alt me-1"></i> Salir</a>
+            <a href="index.php" class="btn btn-outline-light btn-sm"><i class="fas fa-sign-out-alt me-1"></i> Volver a la web</a>
         </div>
     </div>
 
@@ -88,16 +94,7 @@ $total_inicio = $mesa_activa_id ? $pedidoModel->totalPorMesa($mesa_activa_id) : 
                             <p class="nombre card-title"><?php echo htmlspecialchars($row['nombre']); ?></p>
                             <div class="precio"><?php echo formatoPrecio($row['precio']); ?></div>
                             <button type="button" data-id="<?php echo $row['id']; ?>" class="btn w-80 btn-add-caja">
-                                <svg width="54px" height="54px" viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg" fill="#ffffff">
-                                        <g id="SVGRepo_bgCarrier" stroke-width="0"/>
-                                        <g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"/>
-                                        <g id="SVGRepo_iconCarrier">
-                                                <defs>
-                                                        <style> .cls-1 { fill: #198755; fill-rule: evenodd; } </style>
-                                                </defs>
-                                                <path class="cls-1" d="M1080,270a30,30,0,1,1,30-30A30,30,0,0,1,1080,270Zm14-34h-10V226a4,4,0,0,0-8,0v10h-10a4,4,0,0,0,0,8h10v10a4,4,0,0,0,8,0V244h10A4,4,0,0,0,1094,236Z" id="add" transform="translate(-1050 -210)"/>
-                                        </g>
-                                </svg>
+                                <i class="fas fa-plus me-1" aria-hidden="true"></i> Añadir
                             </button>
                         </div>
                     </div>
@@ -107,7 +104,7 @@ $total_inicio = $mesa_activa_id ? $pedidoModel->totalPorMesa($mesa_activa_id) : 
 
         <div class="col-calculadora">
             <div class="ticket-header">
-                <i class="fas fa-receipt me-1"></i> MESA <?php echo $mesa_activa_id ? 'Nº ' . $mesa_activa_id : '(Selecciona una)' ?>
+                <i class="fas fa-receipt me-1"></i> MESA <?php echo $mesa_activa_numero ? 'Nº ' . $mesa_activa_numero : '(Selecciona una)' ?>
             </div>
             <div class="ticket-body">
                 <table class="table table-sm mb-0">
@@ -179,8 +176,8 @@ $total_inicio = $mesa_activa_id ? $pedidoModel->totalPorMesa($mesa_activa_id) : 
 
         <div class="col-mesas">
             <h6 class="text-uppercase text-warning text-center mb-3" style="letter-spacing:2px; font-size:0.8rem;"><i class="fas fa-chair me-1"></i> Mesas</h6>
-            <?php while ($mesa = $stmtMesas->fetch(PDO::FETCH_ASSOC)): ?>
-                <div class="mesa-card <?php echo htmlspecialchars($mesa['estado']); ?> <?php echo ($mesa['id'] == $mesa_activa_id) ? 'seleccionada' : ''; ?>" data-id="<?php echo htmlspecialchars($mesa['id']); ?>">
+            <?php foreach ($mesas_caja as $mesa): ?>
+                <div role="button" tabindex="0" class="mesa-card <?php echo htmlspecialchars($mesa['estado']); ?> <?php echo ($mesa['id'] == $mesa_activa_id) ? 'seleccionada' : ''; ?>" data-numero="<?php echo (int)$mesa['numero']; ?>" data-id="<?php echo htmlspecialchars($mesa['id']); ?>">
                     <p class="mesa-numero">Mesa <?php echo htmlspecialchars($mesa['numero']); ?></p>
                     <p class="mesa-estado text-<?php echo $mesa['estado'] == 'libre' ? 'success' : 'danger'; ?>">
                         <?php echo htmlspecialchars(ucfirst($mesa['estado'])); ?>
@@ -189,7 +186,7 @@ $total_inicio = $mesa_activa_id ? $pedidoModel->totalPorMesa($mesa_activa_id) : 
                         <p class="mesa-total"><?php echo formatoPrecio($mesa['pedido_total']); ?></p>
                     <?php endif; ?>
                 </div>
-            <?php endwhile; ?>
+            <?php endforeach; ?>
         </div>
     </div>
 
@@ -275,6 +272,6 @@ $total_inicio = $mesa_activa_id ? $pedidoModel->totalPorMesa($mesa_activa_id) : 
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="views/public/main.js"></script>
+    <script src="views/public/main.js?v=6"></script>
 </body>
 </html>

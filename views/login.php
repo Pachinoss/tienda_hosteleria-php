@@ -10,26 +10,27 @@
  * ============================================================================
  */
 require_once 'views/layouts/layout_header.php'; ?>
-<div class="row justify-content-center mt-5">
-    <div class="col-md-5">
+<div class="row justify-content-center login-shell">
+    <div class="col-md-7 col-lg-5">
         <div class="card shadow border-0">
             <div class="card-header bg-dark text-white text-center">
-                <h4 class="mb-0">Acceso Propietario</h4>
+                <h4 class="mb-0">Tu espacio de gestión</h4>
             </div>
             <div class="card-body p-4">
                 <?php if(isset($error_login)): ?>
-                    <div class="alert alert-danger"><?= $error_login ?></div>
+                    <div class="alert alert-danger"><?= htmlspecialchars($error_login) ?></div>
                 <?php endif; ?>
                 
-                <form action="index.php?action=login" method="POST" autocomplete="off">
+                <p class="text-muted mb-4">Accede para gestionar la carta, las mesas y la caja.</p>
+                <form action="index.php?action=login" method="POST" autocomplete="on">
                     <input type="hidden" name="_token" value="<?php echo generarTokenCsrf(); ?>">
                     <div class="mb-3">
-                        <label class="form-label">Usuario</label>
-                        <input type="text" name="usuario" class="form-control" required autofocus autocomplete="off">
+                        <label for="usuario" class="form-label">Usuario</label>
+                        <input type="text" id="usuario" name="usuario" class="form-control" required autocomplete="username">
                     </div>
                     <div class="mb-4">
-                        <label class="form-label">Contraseña</label>
-                        <input type="password" name="password" class="form-control" required autocomplete="new-password">
+                        <label for="password" class="form-label">Contraseña</label>
+                        <input type="password" id="password" name="password" class="form-control" required autocomplete="current-password">
                     </div>
                     <button type="submit" name="btn_login" class="btn btn-warning w-100">Iniciar Sesión</button>
                 </form>

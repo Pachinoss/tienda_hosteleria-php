@@ -16,8 +16,8 @@ require_once 'views/layouts/layout_header.php'; ?>
             <input type="hidden" name="_token" value="<?php echo generarTokenCsrf(); ?>">
             <input type="hidden" name="imagen_actual" value="<?php echo htmlspecialchars($this->producto->imagen); ?>">
             <div class="mb-3">
-                <label class="form-label fw-bold">Categoría</label>
-                <select name="categoria" class="form-select" required>
+                <label for="producto-categoria" class="form-label fw-bold">Categoría</label>
+                <select id="producto-categoria" name="categoria" class="form-select" required>
                     <option value="platos_principales" <?php echo ($this->producto->categoria == 'platos_principales') ? 'selected' : ''; ?>>Platos Principales</option>
                     <option value="desayunos" <?php echo ($this->producto->categoria == 'desayunos') ? 'selected' : ''; ?>>Desayunos</option>
                     <option value="refrescos" <?php echo ($this->producto->categoria == 'refrescos') ? 'selected' : ''; ?>>Refrescos</option>
@@ -31,8 +31,8 @@ require_once 'views/layouts/layout_header.php'; ?>
                 <input type="text" name="nombre" class="form-control" value="<?php echo htmlspecialchars($this->producto->nombre); ?>" required>
             </div>
             <div class="mb-3">
-                <label class="form-label fw-bold">Descripción</label>
-                <textarea name="descripcion" class="form-control" rows="3" required><?php echo htmlspecialchars($this->producto->descripcion); ?></textarea>
+                <label for="producto-descripcion" class="form-label fw-bold">Descripción</label>
+                <textarea id="producto-descripcion" name="descripcion" class="form-control" rows="3" required><?php echo htmlspecialchars($this->producto->descripcion); ?></textarea>
             </div>
             <div class="mb-3">
                 <label class="form-label fw-bold">Precio (€)</label>

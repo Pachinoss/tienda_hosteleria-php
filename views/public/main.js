@@ -32,7 +32,12 @@ document.addEventListener("DOMContentLoaded", () => {
     const floatBadge = document.getElementById('cart-count-badge-flotante');
     const finalBadge = document.getElementById('cart-count-badge-final');
 
-    const fmtPrecio = (n) => Number(n).toFixed(2).replace('.', ',') + ' €';
+    const formatoEuros = new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR', minimumFractionDigits: 2 });
+    const fmtPrecio = (n) => formatoEuros.format(Number(n));
+    const numeroMesaVisible = id => {
+        const tarjeta = Array.from(document.querySelectorAll('.mesa-card')).find(el => String(el.dataset.id) === String(id));
+        return Number(tarjeta?.dataset.numero || id);
+    };
 
     const syncBadges = (count) => {
         if (count > 0) {
@@ -154,19 +159,25 @@ document.addEventListener("DOMContentLoaded", () => {
             .catch(() => {});
     }
 
+    let focoAntesDelCarrito = null;
     function abrirCarritoDrawer() {
         if (!drawer) return;
+        focoAntesDelCarrito = document.activeElement;
+        drawer.inert = false;
         drawerAbierto = true;
         drawer.classList.add('abierto');
         drawer.setAttribute('aria-hidden', 'false');
         if (drawerBackdrop) drawerBackdrop.classList.add('abierto');
         document.body.style.overflow = 'hidden';
         renderDrawer();
+        document.getElementById('carrito-drawer-cerrar')?.focus();
     }
 
     function cerrarCarritoDrawer() {
         if (!drawer) return;
         drawerAbierto = false;
+        drawer.inert = true;
+        focoAntesDelCarrito?.focus();
         drawer.classList.remove('abierto');
         drawer.setAttribute('aria-hidden', 'true');
         if (drawerBackdrop) drawerBackdrop.classList.remove('abierto');
@@ -187,6 +198,12 @@ document.addEventListener("DOMContentLoaded", () => {
         if (btnCerrarDrawer) btnCerrarDrawer.addEventListener('click', cerrarCarritoDrawer);
         document.addEventListener('keydown', (e) => {
             if (e.key === 'Escape' && drawerAbierto) cerrarCarritoDrawer();
+            if (e.key === 'Tab' && drawerAbierto && !document.querySelector('.modal.show')) {
+                const elementos = Array.from(drawer.querySelectorAll('button, a[href], input, textarea, select')).filter(el => !el.disabled && el.getClientRects().length);
+                const primero = elementos[0], ultimo = elementos[elementos.length - 1];
+                if (e.shiftKey && document.activeElement === primero) { e.preventDefault(); ultimo?.focus(); }
+                if (!e.shiftKey && document.activeElement === ultimo) { e.preventDefault(); primero?.focus(); }
+            }
         });
     }
 
@@ -249,11 +266,12 @@ document.addEventListener("DOMContentLoaded", () => {
     const buscadorCarta = document.getElementById('buscador-carta');
     if (buscadorCarta) {
         buscadorCarta.addEventListener('input', () => {
-            const q = buscadorCarta.value.trim().toLowerCase();
+            const normalizar = texto => texto.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+            const q = normalizar(buscadorCarta.value.trim());
             const enBusqueda = q.length > 0;
             document.body.classList.toggle('modo-busqueda', enBusqueda);
             document.querySelectorAll('.item-catalogo').forEach(item => {
-                const texto = (item.getAttribute('data-buscar') || '').toLowerCase();
+                const texto = normalizar(item.getAttribute('data-buscar') || '');
                 item.style.display = (!enBusqueda || texto.includes(q)) ? '' : 'none';
             });
             document.querySelectorAll('.seccion-categoria').forEach(sec => {
@@ -261,8 +279,13 @@ document.addEventListener("DOMContentLoaded", () => {
                 const visibles = Array.from(sec.querySelectorAll('.item-catalogo')).some(i => i.style.display !== 'none');
                 sec.style.display = visibles ? '' : 'none';
             });
+            const vacio = document.getElementById('sin-resultados');
+            if (vacio) vacio.hidden = !enBusqueda || Array.from(document.querySelectorAll('.item-catalogo')).some(item => item.style.display !== 'none');
         });
     }
+
+    document.getElementById('limpiar-busqueda')?.addEventListener('click', () => { buscadorCarta.value = ''; buscadorCarta.dispatchEvent(new Event('input')); buscadorCarta.focus(); });
+    document.querySelectorAll('.mesa-card[role="button"]').forEach(mesa => mesa.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); mesa.click(); } }));
 
     const seccionesCarta = document.querySelectorAll('.seccion-categoria');
     const botonesCategoria = document.querySelectorAll('.cat-scroll');
@@ -452,7 +475,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
                                 const ticketHeader = document.querySelector('.ticket-header');
                                 if (ticketHeader) {
-                                    ticketHeader.innerHTML = `<i class="fas fa-receipt me-1"></i> MESA Nº ${mesaId}`;
+                                    ticketHeader.innerHTML = `<i class="fas fa-receipt me-1"></i> MESA Nº ${numeroMesaVisible(mesaId)}`;
                                 }
 
                                 const ticketItems = document.getElementById('ticket-items');
@@ -873,8 +896,8 @@ document.addEventListener("DOMContentLoaded", () => {
         function aplicarTicket(ticketHtml, totalMesa, mesaActiva) {
             if (mesaActiva) {
                 const ticketHeader = document.querySelector('.ticket-header');
-                if (ticketHeader && !ticketHeader.textContent.includes(mesaActiva)) {
-                    ticketHeader.innerHTML = `<i class="fas fa-receipt me-1"></i> MESA Nº ${mesaActiva}`;
+                if (ticketHeader && !ticketHeader.textContent.includes(String(numeroMesaVisible(mesaActiva)))) {
+                    ticketHeader.innerHTML = `<i class="fas fa-receipt me-1"></i> MESA Nº ${numeroMesaVisible(mesaActiva)}`;
                 }
             }
             if (ticketHtml !== null && ticketHtml !== undefined) {

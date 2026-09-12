@@ -16,8 +16,8 @@ require_once 'views/layouts/layout_header.php'; ?>
         <form action="index.php?action=nuevo" method="POST" enctype="multipart/form-data" class="bg-white p-4 shadow rounded">
             <input type="hidden" name="_token" value="<?php echo generarTokenCsrf(); ?>">
             <div class="mb-3">
-                <label class="form-label fw-bold">Categoría</label>
-                <select name="categoria" class="form-select" required>
+                <label for="producto-categoria" class="form-label fw-bold">Categoría</label>
+                <select id="producto-categoria" name="categoria" class="form-select" required>
                     <option value="platos_principales">Platos Principales</option>
                     <option value="desayunos">Desayunos</option>
                     <option value="refrescos">Refrescos</option>
@@ -31,8 +31,8 @@ require_once 'views/layouts/layout_header.php'; ?>
                 <input type="text" name="nombre" class="form-control" required>
             </div>
             <div class="mb-3">
-                <label class="form-label fw-bold">Descripción</label>
-                <textarea name="descripcion" class="form-control" rows="3" required></textarea>
+                <label for="producto-descripcion" class="form-label fw-bold">Descripción</label>
+                <textarea id="producto-descripcion" name="descripcion" class="form-control" rows="3" required></textarea>
             </div>
             <div class="mb-3">
                 <label class="form-label fw-bold">Precio (€)</label>

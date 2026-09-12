@@ -48,10 +48,11 @@ foreach ($productos_por_cat as $cat => $rows) {
         </a>
     </div>
 <?php else: ?>
-    <div class="text-center mb-4 mt-3">
-        <span class="text-warning text-uppercase fw-bold small" style="letter-spacing: 3px;">Descubre nuestros platos</span>
-        <h2 class="fw-bold display-5 text-dark mt-2">Nuestra Carta</h2>
-        <hr class="mx-auto w-25 text-warning border-3 opacity-100">
+    <div class="catalog-heading">
+        <span class="text-warning text-uppercase fw-bold small" style="letter-spacing: 3px;">COCINA COLOMBIANA · HECHA PARA DISFRUTAR</span>
+        <h2 class="fw-bold display-5 text-dark mt-2">Algo rico te espera.</h2>
+        <p class="catalog-intro">Explora la carta y prepara tu pedido a tu ritmo.</p>
+        <p class="table-context"><?php echo $mesa_cliente ? '<i class="fas fa-chair" aria-hidden="true"></i> Mesa ' . (int)$mesa_cliente . ' · Tu pedido se comparte con esta mesa' : '¿Estás en el local? Escanea el QR de tu mesa para enviar tu pedido.'; ?></p>
 
         <button type="button" id="btn-ver-pedido-flotante" class="btn btn-warning shadow fw-semibold btn-flotante-pedido oculto">
             <i class="fas fa-shopping-bag me-2"></i> <span class="btn-flotante-texto">Ver mi Pedido</span>
@@ -63,7 +64,7 @@ foreach ($productos_por_cat as $cat => $rows) {
 
 <div class="barra-categorias-sticky" id="barra-categorias">
     <div class="mb-2">
-        <input type="search" id="buscador-carta" class="form-control" placeholder="🔍 Buscar platos..." aria-label="Buscar platos">
+        <input type="search" id="buscador-carta" class="form-control" placeholder="Busca un plato, un ingrediente…" aria-label="Buscar platos">
     </div>
     <div class="d-flex gap-2 overflow-auto pb-1 categorias-scroll">
         <button type="button" class="btn btn-dark fw-semibold cat-scroll active" data-target="inicio-catalogo">🍽️ Todos</button>
@@ -73,13 +74,15 @@ foreach ($productos_por_cat as $cat => $rows) {
     </div>
 </div>
 
+<div id="sin-resultados" class="empty-state" hidden role="status"><i class="fas fa-magnifying-glass" aria-hidden="true"></i><h2>No encontramos ese plato</h2><p>Prueba con otro nombre o vuelve a ver la carta completa.</p><button type="button" class="btn btn-dark" id="limpiar-busqueda">Ver toda la carta</button></div>
+<?php if (empty($productos_por_cat)): ?><div class="empty-state"><h2>La carta estará disponible pronto</h2><p>Consulta al personal para conocer los platos disponibles.</p></div><?php endif; ?>
 <div id="contenedor-catalogo">
     <?php foreach ($productos_por_cat as $cat => $rows): ?>
         <section class="seccion-categoria mb-4" id="seccion-<?php echo htmlspecialchars($cat); ?>" data-categoria="<?php echo htmlspecialchars($cat); ?>">
             <h2 class="h4 fw-bold text-dark mb-3 border-start border-warning border-4 ps-2"><?php echo $cats[$cat]['emoji'] . ' ' . htmlspecialchars($cats[$cat]['label']); ?></h2>
             <div class="row g-4">
                 <?php foreach ($rows as $row): extract($row); ?>
-                    <div class="col-6 col-md-4 col-xl-3 item-catalogo" data-categoria="<?php echo htmlspecialchars($cat); ?>" data-buscar="<?php echo htmlspecialchars(mb_strtolower($nombre . ' ' . ($descripcion ?? ''), 'UTF-8')); ?>">
+                    <div class="col-12 col-sm-6 col-lg-4 item-catalogo" data-categoria="<?php echo htmlspecialchars($cat); ?>" data-buscar="<?php echo htmlspecialchars(mb_strtolower($nombre . ' ' . ($descripcion ?? ''), 'UTF-8')); ?>">
                         <div class="card h-100 border-0 shadow-sm card-producto">
                             <div class="card-img-wrapper">
                                 <span class="badge-categoria"><?php echo $cats[$cat]['emoji'] . ' ' . htmlspecialchars($cats[$cat]['label']); ?></span>
@@ -87,15 +90,15 @@ foreach ($productos_por_cat as $cat => $rows) {
                             </div>
                             <div class="card-body d-flex flex-column">
                                 <h6 class="card-title fw-bold text-dark text-uppercase small"><?php echo htmlspecialchars($nombre); ?></h6>
-                                <p class="card-text text-muted flex-grow-1 small"><?php echo htmlspecialchars(substr($descripcion, 0, 70)) . "..."; ?></p>
+                                <p class="card-text text-muted flex-grow-1 small"><?php echo htmlspecialchars(mb_strimwidth($descripcion, 0, 110, '…', 'UTF-8')); ?></p>
                                 <div class="mb-3 mt-auto border-top pt-2">
                                     <span class="text-warning fw-bold fs-5"><?php echo formatoPrecio($precio); ?></span>
                                 </div>
                                 <?php if ($es_dueno): ?>
                                     <div class="d-flex gap-2 acciones-card">
                                         <a href="index.php?action=ver&id=<?php echo htmlspecialchars($id); ?>" class="btn btn-outline-dark btn-sm flex-grow-1 fw-semibold">Ver</a>
-                                        <a href="index.php?action=editar&id=<?php echo htmlspecialchars($id); ?>" class="btn btn-dark btn-sm flex-grow-1 fw-semibold"><i class="fas fa-pen"></i></a>
-                                        <a href="index.php?action=borrar&id=<?php echo htmlspecialchars($id); ?>" class="btn btn-danger btn-sm flex-grow-1 fw-semibold"><i class="fas fa-trash"></i></a>
+                                        <a href="index.php?action=editar&id=<?php echo htmlspecialchars($id); ?>" aria-label="Editar plato" class="btn btn-dark btn-sm flex-grow-1 fw-semibold"><i class="fas fa-pen"></i></a>
+                                        <a href="index.php?action=borrar&id=<?php echo htmlspecialchars($id); ?>" aria-label="Eliminar plato" class="btn btn-danger btn-sm flex-grow-1 fw-semibold"><i class="fas fa-trash"></i></a>
                                     </div>
                                 <?php else: ?>
                                     <div class="d-flex gap-2 acciones-card">
@@ -103,7 +106,7 @@ foreach ($productos_por_cat as $cat => $rows) {
                                         <div class="stepper-catalogo d-flex align-items-center gap-1" data-id="<?php echo htmlspecialchars($id); ?>">
                                             <button type="button" class="btn btn-sm btn-outline-dark step-menos" data-id="<?php echo htmlspecialchars($id); ?>" aria-label="Quitar uno" style="display: none;"><i class="fas fa-minus"></i></button>
                                             <span class="step-cantidad fw-bold text-dark"></span>
-                                            <button type="button" class="btn btn-sm btn-warning fw-semibold step-mas" data-id="<?php echo htmlspecialchars($id); ?>"><i class="fas fa-plus me-1"></i> <span class="step-mas-texto">Añadir</span></button>
+                                            <button type="button" aria-label="Añadir uno" class="btn btn-sm btn-warning fw-semibold step-mas" data-id="<?php echo htmlspecialchars($id); ?>"><i class="fas fa-plus me-1"></i> <span class="step-mas-texto">Añadir</span></button>
                                         </div>
                                     </div>
                                 <?php endif; ?>
