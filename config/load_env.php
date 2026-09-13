@@ -1,36 +1,30 @@
 <?php
-/**
- * ============================================================================
- * LOAD_ENV — Cargador de variables de entorno
- * ============================================================================
- * Lee el archivo .env de la raiz del proyecto y expone cada variable KL=valor
- * con putenv() y $_ENV. Se usa para centralizar datos sensibles/entorno
- * (BD, credenciales admin, clave Web3Forms) fuera del codigo.
- * En el hosting el .env NO se sube si .gitignore lo excluye; este archivo
- * simplemente deja de encontrar nada y se usan los valores por defecto.
- * ============================================================================
+/** La configuración del proceso prevalece sobre el archivo .env.
+ * APP_ENV_FILE permite un archivo aislado; una cadena vacía desactiva su lectura.
+ * Nunca se toma una ruta de parámetros HTTP.
  */
 function loadEnv($path) {
-    if (!file_exists($path)) {
-        error_log(".env file not found at: " . $path);
-        return;
+    if ($path === '') return;
+    if (!is_file($path) || !is_readable($path)) {
+        throw new RuntimeException('Archivo de configuración no disponible');
     }
-
-    $lines = file($path, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
-    foreach ($lines as $line) {
+    foreach (file($path, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) as $line) {
         $line = trim($line);
         if ($line === '' || str_starts_with($line, '#')) continue;
-
         $parts = explode('=', $line, 2);
         if (count($parts) !== 2) continue;
-
         $key = trim($parts[0]);
-        $value = trim($parts[1]);
-
-        $value = trim($value, '"\'');
+        if (!preg_match('/^[A-Z_][A-Z0-9_]*$/D', $key)) continue;
+        if (getenv($key) !== false) continue;
+        $value = trim(trim($parts[1]), "\"'");
         putenv("$key=$value");
         $_ENV[$key] = $value;
     }
 }
 
-loadEnv(__DIR__ . '/../.env');
+$envFile = getenv('APP_ENV_FILE');
+if ($envFile !== false) {
+    loadEnv($envFile);
+} elseif (is_file(__DIR__ . '/../.env')) {
+    loadEnv(__DIR__ . '/../.env');
+}

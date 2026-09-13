@@ -35,3 +35,8 @@ dist/
 # Esquema y fixtures versionados (sin datos reales)
 !database/schema_v6_baseline.sql
 !database/fixtures_v6.sql
+!database/novedades.sql
+!database/inventario_v7.sql
+
+!database/buengusto_2.sql
+!database/internet.sql

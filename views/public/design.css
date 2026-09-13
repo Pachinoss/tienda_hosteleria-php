@@ -1239,3 +1239,78 @@ footer a:hover {
     min-width: 44px;
     padding: 8px;
 }
+
+/* Caja: las tarjetas son una herramienta de selección, no fichas de catálogo.
+   Mantienen siempre foto, nombre, precio y acción dentro de una altura compacta. */
+.page-modo_caja .grid-productos {
+    grid-template-columns:repeat(auto-fill,minmax(112px,1fr));
+    grid-auto-rows:205px;
+    gap:10px;
+}
+.page-modo_caja .card-caja {
+    display:flex;
+    flex-direction:column;
+    min-width:0;
+    height:205px;
+}
+.page-modo_caja .card-caja img {
+    flex:0 0 76px;
+    height:76px;
+}
+.page-modo_caja .card-caja .card-body {
+    display:flex;
+    flex:1;
+    min-height:0;
+    flex-direction:column;
+    justify-content:space-between;
+    padding:9px;
+}
+.page-modo_caja .card-caja .nombre {
+    display:-webkit-box;
+    min-height:0;
+    margin:0;
+    overflow:hidden;
+    -webkit-box-orient:vertical;
+    -webkit-line-clamp:2;
+    line-height:1.3;
+}
+.page-modo_caja .card-caja .precio {
+    margin:5px 0;
+    font-size:.9rem;
+    line-height:1.2;
+    white-space:nowrap;
+}
+.page-modo_caja .card-caja .btn {
+    min-height:34px;
+    padding:6px;
+}
+@media(max-width:1199px) {
+    .page-modo_caja .grid-productos {
+        /* En tablet el panel de productos es estrecho: dos columnas preservan
+           el nombre y el precio completos sin convertir los controles en iconos. */
+        grid-template-columns:repeat(2,minmax(0,1fr));
+    }
+}
+@media(max-width:767px) {
+    .page-modo_caja .grid-productos {
+        grid-template-columns:repeat(3,minmax(0,1fr));
+        grid-auto-rows:190px;
+        gap:8px;
+    }
+    .page-modo_caja .card-caja {
+        height:190px;
+    }
+    .page-modo_caja .card-caja img {
+        flex-basis:64px;
+        height:64px;
+    }
+    .page-modo_caja .card-caja .card-body {
+        padding:7px;
+    }
+    .page-modo_caja .card-caja .nombre {
+        font-size:.75rem;
+    }
+    .page-modo_caja .card-caja .precio {
+        font-size:.8rem;
+    }
+}

@@ -1,43 +1,54 @@
 <?php
-/**
- * ============================================================================
- * DATABASE — Conexion PDO a MySQL
- * ============================================================================
- * Clase encargada de abrir la conexion con la base de datos usando PDO
- * (modo errores EXCEPTION y charset utf8). Los datos salen de las variables
- * de entorno cargadas por load_env; solo se usan fallbacks no sensibles
- * (host/port). Si la conexion falla, se registra en error_log sin imprimir
- * nada al navegador para no romper respuestas AJAX/JSON.
- * ============================================================================
- */
 require_once __DIR__ . '/load_env.php';
 
 class Database {
-    private $host;
-    private $db_name;
-    private $username;
-    private $password;
     public $conn;
 
-    private $port;
-
-    public function __construct() {
-        $this->host = getenv('DB_HOST') ?: 'fdb1027.runhosting.com';
-        $this->port = getenv('DB_PORT') ?: '3306';
-        $this->db_name = getenv('DB_NAME') ?: '4776966_dbtienda';
-        $this->username = getenv('DB_USER') ?: '4776966_dbtienda';
-        $this->password = getenv('DB_PASS') ?: '';
+    /** Validación previa a cualquier conexión; no incluye valores en errores. */
+    public static function connectionOptions(): array {
+        $name = getenv('DB_NAME') ?: '';
+        $user = getenv('DB_USER') ?: '';
+        $password = getenv('DB_PASS') ?: '';
+        $host = getenv('DB_HOST') ?: '';
+        $port = getenv('DB_PORT') ?: '3306';
+        $socket = getenv('DB_SOCKET') ?: '';
+        if (!preg_match('/^[a-zA-Z0-9_]+$/D', $name) || $user === '') {
+            throw new RuntimeException('Configuración de base de datos incompleta');
+        }
+        if (getenv('APP_ENV') === 'test') {
+            if (getenv('APP_ENV_FILE') === false ||
+                !preg_match('~^/(?:private/)?tmp/tienda-v[67]-db\.[a-zA-Z0-9]+/mysql\.sock$~D', $socket) ||
+                !preg_match('/^tienda_v[67]_test_[a-zA-Z0-9_]+$/D', $name)) {
+                throw new RuntimeException('Pruebas requieren configuración explícita y base temporal por socket');
+            }
+        }
+        if ($socket !== '') {
+            if ($socket[0] !== '/' || preg_match('/[;\r\n]/', $socket)) {
+                throw new RuntimeException('Socket de base de datos inválido');
+            }
+            $dsn = 'mysql:unix_socket=' . $socket;
+        } else {
+            if ($host === '' || preg_match('/[;\s]/', $host) ||
+                !ctype_digit($port) || (int)$port < 1 || (int)$port > 65535) {
+                throw new RuntimeException('Servidor de base de datos inválido');
+            }
+            $dsn = 'mysql:host=' . $host . ';port=' . $port;
+        }
+        return [$dsn . ';dbname=' . $name . ';charset=utf8mb4', $user, $password];
     }
 
     public function getConnection() {
-        $this->conn = null;
+        if ($this->conn instanceof PDO) return $this->conn;
         try {
-            $this->conn = new PDO("mysql:host=" . $this->host . ";port=" . $this->port . ";dbname=" . $this->db_name, $this->username, $this->password);
-            $this->conn->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
-            $this->conn->exec("set names utf8");
-        } catch(PDOException $exception) {
-            // Utilizamos error_log en lugar de echo para evitar corromper las respuestas JSON de AJAX
-            error_log("Error de conexión BD: " . $exception->getMessage());
+            [$dsn, $user, $password] = self::connectionOptions();
+            $this->conn = new PDO($dsn, $user, $password, [
+                PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+                PDO::ATTR_EMULATE_PREPARES => false,
+            ]);
+        } catch (Throwable $exception) {
+            // No exponer DSN, usuarios, rutas ni secretos en registros o respuestas.
+            error_log('No se pudo abrir la conexión de base de datos');
+            $this->conn = null;
         }
         return $this->conn;
     }
