@@ -31,6 +31,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const cartBadge = document.getElementById('cart-count-badge');
     const floatBadge = document.getElementById('cart-count-badge-flotante');
     const finalBadge = document.getElementById('cart-count-badge-final');
+    const carritoActivo = document.body.dataset.carritoActivo === '1';
 
     const formatoEuros = new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR', minimumFractionDigits: 2 });
     const fmtPrecio = (n) => formatoEuros.format(Number(n));
@@ -318,10 +319,12 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     }
 
-    fetch('index.php?action=obtener_carrito')
-        .then(r => r.json().catch(() => null))
-        .then(data => { if (data) procesarEstadoCarrito(data); })
-        .catch(() => {});
+    if (carritoActivo) {
+        fetch('index.php?action=obtener_carrito')
+            .then(r => r.ok ? r.json() : null)
+            .then(data => { if (data) procesarEstadoCarrito(data); })
+            .catch(() => {});
+    }
 
     // ========================================================
     // 3. CONFIRMAR PEDIDO DESDE EL DRAWER "VER MI PEDIDO"
@@ -352,10 +355,22 @@ document.addEventListener("DOMContentLoaded", () => {
 
             fetch('index.php?action=confirmar_pedido', {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                    'Accept': 'application/json'
+                },
                 body: params.toString()
             })
-                .then(response => response.json().catch(() => null))
+                .then(async response => {
+                    const body = await response.text();
+                    let data = null;
+                    try { data = JSON.parse(body); } catch (_) {}
+
+                    if (!response.ok || !data || typeof data.success !== 'boolean') {
+                        throw new Error('respuesta_no_valida');
+                    }
+                    return data;
+                })
                 .then(data => {
                     if (data && data.success) {
                         if (notifIcono) notifIcono.innerHTML = '<i class="fas fa-check-circle text-success" style="font-size: 4rem;"></i>';
@@ -390,7 +405,9 @@ document.addEventListener("DOMContentLoaded", () => {
                 .catch(() => {
                     btnConfirmarDrawer.disabled = false;
                     btnConfirmarDrawer.innerHTML = '<i class="fas fa-credit-card me-1"></i> Ver y Confirmar Pedido';
-                    alert('Error de conexión al confirmar el pedido.');
+                    if (notifIcono) notifIcono.innerHTML = '<i class="fas fa-exclamation-triangle text-warning" style="font-size: 4rem;"></i>';
+                    if (notifMensaje) notifMensaje.innerHTML = '<p class="text-white mb-0">El servidor no ha enviado una respuesta válida. Inténtalo más tarde.</p>';
+                    bootstrap.Modal.getOrCreateInstance(modalNotifElement).show();
                 });
         });
     }
@@ -398,13 +415,17 @@ document.addEventListener("DOMContentLoaded", () => {
     // ========================================================
     // 3.1 SINC. EN TIEMPO REAL DEL BADGE (CARRITO COMPARTIDO)
     // ========================================================
-    setInterval(() => {
+    let sincronizandoCarrito = false;
+    if (carritoActivo) setInterval(() => {
+        if (sincronizandoCarrito || document.hidden) return;
         const badge = document.getElementById('cart-count-badge');
         if (!badge && !btnFlotanteTotal) return;
+        sincronizandoCarrito = true;
         fetch('index.php?action=obtener_carrito')
-            .then(r => r.json())
-            .then(data => procesarEstadoCarrito(data))
-            .catch(() => {});
+            .then(r => r.ok ? r.json() : null)
+            .then(data => { if (data) procesarEstadoCarrito(data); })
+            .catch(() => {})
+            .finally(() => { sincronizandoCarrito = false; });
     }, 3000);
 
     // ========================================================
@@ -527,7 +548,7 @@ document.addEventListener("DOMContentLoaded", () => {
             if (!ventana) return false;
             ventana.document.write(
                 '<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8">' +
-                '<title>' + escaparImpresion(titulo || 'Ticket - nombre de tu local') + '</title>' +
+                '<title>' + escaparImpresion(titulo || 'Ticket - Local QR') + '</title>' +
                 '<style>body{margin:0;}object{width:100%;height:100vh;border:none;}</style>' +
                 '</head><body>' +
                 '<object data="data:application/pdf;base64,' + pdfBase64 + '" type="application/pdf" width="100%" height="100%"></object>' +
@@ -560,7 +581,7 @@ document.addEventListener("DOMContentLoaded", () => {
             doc.open();
             doc.write(
                 '<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8">' +
-                '<title>' + escaparImpresion(titulo || 'Comanda - nombre de tu local') + '</title>' +
+                '<title>' + escaparImpresion(titulo || 'Comanda - Local QR') + '</title>' +
                 '<style>body{margin:0;}object{width:100%;height:100vh;border:none;}</style>' +
                 '</head><body>' +
                 '<object data="data:application/pdf;base64,' + pdfBase64 + '" type="application/pdf" width="100%" height="100%"></object>' +
@@ -598,7 +619,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     .then(r => r.json())
                     .then(data => {
                         if (data && data.success) {
-                            abrirPdfImprimir(data.pdf_base64, 'Comanda Mesa ' + data.mesa_numero + ' - nombre de tu local');
+                            abrirPdfImprimir(data.pdf_base64, 'Comanda Mesa ' + data.mesa_numero + ' - Local QR');
                         } else {
                             mostrarNotificacionCaja('error', (data && data.error) || 'La mesa no tiene pedido.', false);
                         }
@@ -652,7 +673,7 @@ document.addEventListener("DOMContentLoaded", () => {
                                 const msjExito = accionPendientePos === 'cobrar' ? '¡Pago cobrado con éxito!' : 'Mesa liberada correctamente.';
 
                                 if (accionPendientePos === 'cobrar' && pdfCobrar) {
-                                    setTimeout(() => abrirPdfImprimir(pdfCobrar, 'Ticket - nombre de tu local'), 250);
+                                    setTimeout(() => abrirPdfImprimir(pdfCobrar, 'Ticket - Local QR'), 250);
                                 }
                                 
                                 const ticketItems = document.getElementById('ticket-items');
@@ -835,7 +856,7 @@ document.addEventListener("DOMContentLoaded", () => {
                         if (ventana) {
                             ventana.document.write(
                                 '<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8">' +
-                                '<title>Fin de Día - nombre de tu local</title>' +
+                                '<title>Fin de Día - Local QR</title>' +
                                 '<style>body{margin:0;}object{width:100%;height:100vh;border:none;}</style>' +
                                 '</head><body>' +
                                 '<object data="data:application/pdf;base64,' + data.pdf_base64 + '" type="application/pdf" width="100%" height="100%"></object>' +
@@ -991,7 +1012,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 ultimoPedidoClienteVisto = ultimoPedidoCliente;
                 reproducirComanda();
                 if (comandaNueva && comandaNueva.pdf_base64) {
-                    imprimirPdfSilencioso(comandaNueva.pdf_base64, 'Comanda Mesa ' + comandaNueva.mesa_numero + ' - nombre de tu local');
+                    imprimirPdfSilencioso(comandaNueva.pdf_base64, 'Comanda Mesa ' + comandaNueva.mesa_numero + ' - Local QR');
                     mostrarNotificacionCaja('success', 'Comanda de la mesa ' + comandaNueva.mesa_numero + ' enviada a imprimir.', false);
                 }
             }

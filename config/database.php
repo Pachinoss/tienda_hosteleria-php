@@ -3,6 +3,7 @@ require_once __DIR__ . '/load_env.php';
 
 class Database {
     public $conn;
+    private static array $connections = [];
 
     /** Validación previa a cualquier conexión; no incluye valores en errores. */
     public static function connectionOptions(): array {
@@ -41,10 +42,18 @@ class Database {
         if ($this->conn instanceof PDO) return $this->conn;
         try {
             [$dsn, $user, $password] = self::connectionOptions();
+            $key = hash('sha256', serialize([$dsn, $user, $password]));
+            if (array_key_exists($key, self::$connections)) {
+                return $this->conn = self::$connections[$key];
+            }
+            // Compartir también los fallos: no repetir esperas en una petición.
+            self::$connections[$key] = null;
             $this->conn = new PDO($dsn, $user, $password, [
                 PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
                 PDO::ATTR_EMULATE_PREPARES => false,
+                PDO::ATTR_TIMEOUT => 3,
             ]);
+            self::$connections[$key] = $this->conn;
         } catch (Throwable $exception) {
             // No exponer DSN, usuarios, rutas ni secretos en registros o respuestas.
             error_log('No se pudo abrir la conexión de base de datos');

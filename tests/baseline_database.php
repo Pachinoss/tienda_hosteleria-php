@@ -12,7 +12,7 @@ $name = 'tienda_v6_test_' . bin2hex(random_bytes(6));
 $db->exec("CREATE DATABASE `$name` CHARACTER SET utf8mb4");
 $db->exec("USE `$name`");
 foreach (['schema_v6_baseline.sql', 'fixtures_v6.sql'] as $file) {
-    $db->exec(file_get_contents(__DIR__ . '/../database/' . $file));
+    $db->exec(file_get_contents(__DIR__ . '/../database/sql/' . $file));
 }
 $tables = $db->query('SHOW TABLE STATUS')->fetchAll(PDO::FETCH_ASSOC);
 if (count($tables) !== 5) throw new RuntimeException('Se esperaban cinco tablas');

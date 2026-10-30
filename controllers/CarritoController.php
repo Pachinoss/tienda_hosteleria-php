@@ -247,6 +247,10 @@ class CarritoController {
         header('Content-Type: application/json');
 
         try {
+            if (!$this->db instanceof PDO) {
+                throw new RuntimeException('La conexión de base de datos no está disponible');
+            }
+
             $mesa_numero = $_SESSION['mesa_cliente'] ?? null;
             if (!$mesa_numero) {
                 echo json_encode(['success' => false, 'error' => 'No tienes una mesa asociada. Escanea el código QR de una mesa.']);
@@ -274,8 +278,11 @@ class CarritoController {
             $comentario = mb_substr($comentario, 0, 255, 'UTF-8');
             $para_llevar = !empty($_POST['para_llevar']) || !empty($_GET['para_llevar']) ? 1 : 0;
 
+            /* Un pedido debe guardarse entero o no guardarse. Sin esta transacción
+             * un error a mitad del bucle dejaba líneas sueltas y vaciaba el carrito. */
+            $this->db->beginTransaction();
             foreach ($items as $item) {
-                $this->pedido->agregar(
+                $guardado = $this->pedido->agregar(
                     $mesa_id,
                     (int)$item['producto_id'],
                     (string)$item['nombre'],
@@ -285,17 +292,25 @@ class CarritoController {
                     $comentario,
                     $para_llevar
                 );
+                if (!$guardado) {
+                    throw new RuntimeException('No se pudo guardar una línea del pedido');
+                }
             }
 
-            $this->carritoMesa->vaciar($mesa_id);
-            unset($_SESSION['carrito']);
-
             $total = $this->pedido->totalPorMesa($mesa_id);
-            $this->mesaModel->cambiarEstado($mesa_id, 'ocupada');
-            $this->mesaModel->actualizarTotal($mesa_id, $total);
+            if (!$this->mesaModel->cambiarEstado($mesa_id, 'ocupada') ||
+                !$this->mesaModel->actualizarTotal($mesa_id, $total) ||
+                !$this->carritoMesa->vaciar($mesa_id)) {
+                throw new RuntimeException('No se pudo finalizar el pedido');
+            }
+            $this->db->commit();
+            unset($_SESSION['carrito']);
 
             echo json_encode(['success' => true, 'mesa' => $mesa_numero, 'total' => number_format($total, 2, '.', '')]);
         } catch (Throwable $e) {
+            if ($this->db instanceof PDO && $this->db->inTransaction()) {
+                $this->db->rollBack();
+            }
             error_log("confirmarPedido: " . $e->getMessage());
             echo json_encode(['success' => false, 'error' => 'No se pudo guardar el pedido, inténtalo de nuevo.']);
         }

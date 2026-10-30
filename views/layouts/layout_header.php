@@ -15,7 +15,7 @@
  * ============================================================================
  */
  $current_action = isset($_GET['action']) ? $_GET['action'] : 'inicio';
- $mostrar_carrito = !in_array($current_action, ['inicio', 'login', 'logout']);
+ $mostrar_carrito = in_array($current_action, ['listar', 'ver'], true) && http_response_code() !== 503;
  $cantidad_carrito = 0;
  $mesa_cliente = $_SESSION['mesa_cliente'] ?? null;
  $url_base_mesa = $mesa_cliente ? 'index.php?mesa=' . $mesa_cliente . '&amp;action=' : 'index.php?action=';
@@ -24,11 +24,14 @@ if(isset($_SESSION['carrito'])) {
         $cantidad_carrito += $item['cantidad'];
     }
 }
-if ($mesa_cliente) {
+if ($mesa_cliente && $mostrar_carrito && http_response_code() !== 503) {
     try {
         require_once __DIR__ . '/../../config/database.php';
         require_once __DIR__ . '/../../models/CarritoMesaModel.php';
         $db_header = (new Database())->getConnection();
+        if (!$db_header) {
+            throw new RuntimeException('Servicio de carrito no disponible');
+        }
         $stmt_mesa = $db_header->prepare("SELECT id FROM mesas WHERE numero = ? LIMIT 1");
         $stmt_mesa->execute([$mesa_cliente]);
         $mesa_db_id = $stmt_mesa->fetchColumn();
@@ -49,7 +52,7 @@ $url_canonica = $base_url . 'index.php' . ($current_action !== 'inicio' ? '?acti
 $url_logo = $base_url . $settings['logo'];
 
 $titulos = [
-    'inicio' => $settings['nombre'] . ' - Panadería y Restaurante Tradicional en Madrid',
+    'inicio' => $settings['nombre'] . ' - Panadería y Restaurante de Comida Tradicional en Madrid',
     'listar' => 'Nuestra Carta - ' . $settings['nombre'],
     'ver' => 'Detalle del Producto - ' . $settings['nombre'],
     'login' => 'Acceso Propietario - ' . $settings['nombre'],
@@ -73,7 +76,7 @@ $titulo_pagina = $titulos[$current_action] ?? $settings['nombre'] . ' - Restaura
     <meta name="author" content="<?php echo htmlspecialchars($settings['nombre_comercial']); ?>">
     <meta name="theme-color" content="#173c32">
     <link rel="canonical" href="<?php echo htmlspecialchars($url_canonica); ?>">
-    <link rel="icon" type="image/png" href="views/public/img/logoenpng.png">
+    <link rel="icon" type="image/svg+xml" href="<?php echo htmlspecialchars($settings['logo']); ?>">
 
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="<?php echo htmlspecialchars($settings['nombre']); ?>">
@@ -93,30 +96,31 @@ $titulo_pagina = $titulos[$current_action] ?? $settings['nombre'] . ' - Restaura
         "@type": "Restaurant",
         "name": "<?php echo htmlspecialchars($settings['nombre']); ?>",
         "image": "<?php echo htmlspecialchars($url_logo); ?>",
-        "servesCuisine": "Colombiana",
+        "servesCuisine": "Tradicional",
         "telephone": "<?php echo htmlspecialchars($settings['telefono']); ?>",
         "email": "<?php echo htmlspecialchars($settings['email']); ?>",
         "address": {
             "@type": "PostalAddress",
             "streetAddress": "<?php echo htmlspecialchars($settings['direccion_calle']); ?>",
             "addressLocality": "<?php echo htmlspecialchars($settings['ciudad']); ?>",
+            <?php if (!empty($settings['codigo_postal'])): ?>
             "postalCode": "<?php echo htmlspecialchars($settings['codigo_postal']); ?>",
+            <?php endif; ?>
             "addressCountry": "ES"
         },
+        <?php if (!empty($settings['geo'])): ?>
         "geo": {
             "@type": "GeoCoordinates",
             "latitude": <?php echo $settings['geo']['lat']; ?>,
             "longitude": <?php echo $settings['geo']['lng']; ?>
         },
+        <?php endif; ?>
         "openingHoursSpecification": [
             { "@type": "OpeningHoursSpecification", "dayOfWeek": ["Monday","Tuesday","Wednesday","Thursday","Friday"], "opens": "08:00", "closes": "21:00" },
             { "@type": "OpeningHoursSpecification", "dayOfWeek": ["Saturday"], "opens": "09:00", "closes": "22:00" },
             { "@type": "OpeningHoursSpecification", "dayOfWeek": ["Sunday"], "opens": "09:00", "closes": "15:00" }
         ],
-        "sameAs": [
-            "<?php echo htmlspecialchars($settings['redes']['tiktok']); ?>",
-            "<?php echo htmlspecialchars($settings['redes']['instagram']); ?>"
-        ]
+        "sameAs": <?php echo json_encode(array_values(array_filter($settings['redes'])), JSON_UNESCAPED_SLASHES); ?>
     }
     </script>
 
@@ -124,17 +128,14 @@ $titulo_pagina = $titulos[$current_action] ?? $settings['nombre'] . ' - Restaura
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="views/public/style.css">
     <link rel="stylesheet" href="views/public/design.css?v=6">
-    <?php if ($current_action === 'ver'): ?>
-    <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/3.4.0/model-viewer.min.js"></script>
-    <?php endif; ?>
 </head>
-<body class="page-<?php echo htmlspecialchars($current_action); ?>">
+<body class="page-<?php echo htmlspecialchars($current_action); ?>" data-carrito-activo="<?php echo $mostrar_carrito ? '1' : '0'; ?>">
 <a class="skip-link" href="#contenido">Saltar al contenido</a>
 
 <nav class="navbar navbar-expand-lg navbar-dark bg-dark border-bottom border-warning border-1 py-3">
     <div class="container">
         <a class="navbar-brand d-flex align-items-center text-decoration-none" href="index.php">
-            <img src="views/public/img/logoenpng.png" alt="Logo" class="rounded-circle border border-warning me-3" width="50" height="50">
+            <img src="<?php echo htmlspecialchars($settings['logo']); ?>" alt="Logo de <?php echo htmlspecialchars($settings['nombre']); ?>" class="rounded-circle border border-warning me-3" width="50" height="50">
             <div class="lh-1">
                 <span class="text-white fw-bold text-uppercase fs-5"><?php echo htmlspecialchars($settings['nombre']); ?></span>
                 <br>

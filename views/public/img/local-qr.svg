@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" role="img" aria-labelledby="title">
+  <title id="title">Local QR</title>
+  <circle cx="64" cy="64" r="62" fill="#173c32" stroke="#e9bd65" stroke-width="4"/>
+  <g fill="none" stroke="#e9bd65" stroke-width="4">
+    <path d="M28 44V28h16M84 28h16v16M100 84v16H84M44 100H28V84"/>
+  </g>
+  <text x="64" y="61" text-anchor="middle" font-family="Arial,sans-serif" font-weight="700" font-size="23" fill="#fff">LOCAL</text>
+  <text x="64" y="88" text-anchor="middle" font-family="Arial,sans-serif" font-weight="700" font-size="25" fill="#e9bd65">QR</text>
+</svg>

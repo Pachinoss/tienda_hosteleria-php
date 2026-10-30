@@ -7,7 +7,6 @@ CREATE TABLE productos (
     categoria VARCHAR(50) NOT NULL DEFAULT 'platos_principales',
     precio DECIMAL(10,2) NOT NULL DEFAULT 0.00,
     imagen VARCHAR(255) DEFAULT NULL,
-    modelo_3d VARCHAR(255) DEFAULT NULL,
     creado_en TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 

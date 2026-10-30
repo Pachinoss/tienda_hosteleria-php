@@ -12,25 +12,25 @@
  * ============================================================================
  */
 return [
-    'nombre' => 'nombre de tu local',
-    'nombre_comercial' => 'Panadería nombre de tu local Paisa',
+    'nombre' => 'Local QR',
+    'nombre_comercial' => 'Local QR',
     'eslogan' => 'comida tradicional',
-    'descripcion' => 'Panadería y restaurante en Carabanchel, Madrid. Tradición, sabor y calidad artesanal desde nuestro origen hasta tu mesa.',
-    'direccion_calle' => 'Calle del Halcón, 38',
+    'descripcion' => 'Local QR, panadería y restaurante de comida tradicional en Madrid. Tradición, sabor y calidad artesanal desde nuestro origen hasta tu mesa.',
+    'direccion_calle' => 'Calle Miguel Delibes',
     'ciudad' => 'Madrid',
-    'codigo_postal' => '28025',
-    'direccion_completa' => 'Calle del Halcón, 38, Carabanchel, 28025 Madrid',
-    'telefono' => '+34 686 79 22 15',
+    'codigo_postal' => '',
+    'direccion_completa' => 'Calle Miguel Delibes, Madrid',
+    'telefono' => '1234567890',
     'email' => 'joanpabloorozco@gmail.com',
-    'geo' => ['lat' => 40.3815, 'lng' => -3.7498],
+    'geo' => null,
     'horarios' => [
         'lun_vie' => '8:00 - 21:00',
         'sab' => '9:00 - 22:00',
         'dom' => '9:00 - 15:00',
     ],
     'redes' => [
-        'tiktok' => 'https://www.tiktok.com/@elbuen_gusto0',
-        'instagram' => 'https://www.instagram.com/elbuengusto_0/',
+        'tiktok' => '',
+        'instagram' => '',
     ],
-    'logo' => 'views/public/img/logoenpng.png',
+    'logo' => 'views/public/img/local-qr.svg',
 ];

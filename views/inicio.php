@@ -3,7 +3,7 @@
     <div class="hero-copy">
         <span class="eyebrow">PANADERÍA & RESTAURANTE · MADRID</span>
         <h1>La buena mesa<br>empieza <em>aquí.</em></h1>
-        <p>Un momento para disfrutar de la cocina colombiana, de los sabores de siempre y de la compañía.</p>
+        <p>Un momento para disfrutar de la comida tradicional, de los sabores de siempre y de la compañía.</p>
         <div class="hero-actions">
             <a href="<?php echo $url_base_mesa; ?>listar" class="btn btn-warning">Explorar la carta <i class="fas fa-arrow-right ms-3" aria-hidden="true"></i></a>
             <a href="#contacto" class="hero-secondary">Ven a conocernos</a>
@@ -16,13 +16,13 @@
     </div>
 </section>
 <div class="home-service-strip">
-    <span><i class="fas fa-utensils" aria-hidden="true"></i> Cocina colombiana</span>
+    <span><i class="fas fa-utensils" aria-hidden="true"></i> Comida tradicional</span>
     <span><i class="fas fa-bread-slice" aria-hidden="true"></i> Panadería y restaurante</span>
     <span><i class="fas fa-qrcode" aria-hidden="true"></i> Tu carta, siempre a mano</span>
 </div>
 <section id="nosotros" class="container story-section">
     <div><span class="eyebrow">NUESTRA ESENCIA</span><h2>El sabor de nuestras raíces.<br>Tu sitio en Madrid.</h2></div>
-    <div class="story-copy"><p>En <?php echo htmlspecialchars($settings['nombre']); ?>, la cocina colombiana es el punto de encuentro. Una mesa para compartir, conversar y volver a los sabores de siempre.</p><p>Descubre los platos, desayunos y propuestas de panadería en nuestra carta. Si ya estás en el local, escanea el código QR de tu mesa para preparar tu pedido.</p><a href="<?php echo $url_base_mesa; ?>listar" class="text-link">Descubre la carta <span aria-hidden="true">↗</span></a></div>
+    <div class="story-copy"><p>En <?php echo htmlspecialchars($settings['nombre']); ?>, la comida tradicional es el punto de encuentro. Una mesa para compartir, conversar y volver a los sabores de siempre.</p><p>Descubre los platos, desayunos y propuestas de panadería en nuestra carta. Si ya estás en el local, escanea el código QR de tu mesa para preparar tu pedido.</p><a href="<?php echo $url_base_mesa; ?>listar" class="text-link">Descubre la carta <span aria-hidden="true">↗</span></a></div>
 </section>
 <section id="contacto" class="container visit-section">
     <div class="visit-details"><span class="eyebrow">TE ESPERAMOS</span><h2>Nos vemos<br>en la mesa.</h2>

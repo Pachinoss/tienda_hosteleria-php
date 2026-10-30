@@ -48,7 +48,7 @@ $total_inicio = $mesa_activa_id ? $pedidoModel->totalPorMesa($mesa_activa_id) : 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Modo Caja - nombre de tu local</title>
+    <title>Modo Caja - Local QR</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="views/public/style.css">
@@ -258,8 +258,9 @@ $total_inicio = $mesa_activa_id ? $pedidoModel->totalPorMesa($mesa_activa_id) : 
                         <li>
                             <small class="text-warning text-uppercase fw-bold">Redes</small>
                             <div>
-                                <a href="<?php echo htmlspecialchars($settings['redes']['tiktok']); ?>" target="_blank" class="text-white text-decoration-none me-2"><i class="fab fa-tiktok"></i> TikTok</a>
-                                <a href="<?php echo htmlspecialchars($settings['redes']['instagram']); ?>" target="_blank" class="text-white text-decoration-none"><i class="fab fa-instagram"></i> Instagram</a>
+                                <?php foreach ($settings['redes'] as $red => $url): ?>
+                                <a href="<?php echo htmlspecialchars($url ?: '#'); ?>" <?php if ($url === ''): ?>onclick="return false;"<?php else: ?>target="_blank" rel="noopener noreferrer"<?php endif; ?> class="text-white text-decoration-none me-2"><i class="fab fa-<?php echo htmlspecialchars($red); ?>"></i> <?php echo htmlspecialchars(ucfirst($red)); ?></a>
+                                <?php endforeach; ?>
                             </div>
                         </li>
                     </ul>
@@ -272,6 +273,6 @@ $total_inicio = $mesa_activa_id ? $pedidoModel->totalPorMesa($mesa_activa_id) : 
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="views/public/main.js?v=6"></script>
+    <script src="views/public/main.js?v=8"></script>
 </body>
 </html>

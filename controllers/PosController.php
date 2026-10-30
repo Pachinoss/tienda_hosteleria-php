@@ -262,7 +262,7 @@ class PosController {
         $tam_base = 8.5;
 
         $lineas = [];
-        $lineas[] = ['EL BUEN GUSTO', 11, true, 'center'];
+        $lineas[] = ['Local QR', 11, true, 'center'];
         $lineas[] = ['Informe Fin de Día', 9, true, 'center'];
         $lineas[] = [date('d/m/Y', strtotime($fecha)) . '  ' . date('H:i'), $tam_base, false, 'center'];
         $lineas[] = 'sep';
@@ -343,7 +343,7 @@ class PosController {
 
         $out .= "\x1B\x61\x01"; // centrar
         $out .= "\x1D\x21\x11"; // fuente doble (ancho x alto)
-        $out .= $this->textoEscPos("EL BUEN GUSTO") . "\x0A";
+        $out .= $this->textoEscPos("Local QR") . "\x0A";
         $out .= "\x1D\x21\x00"; // fuente normal
         $out .= $this->textoEscPos("Informe Fin de Día") . "\x0A";
         $out .= $this->textoEscPos("Fecha: " . date('d/m/Y', strtotime($fecha))) . "\x0A\x0A";
@@ -391,7 +391,7 @@ class PosController {
         }
 
         $lineas = [];
-        $lineas[] = ['EL BUEN GUSTO', 11, true, 'center'];
+        $lineas[] = ['Local QR', 11, true, 'center'];
         $lineas[] = ['COMANDA', 9, true, 'center'];
         $lineas[] = ['MESA Nº ' . (int)$numero, $tam_base, true, 'center'];
         $lineas[] = [date('d/m/Y') . '  ' . date('H:i'), $tam_base, false, 'center'];

@@ -15,7 +15,7 @@ require_once 'views/layouts/layout_header.php'; ?>
         <hr class="text-warning border-3 opacity-100 w-25">
 
         <h2 class="h5 fw-bold text-dark mt-4">1. Objeto</h2>
-        <p>La presente Política de Devoluciones y Reembolsos establece las condiciones aplicables a los pedidos realizados a través del sitio web de <strong>Buen Gusto Paisa</strong>.</p>
+        <p>La presente Política de Devoluciones y Reembolsos establece las condiciones aplicables a los pedidos realizados a través del sitio web de <strong>Local QR</strong>.</p>
         <p>Debido a la naturaleza de los productos ofrecidos, especialmente alimentos y bebidas, determinadas condiciones de cancelación, devolución y reembolso pueden diferir de las aplicables a productos no perecederos.</p>
 
         <h2 class="h5 fw-bold text-dark mt-4">2. Cancelación de pedidos</h2>
@@ -81,7 +81,7 @@ require_once 'views/layouts/layout_header.php'; ?>
 
         <h2 class="h5 fw-bold text-dark mt-4">11. Derecho de desistimiento</h2>
         <p>De acuerdo con la normativa aplicable en materia de consumidores y usuarios, el derecho de desistimiento no resulta aplicable en determinados supuestos, entre ellos los contratos relativos al suministro de bienes que puedan deteriorarse o caducar con rapidez.</p>
-        <p>Los alimentos y bebidas preparados por Buen Gusto Paisa pueden encontrarse dentro de estas excepciones debido a su naturaleza perecedera.</p>
+        <p>Los alimentos y bebidas preparados por Local QR pueden encontrarse dentro de estas excepciones debido a su naturaleza perecedera.</p>
         <p>No obstante, esta limitación no afecta a los derechos del consumidor cuando el producto recibido sea defectuoso, esté en mal estado o no se corresponda con el pedido realizado.</p>
 
         <h2 class="h5 fw-bold text-dark mt-4">12. Reclamaciones</h2>
@@ -90,7 +90,7 @@ require_once 'views/layouts/layout_header.php'; ?>
         <p>El cliente conserva en todo momento los derechos que le correspondan conforme a la legislación española y europea de protección de consumidores y usuarios.</p>
 
         <h2 class="h5 fw-bold text-dark mt-4">13. Modificaciones</h2>
-        <p>Buen Gusto Paisa podrá modificar esta Política de Devoluciones y Reembolsos cuando sea necesario para adaptarla a cambios en los servicios ofrecidos o a modificaciones de la legislación aplicable.</p>
+        <p>Local QR podrá modificar esta Política de Devoluciones y Reembolsos cuando sea necesario para adaptarla a cambios en los servicios ofrecidos o a modificaciones de la legislación aplicable.</p>
         <p>La versión vigente será la publicada en esta página.</p>
 
         <h2 class="h5 fw-bold text-dark mt-4">14. Legislación aplicable</h2>
@@ -101,8 +101,8 @@ require_once 'views/layouts/layout_header.php'; ?>
         <ul>
             <li><strong>Responsable:</strong> Germán Orozco Murcia</li>
             <li><strong>Correo electrónico:</strong> <a href="mailto:joanpabloorozco@gmail.com">joanpabloorozco@gmail.com</a></li>
-            <li><strong>Domicilio:</strong> Calle Francisco Grande Covián 62</li>
-            <li><strong>Web:</strong> Buen Gusto Paisa</li>
+            <li><strong>Domicilio:</strong> <?php echo htmlspecialchars($settings['direccion_completa']); ?></li>
+            <li><strong>Web:</strong> Local QR</li>
         </ul>
     </div>
 </div>

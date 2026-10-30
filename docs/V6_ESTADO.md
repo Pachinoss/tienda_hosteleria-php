@@ -7,8 +7,8 @@ Inicio: 12/09/2026. Base: `1d6a67fe49f83b193241989f8a16f77b7c3d3e86`.
 Trabajo realizado:
 
 - `tests/preflight.php`: inventario CLI de PHP, extensiones, zona horaria y capacidades de imagen. No carga `.env` ni conecta a BD. El mínimo PHP 8.0 refleja sintaxis utilizada, no una certificación de compatibilidad de toda la aplicación.
-- `database/schema_v6_baseline.sql`: esquema para una base vacía, con cinco tablas InnoDB/utf8mb4, precio DECIMAL(10,2) y columna modelo_3d. No modifica los SQL históricos ni sustituye una migración de una instalación existente.
-- `database/fixtures_v6.sql`: dos productos ficticios y mesas cuyos números difieren del ID; permite probar céntimos, miles e identidad de mesa.
+- `database/sql/schema_v6_baseline.sql`: esquema para una base vacía, con cinco tablas InnoDB/utf8mb4, precio DECIMAL(10,2) y columna modelo_3d. No modifica los SQL históricos ni sustituye una migración de una instalación existente.
+- `database/sql/fixtures_v6.sql`: dos productos ficticios y mesas cuyos números difieren del ID; permite probar céntimos, miles e identidad de mesa.
 - `tests/baseline_database.php`: instala una base de nombre aleatorio exclusivamente mediante socket temporal explícito, comprueba motor, precisión decimal y rollback. Conserva la base ficticia para pruebas posteriores. No acepta host TCP ni carga credenciales de la aplicación.
 - Excepciones concretas en `.gitignore` para versionar los dos SQL sin permitir volcados comerciales.
 

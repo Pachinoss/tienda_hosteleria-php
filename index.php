@@ -1,7 +1,8 @@
 <?php
 /**
  * ============================================================================
- * EL BUEN GUSTO — FRONT CONTROLLER (archivo de entrada único)
+ * Local QR — FRONT CONTROLLER (archivo de entrada único)
+ * Autor del código: Germán Orozco Murcia (GermaX)
  * ============================================================================
  * Todas las peticiones de la web entran por este archivo (index.php).
  *
@@ -89,16 +90,42 @@ require_once 'controllers/productoController.php';
 require_once 'controllers/CarritoController.php';
 require_once 'controllers/PosController.php';
 
- $controller = new ProductoController();
- $carritoController = new CarritoController();
- $posController = new PosController();
-
 if (isset($_GET['mesa'])) {
     $_SESSION['mesa_cliente'] = intval($_GET['mesa']);
 }
 
  $action = isset($_GET['action']) ? $_GET['action'] : 'inicio'; 
  $id = isset($_GET['id']) ? $_GET['id'] : null;
+
+// Las páginas informativas no necesitan abrir la base de datos.
+$acciones_privadas = ['nuevo', 'editar', 'borrar', 'modo_caja', 'anadir_mesa', 'eliminar_mesa', 'generar_qrs'];
+if (in_array($action, $acciones_privadas, true) && !isset($_SESSION['logueado'])) {
+    header('Location: index.php');
+    exit;
+}
+$acciones_producto = ['listar', 'ver', 'nuevo', 'editar', 'borrar'];
+$acciones_carrito = ['add', 'quitar', 'eliminarDeCarrito', 'vaciarCarrito', 'confirmar_pedido', 'obtener_carrito'];
+$requiere_bd = in_array($action, array_merge($acciones_producto, $acciones_carrito, $acciones_privadas), true);
+if ($requiere_bd && !(new Database())->getConnection()) {
+    http_response_code(503);
+    header('Retry-After: 30');
+    if (in_array($action, $acciones_carrito, true) || isset($_GET['pos_action']) || in_array($action, ['anadir_mesa', 'eliminar_mesa'], true)) {
+        header('Content-Type: application/json; charset=utf-8');
+        echo json_encode(['success' => false, 'error' => 'El servicio de pedidos no está disponible temporalmente. Inténtalo más tarde.']);
+    } else {
+        require __DIR__ . '/views/servicio_no_disponible.php';
+    }
+    exit;
+}
+if (in_array($action, $acciones_producto, true)) {
+    $controller = new ProductoController();
+}
+if (in_array($action, $acciones_carrito, true)) {
+    $carritoController = new CarritoController();
+}
+if ($action === 'modo_caja' && isset($_GET['pos_action'])) {
+    $posController = new PosController();
+}
 
 // Rutas AJAX del POS (antes de la vista HTML para evitar conflictos de salida)
 if ($action === 'modo_caja' && isset($_GET['pos_action'])) {

@@ -49,7 +49,7 @@ foreach ($productos_por_cat as $cat => $rows) {
     </div>
 <?php else: ?>
     <div class="catalog-heading">
-        <span class="text-warning text-uppercase fw-bold small" style="letter-spacing: 3px;">COCINA COLOMBIANA · HECHA PARA DISFRUTAR</span>
+        <span class="text-warning text-uppercase fw-bold small" style="letter-spacing: 3px;">COMIDA TRADICIONAL · HECHA PARA DISFRUTAR</span>
         <h2 class="fw-bold display-5 text-dark mt-2">Algo rico te espera.</h2>
         <p class="catalog-intro">Explora la carta y prepara tu pedido a tu ritmo.</p>
         <p class="table-context"><?php echo $mesa_cliente ? '<i class="fas fa-chair" aria-hidden="true"></i> Mesa ' . (int)$mesa_cliente . ' · Tu pedido se comparte con esta mesa' : '¿Estás en el local? Escanea el QR de tu mesa para enviar tu pedido.'; ?></p>

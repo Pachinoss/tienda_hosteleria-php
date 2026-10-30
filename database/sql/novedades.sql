@@ -20,7 +20,7 @@
 --   productos, mesas, pedidos_mesas, carrito_mesas, ventas y sus datos originales.
 --   pedidos_mesas.origen, comentario y para_llevar ya figuran en ese archivo.
 -- NO FIGURA EN EL ARCHIVO APLICADO:
---   productos.modelo_3d; v7_servicios; v7_pedidos; v7_lineas_pedido; v7_cobros.
+--   v7_servicios; v7_pedidos; v7_lineas_pedido; v7_cobros.
 -- Las creaciones condicionales de tablas antiguas se conservan como compatibilidad,
 -- no como afirmación de que falten. Nunca volver a insertar los datos originales.
 -- La consulta siguiente distingue lo que existe y lo que falta en la base elegida.
@@ -41,7 +41,6 @@ FROM (
     UNION ALL SELECT 'pedidos_mesas','pedidos_mesas','','buen_gusto.sql'
     UNION ALL SELECT 'carrito_mesas','carrito_mesas','','buen_gusto.sql'
     UNION ALL SELECT 'ventas','ventas','','buen_gusto.sql'
-    UNION ALL SELECT 'productos.modelo_3d','productos','modelo_3d','NOVEDAD'
     UNION ALL SELECT 'pedidos_mesas.origen','pedidos_mesas','origen','buen_gusto.sql'
     UNION ALL SELECT 'pedidos_mesas.comentario','pedidos_mesas','comentario','buen_gusto.sql'
     UNION ALL SELECT 'pedidos_mesas.para_llevar','pedidos_mesas','para_llevar','buen_gusto.sql'
@@ -69,17 +68,7 @@ FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE()
 AND ((TABLE_NAME='mesas' AND COLUMN_NAME='id')
   OR (TABLE_NAME='productos' AND COLUMN_NAME='precio'));
 
--- 1. Campo del catálogo que no figura en buen_gusto.sql.
--- Añadir productos.modelo_3d únicamente si falta.
-SET @v7_sql = IF(
-    EXISTS (SELECT 1 FROM information_schema.COLUMNS
-            WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'productos' AND COLUMN_NAME = 'modelo_3d'),
-    'SELECT 1 AS columna_ya_existente',
-    'ALTER TABLE `productos` ADD COLUMN `modelo_3d` VARCHAR(255) DEFAULT NULL'
-);
-PREPARE v7_cambio FROM @v7_sql;
-EXECUTE v7_cambio;
-DEALLOCATE PREPARE v7_cambio;
+-- 1. La columna de modelos 3D se ha retirado de la aplicación.
 
 -- 2. YA INCLUIDAS EN buen_gusto.sql: compatibilidad, crear solo si faltan.
 CREATE TABLE IF NOT EXISTS pedidos_mesas (
@@ -268,7 +257,6 @@ FROM (
     UNION ALL SELECT 'pedidos_mesas','pedidos_mesas','','buen_gusto.sql'
     UNION ALL SELECT 'carrito_mesas','carrito_mesas','','buen_gusto.sql'
     UNION ALL SELECT 'ventas','ventas','','buen_gusto.sql'
-    UNION ALL SELECT 'productos.modelo_3d','productos','modelo_3d','NOVEDAD'
     UNION ALL SELECT 'pedidos_mesas.origen','pedidos_mesas','origen','buen_gusto.sql'
     UNION ALL SELECT 'pedidos_mesas.comentario','pedidos_mesas','comentario','buen_gusto.sql'
     UNION ALL SELECT 'pedidos_mesas.para_llevar','pedidos_mesas','para_llevar','buen_gusto.sql'

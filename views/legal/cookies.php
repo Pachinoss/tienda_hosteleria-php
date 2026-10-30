@@ -21,12 +21,12 @@ require_once 'views/layouts/layout_header.php'; ?>
         <p>El responsable del sitio web es:</p>
         <ul>
             <li><strong>Responsable:</strong> Germán Orozco Murcia</li>
-            <li><strong>Sitio web:</strong> Buen Gusto Paisa</li>
+            <li><strong>Sitio web:</strong> Local QR</li>
             <li><strong>Correo electrónico:</strong> <a href="mailto:joanpabloorozco@gmail.com">joanpabloorozco@gmail.com</a></li>
-            <li><strong>Domicilio:</strong> Calle Francisco Grande Covián 62</li>
+            <li><strong>Domicilio:</strong> <?php echo htmlspecialchars($settings['direccion_completa']); ?></li>
         </ul>
 
-        <h2 class="h5 fw-bold text-dark mt-4">3. ¿Qué tipos de cookies puede utilizar Buen Gusto Paisa?</h2>
+        <h2 class="h5 fw-bold text-dark mt-4">3. ¿Qué tipos de cookies puede utilizar Local QR?</h2>
         <p>El sitio web puede utilizar diferentes tipos de cookies dependiendo de las funcionalidades utilizadas.</p>
 
         <h3 class="h6 fw-bold text-dark mt-3">3.1. Cookies técnicas o necesarias</h3>
@@ -73,7 +73,7 @@ require_once 'views/layouts/layout_header.php'; ?>
         </ul>
         <p>El funcionamiento y tratamiento realizado mediante estas cookies estará sujeto también a las políticas de privacidad y cookies de sus respectivos proveedores.</p>
 
-        <h2 class="h5 fw-bold text-dark mt-4">4. Cookies utilizadas en Buen Gusto Paisa</h2>
+        <h2 class="h5 fw-bold text-dark mt-4">4. Cookies utilizadas en Local QR</h2>
         <p>Las cookies utilizadas pueden variar dependiendo de las funcionalidades activas en cada momento.</p>
         <div class="table-responsive">
             <table class="table table-bordered small">
@@ -124,8 +124,8 @@ require_once 'views/layouts/layout_header.php'; ?>
         <ul>
             <li><strong>Responsable:</strong> Germán Orozco Murcia</li>
             <li><strong>Correo electrónico:</strong> <a href="mailto:joanpabloorozco@gmail.com">joanpabloorozco@gmail.com</a></li>
-            <li><strong>Domicilio:</strong> Calle Francisco Grande Covián 62</li>
-            <li><strong>Web:</strong> Buen Gusto Paisa</li>
+            <li><strong>Domicilio:</strong> <?php echo htmlspecialchars($settings['direccion_completa']); ?></li>
+            <li><strong>Web:</strong> Local QR</li>
         </ul>
     </div>
 </div>

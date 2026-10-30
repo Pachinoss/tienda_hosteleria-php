@@ -18,9 +18,9 @@ require_once 'views/layouts/layout_header.php'; ?>
         <p>El responsable del tratamiento de los datos personales recogidos a través de este sitio web es:</p>
         <ul>
             <li><strong>Responsable:</strong> Germán Orozco Murcia</li>
-            <li><strong>Sitio web:</strong> Buen Gusto Paisa</li>
+            <li><strong>Sitio web:</strong> Local QR</li>
             <li><strong>Correo electrónico:</strong> <a href="mailto:joanpabloorozco@gmail.com">joanpabloorozco@gmail.com</a></li>
-            <li><strong>Domicilio:</strong> Calle Francisco Grande Covián 62</li>
+            <li><strong>Domicilio:</strong> <?php echo htmlspecialchars($settings['direccion_completa']); ?></li>
         </ul>
         <p>En adelante, el "Responsable".</p>
 
@@ -123,7 +123,7 @@ require_once 'views/layouts/layout_header.php'; ?>
         <ul>
             <li><strong>Responsable:</strong> Germán Augusto Orozco Murcia</li>
             <li><strong>Correo electrónico:</strong> <a href="mailto:joanpabloorozco@gmail.com">joanpabloorozco@gmail.com</a></li>
-            <li><strong>Web:</strong> Buen Gusto Paisa</li>
+            <li><strong>Web:</strong> Local QR</li>
         </ul>
     </div>
 </div>

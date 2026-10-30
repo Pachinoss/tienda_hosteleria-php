@@ -45,28 +45,6 @@ function obtenerError() {
     return $msg;
 }
 
-function procesarModeloSubido($archivo, $nombre_base = 'producto') {
-    if ($archivo['error'] !== UPLOAD_ERR_OK) return false;
-
-    $directorio = __DIR__ . '/../views/public/modelos/';
-    if (!is_dir($directorio)) mkdir($directorio, 0755, true);
-
-    $extensiones_permitidas = ['glb', 'gltf'];
-    $extension = strtolower(pathinfo($archivo['name'], PATHINFO_EXTENSION));
-    if (!in_array($extension, $extensiones_permitidas)) return false;
-
-    // Límite de 10MB para modelos
-    if ($archivo['size'] > 10 * 1024 * 1024) return false;
-
-    $nombre_unico = $nombre_base . '_' . time() . '_' . bin2hex(random_bytes(4)) . '.' . $extension;
-    $ruta_destino = $directorio . $nombre_unico;
-
-    if (move_uploaded_file($archivo['tmp_name'], $ruta_destino)) {
-        return 'views/public/modelos/' . $nombre_unico;
-    }
-    return false;
-}
-
 function obtenerUrlImagen($imagen) {
     return ($imagen === '' || $imagen === null) ? 'views/public/img/sin_imagen.svg' : $imagen;
 }

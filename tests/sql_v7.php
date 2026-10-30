@@ -15,12 +15,12 @@ $restored = $base . '_restore';
 foreach ([$manual, $automatic, $restored] as $name) $db->exec("CREATE DATABASE `$name` CHARACTER SET utf8mb4");
 foreach ([$manual, $automatic] as $name) {
     $db->exec("USE `$name`");
-    $db->exec(file_get_contents(__DIR__ . '/../database/schema_v6_baseline.sql'));
-    $db->exec(file_get_contents(__DIR__ . '/../database/fixtures_v6.sql'));
+    $db->exec(file_get_contents(__DIR__ . '/../database/sql/schema_v6_baseline.sql'));
+    $db->exec(file_get_contents(__DIR__ . '/../database/sql/fixtures_v6.sql'));
 }
 MigrationRunner::apply($db);
 $db->exec("USE `$manual`");
-$sql = file_get_contents(__DIR__ . '/../database/novedades.sql');
+$sql = file_get_contents(__DIR__ . '/../database/sql/novedades.sql');
 $source = require __DIR__ . '/../database/migrations/001_v7_orders.php';
 foreach ($source as $statement) {
     if (!str_contains($sql, $statement . ';')) throw new RuntimeException('SQL desincronizado con la migración');
@@ -42,7 +42,7 @@ $order = (int)$db->lastInsertId();
 $db->exec("INSERT INTO v7_lineas_pedido(pedido_id,producto_id,nombre,precio,cantidad,opciones_json,nota) VALUES ($order,2,'Plato ficticio',1234.56,1,'[]','Sin cebolla')");
 $db->exec("INSERT INTO v7_cobros(servicio_id,clave,huella,version_pedido,total) VALUES ($service,'prueba','prueba',1,1234.56)");
 // Ejecutar el inventario de solo lectura y consumir todos sus resultados.
-$inventory = $db->query(file_get_contents(__DIR__ . '/../database/inventario_v7.sql'));
+$inventory = $db->query(file_get_contents(__DIR__ . '/../database/sql/inventario_v7.sql'));
 $sets = 0;
 do { $inventory->fetchAll(PDO::FETCH_ASSOC); $sets++; } while ($inventory->nextRowset());
 $inventory->closeCursor();

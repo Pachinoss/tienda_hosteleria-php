@@ -49,16 +49,6 @@ require_once 'views/layouts/layout_header.php'; ?>
                 <input type="file" name="imagen" class="form-control" accept="image/jpeg,image/png,image/webp,image/gif">
                 <small class="text-muted">Formatos: JPG, PNG, WEBP, GIF. Máx 5MB. Se optimizará automáticamente.</small>
             </div>
-            <div class="mb-3">
-                <label class="form-label fw-bold">Modelo 3D Actual</label>
-                <input type="text" class="form-control" value="<?php echo htmlspecialchars($this->producto->modelo_3d ?? 'No subido'); ?>" readonly>
-                <input type="hidden" name="modelo_actual" value="<?php echo htmlspecialchars($this->producto->modelo_3d ?? ''); ?>">
-            </div>
-            <div class="mb-3">
-                <label class="form-label fw-bold">Cambiar Modelo 3D (opcional)</label>
-                <input type="file" name="modelo_3d" class="form-control" accept=".glb,.gltf">
-                <small class="text-muted">Formatos: GLB, GLTF. Máx 10MB.</small>
-            </div>
             <div class="mt-4">
                 <button type="submit" class="btn btn-warning fw-bold">Actualizar Plato</button>
                 <a href="index.php?action=listar" class="btn btn-secondary">Cancelar</a>

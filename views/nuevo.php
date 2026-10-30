@@ -44,11 +44,6 @@ require_once 'views/layouts/layout_header.php'; ?>
                 <small class="text-muted">Formatos: JPG, PNG, WEBP, GIF. Máx 5MB. Se optimizará automáticamente.</small>
             </div>
             <div class="mb-3">
-                <label class="form-label fw-bold">Modelo 3D (Opcional)</label>
-                <input type="file" name="modelo_3d" class="form-control" accept=".glb,.gltf">
-                <small class="text-muted">Formatos: GLB, GLTF. Máx 10MB.</small>
-            </div>
-            <div class="mb-3">
                 <label class="form-label fw-bold">O URL externa (opcional)</label>
                 <input type="text" name="imagen_url" class="form-control" placeholder="https://...">
                 <small class="text-muted">Si no subes archivo, puedes poner una URL.</small>

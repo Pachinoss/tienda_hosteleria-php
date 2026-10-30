@@ -26,11 +26,12 @@
             <div class="col-lg-6">
                 <h4 class="text-white fw-bold"><?php echo htmlspecialchars($settings['nombre']); ?></h4>
                 <p class="mt-3 lh-lg">
-                    Panadería y restaurante colombiano en el corazón de Madrid. Tradición, sabor y calidad artesanal desde nuestro origen hasta tu mesa.
+                    Panadería y restaurante de comida tradicional en el corazón de Madrid. Tradición, sabor y calidad artesanal desde nuestro origen hasta tu mesa.
                 </p>
                 <div class="d-flex gap-3 mt-3 fs-4">
-                    <a href="<?php echo htmlspecialchars($settings['redes']['tiktok']); ?>" target="_blank" rel="noopener noreferrer" aria-label="TikTok de <?php echo htmlspecialchars($settings['nombre']); ?>" class="text-warning text-decoration-none me-3"><i class="fab fa-tiktok"></i></a>
-                    <a href="<?php echo htmlspecialchars($settings['redes']['instagram']); ?>" target="_blank" rel="noopener noreferrer" aria-label="Instagram de <?php echo htmlspecialchars($settings['nombre']); ?>" class="text-warning text-decoration-none me-3"><i class="fab fa-instagram"></i></a>
+                    <?php foreach ($settings['redes'] as $red => $url): ?>
+                    <a href="<?php echo htmlspecialchars($url ?: '#'); ?>" <?php if ($url === ''): ?>onclick="return false;"<?php else: ?>target="_blank" rel="noopener noreferrer"<?php endif; ?> aria-label="<?php echo htmlspecialchars(ucfirst($red) . ' de ' . $settings['nombre']); ?>" class="text-warning text-decoration-none me-3"><i class="fab fa-<?php echo htmlspecialchars($red); ?>"></i></a>
+                    <?php endforeach; ?>
                 </div>
             </div>
 
@@ -62,7 +63,7 @@
         
         <hr class="border-secondary mt-4 mb-3">
         <div class="text-center">
-            <p class="mb-0">&copy; <?= date('Y') ?> <?php echo htmlspecialchars($settings['nombre_comercial']); ?>. Todos los derechos reservados.</p>
+            <p class="mb-0">&copy; <?= date('Y') ?> GermaX. Todos los derechos reservados.</p>
         </div>
     </div>
 </footer>
@@ -176,7 +177,7 @@
 </aside>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-<script src="views/public/main.js?v=6"></script>
+<script src="views/public/main.js?v=8"></script>
 
 </body>
 </html>

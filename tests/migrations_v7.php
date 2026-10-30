@@ -10,8 +10,8 @@ $db = new PDO('mysql:unix_socket=' . $socket . ';charset=utf8mb4', $user, '', [P
 $name = 'tienda_v7_test_' . bin2hex(random_bytes(6));
 $db->exec("CREATE DATABASE `$name` CHARACTER SET utf8mb4");
 $db->exec("USE `$name`");
-$db->exec(file_get_contents(__DIR__ . '/../database/schema_v6_baseline.sql'));
-$db->exec(file_get_contents(__DIR__ . '/../database/fixtures_v6.sql'));
+$db->exec(file_get_contents(__DIR__ . '/../database/sql/schema_v6_baseline.sql'));
+$db->exec(file_get_contents(__DIR__ . '/../database/sql/fixtures_v6.sql'));
 $before = $db->query('SELECT * FROM productos ORDER BY id')->fetchAll(PDO::FETCH_ASSOC);
 if (MigrationRunner::apply($db) !== ['001_v7_orders']) throw new RuntimeException('Primera aplicación incorrecta');
 if (MigrationRunner::apply($db) !== []) throw new RuntimeException('Migración repetida');

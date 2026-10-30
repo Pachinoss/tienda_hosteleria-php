@@ -20,7 +20,6 @@ class Producto {
     public $descripcion;
     public $precio;
     public $imagen;
-    public $modelo_3d; // NUEVO
     public $categoria; 
 
     public function __construct($db) {
@@ -48,7 +47,6 @@ class Producto {
             $this->descripcion = $row['descripcion'];
             $this->precio = $row['precio'];
             $this->imagen = $row['imagen'];
-            $this->modelo_3d = $row['modelo_3d']; // NUEVO
             $this->categoria = $row['categoria'];
             return true;
         }
@@ -57,21 +55,19 @@ class Producto {
 
     // CREATE
     public function crear() {
-        $query = "INSERT INTO " . $this->table_name . " (nombre, descripcion, precio, imagen, modelo_3d, categoria) VALUES (:nombre, :descripcion, :precio, :imagen, :modelo_3d, :categoria)";
+        $query = "INSERT INTO " . $this->table_name . " (nombre, descripcion, precio, imagen, categoria) VALUES (:nombre, :descripcion, :precio, :imagen, :categoria)";
         $stmt = $this->conn->prepare($query);
 
         $this->nombre=htmlspecialchars(strip_tags($this->nombre));
         $this->descripcion=htmlspecialchars(strip_tags($this->descripcion));
         $this->precio=htmlspecialchars(strip_tags($this->precio));
         $this->imagen=htmlspecialchars(strip_tags($this->imagen));
-        $this->modelo_3d=htmlspecialchars(strip_tags($this->modelo_3d)); // NUEVO
         $this->categoria=htmlspecialchars(strip_tags($this->categoria));
 
         $stmt->bindParam(":nombre", $this->nombre);
         $stmt->bindParam(":descripcion", $this->descripcion);
         $stmt->bindParam(":precio", $this->precio);
         $stmt->bindParam(":imagen", $this->imagen);
-        $stmt->bindParam(":modelo_3d", $this->modelo_3d); // NUEVO
         $stmt->bindParam(":categoria", $this->categoria);
 
         return $stmt->execute();
@@ -79,14 +75,13 @@ class Producto {
 
     // UPDATE
     public function actualizar() {
-        $query = "UPDATE " . $this->table_name . " SET nombre = :nombre, descripcion = :descripcion, precio = :precio, imagen = :imagen, modelo_3d = :modelo_3d, categoria = :categoria WHERE id = :id";
+        $query = "UPDATE " . $this->table_name . " SET nombre = :nombre, descripcion = :descripcion, precio = :precio, imagen = :imagen, categoria = :categoria WHERE id = :id";
         $stmt = $this->conn->prepare($query);
 
         $this->nombre=htmlspecialchars(strip_tags($this->nombre));
         $this->descripcion=htmlspecialchars(strip_tags($this->descripcion));
         $this->precio=htmlspecialchars(strip_tags($this->precio));
         $this->imagen=htmlspecialchars(strip_tags($this->imagen));
-        $this->modelo_3d=htmlspecialchars(strip_tags($this->modelo_3d)); // NUEVO
         $this->categoria=htmlspecialchars(strip_tags($this->categoria));
         $this->id=htmlspecialchars(strip_tags($this->id));
 
@@ -94,7 +89,6 @@ class Producto {
         $stmt->bindParam(":descripcion", $this->descripcion);
         $stmt->bindParam(":precio", $this->precio);
         $stmt->bindParam(":imagen", $this->imagen);
-        $stmt->bindParam(":modelo_3d", $this->modelo_3d); // NUEVO
         $stmt->bindParam(":categoria", $this->categoria);
         $stmt->bindParam(":id", $this->id);
 

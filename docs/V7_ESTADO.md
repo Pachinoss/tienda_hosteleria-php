@@ -74,8 +74,8 @@ El siguiente bloque es introducir el borrador versionado y la lógica transaccio
 
 El propietario solicita `novedades.sql` y continuar F0 sin depender de aplicar cambios a la base real. Se completa el trabajo independiente en la instancia aislada:
 
-- [`database/novedades.sql`](../database/novedades.sql): cuatro tablas nuevas, equivalentes a la migración 001. Sin `USE`, borrados, datos ficticios ni credenciales; requiere la base V6 existente. Es la estructura inicial de F0, no todas las tablas de las futuras funciones V7.
-- [`database/inventario_v7.sql`](../database/inventario_v7.sql): consultas de solo lectura de versión, motores, columnas, índices y claves foráneas. Permite revisar el esquema efectivo antes de decidir la importación.
+- [`database/sql/novedades.sql`](../database/sql/novedades.sql): cuatro tablas nuevas, equivalentes a la migración 001. Sin `USE`, borrados, datos ficticios ni credenciales; requiere la base V6 existente. Es la estructura inicial de F0, no todas las tablas de las futuras funciones V7.
+- [`database/sql/inventario_v7.sql`](../database/sql/inventario_v7.sql): consultas de solo lectura de versión, motores, columnas, índices y claves foráneas. Permite revisar el esquema efectivo antes de decidir la importación.
 - Excepciones concretas en `.gitignore` para incluir ambos SQL sin permitir volcados de datos comerciales.
 - `tests/sql_v7.php`: comparación de SQL manual y ejecutor PHP, importación repetida, inventario y respaldo/restauración en bases ficticias nuevas.
 - Actualizado [V7_MIGRACIONES.md](V7_MIGRACIONES.md) con instrucciones de importación, compatibilidad y separación entre instalación manual y registro del ejecutor.

@@ -1,7 +1,7 @@
 -- BUENGUSTO_2.SQL — Cambios ausentes de buen_gusto.sql
 -- Referencia revisada: 14-09-2026. No se ha confirmado el esquema remoto.
 -- Aplicar sobre la base existente, seleccionada previamente en phpMyAdmin.
--- Incluye solamente productos.modelo_3d y las cuatro tablas nuevas V7.
+-- Incluye solamente las cuatro tablas nuevas V7.
 -- No volver a importar buen_gusto.sql ni importar además novedades.sql:
 -- esta es una variante de compatibilidad de novedades.sql, NO importar ambas.
 -- No inserta productos, mesas, pedidos ni datos ficticios. No elimina registros.
@@ -13,15 +13,6 @@
 -- No registra schema_migrations ni activa los futuros controladores V7.
 -- No combinar con el ejecutor PHP sin conciliar previamente su registro.
 
--- 1. COMPROBAR LA COLUMNA (solo lectura).
--- Ejecutar primero este bloque. Si devuelve una fila, la columna YA existe.
-
-
--- Ejecutar la siguiente sentencia POR SEPARADO solo si la consulta anterior
--- NO devuelve filas. Se deja comentada para evitar error de columna duplicada
--- tras una importación parcial. No necesita variables ni sentencias preparadas.
--- ALTER TABLE productos ADD COLUMN modelo_3d VARCHAR(255) DEFAULT NULL;
-
 -- 2. Nuevas tablas, ordenadas según sus dependencias.
 -- Variante SIN CHECK por los errores comunicados. Conserva claves foráneas
 -- e índices únicos, pero NO impide cantidades/importes negativos, valores de
@@ -29,7 +20,6 @@
 -- de activar escrituras V7: no se han implementado en PHP en este cambio.
 -- Las tablas que ya existan se conservan sin cambiar sus restricciones.
 -- No equivale en garantías al esquema de migrations/001_v7_orders.php.
-SHOW COLUMNS FROM productos LIKE 'modelo_3d';
 CREATE TABLE IF NOT EXISTS v7_servicios (
         id INT AUTO_INCREMENT PRIMARY KEY,
         mesa_id INT NOT NULL,
