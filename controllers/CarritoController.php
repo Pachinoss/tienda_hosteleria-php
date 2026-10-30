@@ -38,7 +38,6 @@ class CarritoController {
         $this->carritoMesa = new CarritoMesaModel($this->db);
         $this->restaurarDeCookie();
     }
-
     private function guardarCookie() {
         if (!empty($_SESSION['carrito'])) {
             $data = json_encode($_SESSION['carrito']);
@@ -47,7 +46,6 @@ class CarritoController {
             setcookie('carrito_backup', '', time() - 3600, '/');
         }
     }
-
     private function restaurarDeCookie() {
         if (empty($_SESSION['carrito']) && !empty($_COOKIE['carrito_backup'])) {
             $data = json_decode($_COOKIE['carrito_backup'], true);
@@ -56,7 +54,6 @@ class CarritoController {
             }
         }
     }
-
     private function mesaIdActual() {
         $mesa_numero = $_SESSION['mesa_cliente'] ?? null;
         if (!$mesa_numero) return null;
