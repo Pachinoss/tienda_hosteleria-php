@@ -18,7 +18,10 @@ require_once 'views/layouts/layout_header.php'; ?>
             <div class="mb-3">
                 <label for="producto-categoria" class="form-label fw-bold">Categoría</label>
                 <select id="producto-categoria" name="categoria" class="form-select" required>
-                    <option value="platos_principales">Platos Principales</option>
+                    <option value="bocadillos">Bocadillos</option>
+                    <option value="tapas">Tapas</option>
+                    <option value="raciones">Raciones</option>
+                    <option value="platos_principales" selected>Platos Principales</option>
                     <option value="desayunos">Desayunos</option>
                     <option value="refrescos">Refrescos</option>
                     <option value="jugos">Jugos</option>
@@ -40,13 +43,13 @@ require_once 'views/layouts/layout_header.php'; ?>
             </div>
             <div class="mb-3">
                 <label class="form-label fw-bold">Imagen del Plato</label>
-                <input type="file" name="imagen" class="form-control" accept="image/jpeg,image/png,image/webp,image/gif">
-                <small class="text-muted">Formatos: JPG, PNG, WEBP, GIF. Máx 5MB. Se optimizará automáticamente.</small>
+                <input type="file" name="imagen" class="form-control" accept="image/jpeg,image/png,image/webp,image/gif,image/bmp,image/avif">
+                <small class="text-muted">JPG, PNG, WEBP, GIF, BMP o AVIF. Máx. 5 MB y 16 megapíxeles. Se guarda solo la versión WebP; las animaciones se convierten en imagen fija.</small>
             </div>
             <div class="mb-3">
                 <label class="form-label fw-bold">O URL externa (opcional)</label>
-                <input type="text" name="imagen_url" class="form-control" placeholder="https://...">
-                <small class="text-muted">Si no subes archivo, puedes poner una URL.</small>
+                <input type="url" name="imagen_url" class="form-control" placeholder="https://ejemplo.com/plato.jpg">
+                <small class="text-muted">Enlace público directo: la imagen se descargará y guardará como WebP. Si subes un archivo, se usará ese archivo.</small>
             </div>
             <div class="mt-4">
                 <button type="submit" class="btn btn-success fw-bold">Guardar Plato</button>

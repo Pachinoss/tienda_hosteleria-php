@@ -17,12 +17,14 @@ if (!$producto->crear()) throw new RuntimeException('No se pudo crear el product
 $producto->id = (int)$db->lastInsertId();
 $producto->nombre = 'Plato actualizado';
 $producto->precio = '14.25';
+$producto->imagen = 'https://example.com/plato.jpg?width=800&format=webp';
 if (!$producto->actualizar()) throw new RuntimeException('No se pudo actualizar el producto');
 $lectura = new Producto($db);
 $lectura->id = $producto->id;
 if (!$lectura->leerUno() || $lectura->nombre !== 'Plato actualizado' || (float)$lectura->precio !== 14.25) {
     throw new RuntimeException('El detalle no conserva los cambios');
 }
+if ($lectura->imagen !== $producto->imagen) throw new RuntimeException('La URL de imagen no conserva sus parámetros');
 if (count($lectura->leerTodos()->fetchAll(PDO::FETCH_ASSOC)) !== 1) throw new RuntimeException('Listado incorrecto');
 if (!$lectura->eliminar() || $db->query('SELECT COUNT(*) FROM productos')->fetchColumn() != 0) throw new RuntimeException('Borrado incorrecto');
 restore_error_handler();

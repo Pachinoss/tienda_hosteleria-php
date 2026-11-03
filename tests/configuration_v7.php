@@ -44,9 +44,9 @@ try {
     putenv('V7_EMPTY=');
     putenv('V7_VALUE');
     loadEnv($file);
-    checkV7(getenv('V7_KEEP') === 'proceso', 'El archivo sobrescribió el proceso');
-    checkV7(getenv('V7_EMPTY') === '', 'Se perdió una variable vacía explícita');
-    checkV7(getenv('V7_VALUE') === 'a=b', 'Valor con igual mal interpretado');
+    checkV7(appEnv('V7_KEEP') === 'proceso', 'El archivo sobrescribió el proceso');
+    checkV7(appEnv('V7_EMPTY') === '', 'Se perdió una variable vacía explícita');
+    checkV7(appEnv('V7_VALUE') === 'a=b', 'Valor con igual mal interpretado');
     rejectedV7(fn() => loadEnv($file . '.missing'));
 } finally { unlink($file); }
 echo "OK: aislamiento, precedencia, configuración incompleta, socket, nombre, DSN y puerto. Sin conexiones.\n";

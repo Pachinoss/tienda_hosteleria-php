@@ -14,10 +14,12 @@ require_once 'views/layouts/layout_header.php'; ?>
         <h2 class="mb-4">Editar Plato</h2>
         <form action="index.php?action=editar&id=<?php echo htmlspecialchars($this->producto->id); ?>" method="POST" enctype="multipart/form-data" class="bg-white p-4 shadow rounded">
             <input type="hidden" name="_token" value="<?php echo generarTokenCsrf(); ?>">
-            <input type="hidden" name="imagen_actual" value="<?php echo htmlspecialchars($this->producto->imagen); ?>">
             <div class="mb-3">
                 <label for="producto-categoria" class="form-label fw-bold">Categoría</label>
                 <select id="producto-categoria" name="categoria" class="form-select" required>
+                    <option value="bocadillos" <?php echo ($this->producto->categoria == 'bocadillos') ? 'selected' : ''; ?>>Bocadillos</option>
+                    <option value="tapas" <?php echo ($this->producto->categoria == 'tapas') ? 'selected' : ''; ?>>Tapas</option>
+                    <option value="raciones" <?php echo ($this->producto->categoria == 'raciones') ? 'selected' : ''; ?>>Raciones</option>
                     <option value="platos_principales" <?php echo ($this->producto->categoria == 'platos_principales') ? 'selected' : ''; ?>>Platos Principales</option>
                     <option value="desayunos" <?php echo ($this->producto->categoria == 'desayunos') ? 'selected' : ''; ?>>Desayunos</option>
                     <option value="refrescos" <?php echo ($this->producto->categoria == 'refrescos') ? 'selected' : ''; ?>>Refrescos</option>
@@ -46,8 +48,13 @@ require_once 'views/layouts/layout_header.php'; ?>
             </div>
             <div class="mb-3">
                 <label class="form-label fw-bold">Cambiar Imagen (opcional)</label>
-                <input type="file" name="imagen" class="form-control" accept="image/jpeg,image/png,image/webp,image/gif">
-                <small class="text-muted">Formatos: JPG, PNG, WEBP, GIF. Máx 5MB. Se optimizará automáticamente.</small>
+                <input type="file" name="imagen" class="form-control" accept="image/jpeg,image/png,image/webp,image/gif,image/bmp,image/avif">
+                <small class="text-muted">JPG, PNG, WEBP, GIF, BMP o AVIF. Máx. 5 MB y 16 megapíxeles. Se guarda solo la versión WebP; las animaciones se convierten en imagen fija.</small>
+            </div>
+            <div class="mb-3">
+                <label for="producto-imagen-url" class="form-label fw-bold">O URL de imagen (opcional)</label>
+                <input id="producto-imagen-url" type="url" name="imagen_url" class="form-control" placeholder="https://ejemplo.com/plato.jpg">
+                <small class="text-muted">Enlace público directo: la imagen se descargará y guardará como WebP. Si subes un archivo, se usará ese archivo. Deja ambos campos vacíos para conservar la imagen actual.</small>
             </div>
             <div class="mt-4">
                 <button type="submit" class="btn btn-warning fw-bold">Actualizar Plato</button>

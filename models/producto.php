@@ -61,7 +61,7 @@ class Producto {
         $this->nombre=htmlspecialchars(strip_tags($this->nombre));
         $this->descripcion=htmlspecialchars(strip_tags($this->descripcion));
         $this->precio=htmlspecialchars(strip_tags($this->precio));
-        $this->imagen=htmlspecialchars(strip_tags($this->imagen));
+        $this->imagen=trim(strip_tags($this->imagen));
         $this->categoria=htmlspecialchars(strip_tags($this->categoria));
 
         $stmt->bindParam(":nombre", $this->nombre);
@@ -81,7 +81,7 @@ class Producto {
         $this->nombre=htmlspecialchars(strip_tags($this->nombre));
         $this->descripcion=htmlspecialchars(strip_tags($this->descripcion));
         $this->precio=htmlspecialchars(strip_tags($this->precio));
-        $this->imagen=htmlspecialchars(strip_tags($this->imagen));
+        $this->imagen=trim(strip_tags($this->imagen));
         $this->categoria=htmlspecialchars(strip_tags($this->categoria));
         $this->id=htmlspecialchars(strip_tags($this->id));
 

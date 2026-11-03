@@ -24,7 +24,7 @@
  */
 require_once __DIR__ . '/config/load_env.php';
 
-$app_env = getenv('APP_ENV') ?: 'production';
+$app_env = appEnv('APP_ENV') ?: 'production';
 
 if ($app_env === 'development') {
     ini_set('display_errors', 1);
@@ -52,8 +52,8 @@ if (isset($_POST['btn_login'])) {
     if (!validarTokenCsrf($_POST['_token'] ?? '')) {
         $error_login = "Token de seguridad inválido";
     } else {
-        $admin_user = getenv('ADMIN_USER') ?: 'dueño';
-        $admin_pass = getenv('ADMIN_PASS') ?: '1234';
+        $admin_user = appEnv('ADMIN_USER') ?: 'dueño';
+        $admin_pass = appEnv('ADMIN_PASS') ?: '1234';
 
         if ($_POST['usuario'] === $admin_user && hash_equals($admin_pass, $_POST['password'])) {
             if ($app_env === 'production') {
@@ -304,7 +304,7 @@ switch ($action) {
         $nombre = mb_substr($nombre, 0, 100, 'UTF-8');
         $mensaje = mb_substr($mensaje, 0, 1000, 'UTF-8');
 
-        $web3forms_key = getenv('WEB3FORMS_KEY');
+        $web3forms_key = appEnv('WEB3FORMS_KEY');
         if ($web3forms_key) {
             $ch = curl_init('https://api.web3forms.com/submit');
             curl_setopt_array($ch, [
