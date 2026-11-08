@@ -49,15 +49,18 @@ $total_inicio = $mesa_activa_id ? $pedidoModel->totalPorMesa($mesa_activa_id) : 
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Modo Caja - Local QR</title>
+    <link rel="icon" type="image/svg+xml" href="<?php echo htmlspecialchars($settings['logo_compacto']); ?>">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="views/public/style.css">
-    <link rel="stylesheet" href="views/public/design.css?v=6">
+    <link rel="stylesheet" href="views/public/design.css?v=7">
+    <link rel="stylesheet" href="views/public/caja.css?v=1">
 </head>
 <body class="page-modo_caja">
 
     <div class="top-bar">
         <div class="d-flex align-items-center gap-3">
+            <img src="<?php echo htmlspecialchars($settings['logo_compacto']); ?>" alt="<?php echo htmlspecialchars($settings['nombre']); ?>" width="36" height="36">
             <span class="text-warning fw-bold fs-5"><i class="fas fa-cash-register"></i> CAJA</span>
             <span class="text-secondary" id="reloj"></span>
         </div>
@@ -69,9 +72,18 @@ $total_inicio = $mesa_activa_id ? $pedidoModel->totalPorMesa($mesa_activa_id) : 
         </div>
     </div>
 
-    <div class="pos-container">
+    <div class="pos-editor-bar" id="pos-editor-bar" hidden>
+        <div><strong>Editando la distribución</strong><small>Arrastra los encabezados o usa las flechas. Ajusta el ancho y la altura de cada panel.</small></div>
+        <div class="d-flex flex-wrap gap-2">
+            <button type="button" class="btn btn-outline-secondary btn-sm" id="pos-layout-reset">Distribución original</button>
+            <button type="button" class="btn btn-outline-secondary btn-sm" id="pos-layout-cancel">Cancelar</button>
+            <button type="button" class="btn btn-success btn-sm" id="pos-layout-save">Guardar distribución</button>
+        </div>
+    </div>
+
+    <div class="pos-container" id="pos-paneles">
         
-        <div class="col-productos">
+        <div class="col-productos" data-pos-panel="productos" data-panel-label="Productos">
             <div class="categorias-bar">
                 <button class="cat-btn active" onclick="filtrar('todos', this)">Todos</button>
                 <button class="cat-btn" onclick="filtrar('platos_principales', this)">Platos</button>
@@ -84,25 +96,26 @@ $total_inicio = $mesa_activa_id ? $pedidoModel->totalPorMesa($mesa_activa_id) : 
                 <button class="btn btn-outline-secondary cat-btn" onclick="filtrar('panaderia', this)">Panadería</button>
             </div>
             <div class="grid-productos">
-                <?php while ($row = $stmt->fetch(PDO::FETCH_ASSOC)): 
-                    extract($row); 
+                <?php while ($row = $stmt->fetch(PDO::FETCH_ASSOC)):
                     $url_imagen = obtenerUrlImagen($row['imagen']); 
                 ?>
-                    <div class="card card-caja" data-categoria="<?php echo htmlspecialchars(strtolower($row['categoria'])); ?>">
-                        <img src="<?php echo htmlspecialchars($url_imagen); ?>" class="card-img-top" alt="<?php echo htmlspecialchars($row['nombre']); ?>" loading="lazy">
-                        <div class="card-body">
-                            <p class="nombre card-title"><?php echo htmlspecialchars($row['nombre']); ?></p>
-                            <div class="precio"><?php echo formatoPrecio($row['precio']); ?></div>
-                            <button type="button" data-id="<?php echo $row['id']; ?>" class="btn w-80 btn-add-caja">
-                                <i class="fas fa-plus me-1" aria-hidden="true"></i> Añadir
-                            </button>
-                        </div>
-                    </div>
+                    <button type="button" class="card card-caja btn-add-caja" data-id="<?php echo (int)$row['id']; ?>"
+                        data-categoria="<?php echo htmlspecialchars(strtolower($row['categoria'])); ?>"
+                        title="<?php echo htmlspecialchars($row['nombre']); ?>">
+                        <img src="<?php echo htmlspecialchars($url_imagen); ?>" class="card-img-top" alt="" loading="lazy">
+                        <span class="card-body">
+                            <span class="nombre card-title"><?php echo htmlspecialchars($row['nombre']); ?></span>
+                            <span class="pos-card-bottom">
+                                <span class="precio"><?php echo formatoPrecio($row['precio']); ?></span>
+                                <span class="pos-add-label" aria-label="Añadir"><i class="fas fa-plus" aria-hidden="true"></i></span>
+                            </span>
+                        </span>
+                    </button>
                 <?php endwhile; ?>
             </div>
         </div>
 
-        <div class="col-calculadora">
+        <div class="col-calculadora" data-pos-panel="pedido" data-panel-label="Pedido y caja">
             <div class="ticket-header">
                 <i class="fas fa-receipt me-1"></i> MESA <?php echo $mesa_activa_numero ? 'Nº ' . $mesa_activa_numero : '(Selecciona una)' ?>
             </div>
@@ -122,7 +135,7 @@ $total_inicio = $mesa_activa_id ? $pedidoModel->totalPorMesa($mesa_activa_id) : 
                 <span>TOTAL:</span>
                 <span id="ticket-total-amount"><?php echo formatoPrecio($total_inicio); ?></span>
             </div>
-<div class="p-2 bg-dark border-top border-secondary d-flex gap-2">
+            <div class="p-2 bg-dark border-top border-secondary d-flex gap-2 pos-actions-cobro">
                 <button type="button" id="btn-cobrar" class="btn btn-success flex-grow-1 fw-bold py-2 text-uppercase shadow-sm" style="font-size: 0.8rem;">
                     <i class="fas fa-cash-register me-1"></i> Cobrar
                 </button>
@@ -131,13 +144,13 @@ $total_inicio = $mesa_activa_id ? $pedidoModel->totalPorMesa($mesa_activa_id) : 
                 </button>
             </div>
 
-            <div class="p-2 bg-dark border-top border-secondary">
+            <div class="p-2 bg-dark border-top border-secondary" data-pos-accion="imprimir">
                 <button type="button" id="btn-imprimir-comanda" class="btn btn-info w-100 fw-bold py-2 text-uppercase shadow-sm" style="font-size:0.8rem;">
                     <i class="fas fa-print me-1"></i> Imprimir Comanda
                 </button>
             </div>
 
-            <div class="p-2 bg-dark border-top border-secondary">
+            <div class="p-2 bg-dark border-top border-secondary" data-pos-accion="calculadora">
                 <button type="button" id="btn-toggle-calc" class="btn btn-warning w-100 fw-bold py-2 text-uppercase shadow-sm" style="font-size:0.8rem;">
                     <i class="fas fa-calculator me-1"></i> Calculadora
                 </button>
@@ -167,14 +180,14 @@ $total_inicio = $mesa_activa_id ? $pedidoModel->totalPorMesa($mesa_activa_id) : 
                 </div>
             </div>
 
-            <div class="p-2 border-top border-secondary">
+            <div class="p-2 border-top border-secondary" data-pos-accion="cierre">
                 <button type="button" id="btn-fin-dia" class="btn btn-warning w-100 fw-bold py-2 text-uppercase shadow-sm" style="font-size:0.8rem;">
                     <i class="fas fa-print me-1"></i> Fin de día
                 </button>
             </div>
         </div>
 
-        <div class="col-mesas">
+        <div class="col-mesas" data-pos-panel="mesas" data-panel-label="Mesas">
             <h6 class="text-uppercase text-warning text-center mb-3" style="letter-spacing:2px; font-size:0.8rem;"><i class="fas fa-chair me-1"></i> Mesas</h6>
             <?php foreach ($mesas_caja as $mesa): ?>
                 <div role="button" tabindex="0" class="mesa-card <?php echo htmlspecialchars($mesa['estado']); ?> <?php echo ($mesa['id'] == $mesa_activa_id) ? 'seleccionada' : ''; ?>" data-numero="<?php echo (int)$mesa['numero']; ?>" data-id="<?php echo htmlspecialchars($mesa['id']); ?>">
@@ -189,6 +202,20 @@ $total_inicio = $mesa_activa_id ? $pedidoModel->totalPorMesa($mesa_activa_id) : 
             <?php endforeach; ?>
         </div>
     </div>
+
+    <template id="pos-panel-editor">
+        <div class="pos-panel-editor" hidden>
+            <div class="pos-panel-handle" data-panel-handle><i class="fas fa-grip-vertical" aria-hidden="true"></i> <strong data-panel-title></strong></div>
+            <div class="pos-panel-editor-tools">
+                <button type="button" class="btn btn-outline-secondary btn-sm" data-panel-move="-1" aria-label="Mover antes" title="Mover antes">←</button>
+                <button type="button" class="btn btn-outline-secondary btn-sm" data-panel-move="1" aria-label="Mover después" title="Mover después">→</button>
+                <label class="pos-width-control">Ancho <select class="form-select form-select-sm" data-panel-width></select></label>
+                <label>Altura <select class="form-select form-select-sm" data-panel-height>
+                    <option value="auto">Automática</option><option value="baja">Compacta</option><option value="media">Media</option><option value="alta">Amplia</option>
+                </select></label>
+            </div>
+        </div>
+    </template>
 
     <!-- MODAL DE CONFIRMACIÓN POS -->
     <div class="modal fade" id="modalConfirmacionPos" tabindex="-1" aria-hidden="true" data-bs-backdrop="static">
@@ -223,15 +250,53 @@ $total_inicio = $mesa_activa_id ? $pedidoModel->totalPorMesa($mesa_activa_id) : 
 
     <audio id="audio-comanda" src="views/public/Sonidos/comanda.mp3" preload="auto"></audio>
 
-    <!-- MODAL DE AJUSTES DEL LOCAL -->
+    <!-- MODAL DE AJUSTES DE CAJA -->
     <div class="modal fade" id="modalAjustes" tabindex="-1" aria-hidden="true">
-        <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
             <div class="modal-content" style="background-color: #2c3e50; color: white;">
                 <div class="modal-header border-bottom border-secondary">
-                    <h5 class="modal-title fw-bold"><i class="fas fa-cog text-warning me-2"></i> Ajustes del Local</h5>
+                    <h5 class="modal-title fw-bold"><i class="fas fa-cog text-warning me-2"></i> Ajustes de caja</h5>
                     <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
                 </div>
                 <div class="modal-body">
+                    <div class="pos-settings-grid">
+                        <fieldset class="pos-setting">
+                            <legend>Apariencia</legend>
+                            <label for="pos-theme" class="form-label">Tema de color</label>
+                            <select id="pos-theme" class="form-select">
+                                <option value="predeterminado">Predeterminado</option>
+                                <?php foreach (['verde' => 'Verde', 'azul' => 'Azul', 'negro' => 'Negro', 'amarillo' => 'Amarillo oscuro'] as $familia => $nombreTema): ?>
+                                    <optgroup label="<?= $nombreTema ?>">
+                                        <option value="<?= $familia ?>-0"><?= $nombreTema ?> · base</option>
+                                        <?php for ($tono = 1; $tono <= 3; $tono++): ?>
+                                            <option value="<?= $familia ?>-<?= $tono ?>"><?= $nombreTema ?> · claro <?= $tono ?></option>
+                                        <?php endfor; ?>
+                                    </optgroup>
+                                <?php endforeach; ?>
+                                <option value="personalizado">Personalizado</option>
+                            </select>
+                            <div class="pos-custom-color" id="pos-custom-color" hidden>
+                                <label for="pos-theme-color">Color principal</label>
+                                <input type="color" class="form-control form-control-color" id="pos-theme-color" value="#183c32">
+                            </div>
+                            <small>El contraste del texto y los botones se ajusta al tema.</small>
+                        </fieldset>
+                        <fieldset class="pos-setting">
+                            <legend>Botones de caja</legend>
+                            <?php foreach (['agregar' => 'Añadir productos', 'quitar' => 'Quitar del pedido', 'cobrar' => 'Cobrar', 'liberar' => 'Liberar mesa', 'imprimir' => 'Imprimir comanda', 'calculadora' => 'Calculadora', 'cierre' => 'Fin de día'] as $accion => $etiqueta): ?>
+                                <label class="form-check form-switch">
+                                    <input class="form-check-input" type="checkbox" data-pos-habilitar="<?= $accion ?>" checked>
+                                    <span class="form-check-label"><?= $etiqueta ?></span>
+                                </label>
+                            <?php endforeach; ?>
+                        </fieldset>
+                    </div>
+                    <div class="pos-setting pos-setting-layout">
+                        <div><strong>Distribución de paneles</strong><small>Personaliza Productos, Pedido y Mesas. Los cambios se guardan en este navegador.</small></div>
+                        <button type="button" class="btn btn-warning fw-bold" id="pos-layout-edit"><i class="fas fa-pen-ruler me-1" aria-hidden="true"></i> Editar</button>
+                    </div>
+                    <details class="pos-setting pos-local-details">
+                    <summary>Datos del local</summary>
                     <ul class="list-unstyled d-flex flex-column gap-3 mb-0">
                         <li>
                             <small class="text-warning text-uppercase fw-bold">Nombre</small>
@@ -264,6 +329,7 @@ $total_inicio = $mesa_activa_id ? $pedidoModel->totalPorMesa($mesa_activa_id) : 
                             </div>
                         </li>
                     </ul>
+                    </details>
                 </div>
                 <div class="modal-footer border-top border-secondary">
                     <button type="button" class="btn btn-warning fw-bold" data-bs-dismiss="modal"><i class="fas fa-check me-1"></i> Aceptar</button>
@@ -273,6 +339,7 @@ $total_inicio = $mesa_activa_id ? $pedidoModel->totalPorMesa($mesa_activa_id) : 
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="views/public/main.js?v=8"></script>
+    <script src="views/public/main.js?v=9"></script>
+    <script src="views/public/caja.js?v=1"></script>
 </body>
 </html>

@@ -24,7 +24,7 @@
         <div class="row g-4">
             
             <div class="col-lg-6">
-                <h4 class="text-white fw-bold"><?php echo htmlspecialchars($settings['nombre']); ?></h4>
+                <h4 class="mb-0"><img src="<?php echo htmlspecialchars($settings['logo_claro']); ?>" alt="<?php echo htmlspecialchars($settings['nombre']); ?>" class="footer-brand-logo" width="519" height="160"></h4>
                 <p class="mt-3 lh-lg">
                     Panadería y restaurante de comida tradicional en el corazón de Madrid. Tradición, sabor y calidad artesanal desde nuestro origen hasta tu mesa.
                 </p>

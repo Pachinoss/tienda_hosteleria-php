@@ -1,0 +1,130 @@
+.page-inicio {
+    background: #faf8f3;
+}
+
+.page-inicio .home-hero {
+    position: relative;
+    isolation: isolate;
+    grid-template-columns: 1fr;
+    min-height: clamp(520px, 69svh, 760px);
+    max-width: 1600px;
+    margin: 0 auto;
+    overflow: hidden;
+    background: var(--ink-deep);
+}
+
+.page-inicio .hero-photo {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    min-height: 0;
+    max-height: none;
+}
+
+.page-inicio .hero-photo img {
+    object-position: 64% 55%;
+}
+
+.page-inicio .hero-photo::after {
+    inset: 0;
+    background: linear-gradient(90deg, #0b201aeF 0%, #0b201ad6 30%, #0b201a64 62%, #0b201a1a 100%);
+}
+
+.page-inicio .hero-copy {
+    padding: clamp(44px, 6vw, 100px) clamp(24px, 7vw, 112px);
+}
+
+.page-inicio .hero-copy .eyebrow {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 18px;
+    color: #f4d496;
+    text-transform: uppercase;
+}
+
+.page-inicio .hero-copy .eyebrow::before {
+    content: '';
+    width: 26px;
+    height: 1px;
+    background: currentColor;
+}
+
+.page-inicio .hero-copy h1 {
+    max-width: 11ch;
+    margin-bottom: 20px;
+    color: #fffaf0;
+    font-size: clamp(3.35rem, 6.8vw, 7rem);
+    line-height: .99;
+}
+
+.page-inicio .hero-copy > p {
+    max-width: 37ch;
+    color: #f0eee5;
+}
+
+.page-inicio .hero-actions .btn {
+    border-radius: 100px;
+}
+
+.page-inicio .hero-location {
+    margin-top: 30px;
+    color: #f0eee5;
+}
+
+.page-inicio .home-service-strip {
+    padding-block: 22px;
+    background: #f3efe6;
+    border-bottom-color: #e5dfd3;
+}
+
+.page-inicio .home-service-strip i {
+    color: #835c25;
+}
+
+.page-inicio .story-section {
+    gap: clamp(24px, 6vw, 90px);
+    padding-block: clamp(56px, 8vw, 112px);
+}
+
+.page-inicio .story-copy {
+    align-self: end;
+    padding-top: 0;
+}
+
+.page-inicio .visit-section {
+    width: calc(100% - 32px);
+    border-color: #e5dfd3;
+    border-radius: 18px;
+}
+
+@media (max-width: 767.98px) {
+    .page-inicio .home-hero {
+        display: flex;
+        flex-direction: column-reverse;
+        min-height: 0;
+    }
+
+    .page-inicio .hero-photo {
+        position: relative;
+        height: clamp(230px, 65vw, 400px);
+    }
+
+    .page-inicio .hero-photo::after {
+        background: linear-gradient(0deg, #102b2452, transparent 42%);
+    }
+
+    .page-inicio .hero-copy {
+        width: 100%;
+        padding: 30px 24px 36px;
+    }
+
+    .page-inicio .hero-copy h1 {
+        max-width: none;
+        font-size: clamp(2.7rem, 10vw, 4.3rem);
+    }
+
+    .page-inicio .hero-actions { margin-top: 20px; }
+    .page-inicio .hero-location { margin-top: 22px; }
+    .page-inicio .visit-map, .page-inicio .visit-map iframe { min-height: 300px; }
+}

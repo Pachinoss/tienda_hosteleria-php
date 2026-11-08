@@ -710,61 +710,46 @@ document.addEventListener("DOMContentLoaded", () => {
                 }
             });
         }
-//btomn del check success
         document.querySelectorAll('.btn-add-caja').forEach(btn => {
-            btn.addEventListener('click', function(e) {
-                e.stopImmediatePropagation();
-                if (this.disabled) return; 
+            btn.addEventListener('click', async function () {
+                if (btn.disabled || btn.getAttribute('aria-disabled') === 'true' || document.body.classList.contains('pos-edicion')) return;
 
-                const productoId = this.getAttribute('data-id');
-                const original = this.innerHTML;
-                
-                this.innerHTML = '<i class="fas fa-check text-success" style="font-size: 54px;"></i>';
-                this.disabled = true;
-                
-                fetch(`index.php?action=modo_caja&pos_action=add_a_mesa&id=${productoId}`)
-                    .then(r => r.text())
-                    .then(text => {
-                        try {
-                            const data = JSON.parse(text);
-                            this.disabled = false;
-                            
-                            if (data.error) {
-                                mostrarNotificacionCaja('error', data.error, false);
-                                this.innerHTML = original;
-                                return;
-                            }
-                            
-                            document.getElementById('ticket-items').innerHTML = data.ticket_html;
-                            document.getElementById('ticket-total-amount').innerText = fmtPrecio(data.total_mesa);
-                            
-                            reproducirComanda();
+                const indicador = btn.querySelector('.pos-add-label');
+                const original = indicador.innerHTML;
+                btn.disabled = true;
+                indicador.innerHTML = '<i class="fas fa-spinner fa-spin" aria-hidden="true"></i>';
+                try {
+                    const response = await fetch(`index.php?action=modo_caja&pos_action=add_a_mesa&id=${encodeURIComponent(btn.dataset.id)}`);
+                    const data = await response.json();
+                    if (data.error) {
+                        mostrarNotificacionCaja('error', data.error, false);
+                        return;
+                    }
+                    if (!response.ok || typeof data.ticket_html !== 'string') throw new Error('Respuesta de caja incompleta');
 
-                            const mesaSeleccionada = document.querySelector('.mesa-card.seleccionada');
-                            if(mesaSeleccionada) {
-                                let totalDiv = mesaSeleccionada.querySelector('.mesa-total');
-                                if(!totalDiv) {
-                                    totalDiv = document.createElement('p');
-                                    totalDiv.className = 'mesa-total';
-                                    mesaSeleccionada.appendChild(totalDiv);
-                                }
-                                totalDiv.innerText = fmtPrecio(data.total_mesa);
-                            }
-                            
-                            setTimeout(() => { this.innerHTML = original; }, 500);
-                            
-                        } catch(e) {
-                            this.disabled = false;
-                            this.innerHTML = original;
-                            mostrarNotificacionCaja('error', 'Error crítico al añadir producto.', false);
+                    document.getElementById('ticket-items').innerHTML = data.ticket_html;
+                    document.getElementById('ticket-total-amount').innerText = fmtPrecio(data.total_mesa);
+                    reproducirComanda();
+
+                    const mesaSeleccionada = document.querySelector('.mesa-card.seleccionada');
+                    if (mesaSeleccionada) {
+                        let totalDiv = mesaSeleccionada.querySelector('.mesa-total');
+                        if (!totalDiv) {
+                            totalDiv = document.createElement('p');
+                            totalDiv.className = 'mesa-total';
+                            mesaSeleccionada.appendChild(totalDiv);
                         }
-                    })
-                    .catch(() => { 
-                        this.disabled = false;
-                        this.innerHTML = original; 
-                        mostrarNotificacionCaja('error', 'Fallo de conexión con el servidor.', false);
-                    });
-            }, true);
+                        totalDiv.innerText = fmtPrecio(data.total_mesa);
+                    }
+                    indicador.innerHTML = '<i class="fas fa-check" aria-hidden="true"></i>';
+                    await new Promise(resolve => setTimeout(resolve, 350));
+                } catch (error) {
+                    mostrarNotificacionCaja('error', 'No se pudo añadir el producto. Revisa el pedido antes de reintentar.', false);
+                } finally {
+                    btn.disabled = false;
+                    indicador.innerHTML = original;
+                }
+            });
         });
 
         // ====================================================
@@ -1108,7 +1093,7 @@ function filtrar(categoria, btn) {
     
     document.querySelectorAll('.card-caja').forEach(card => {
         const catCard = card.getAttribute('data-categoria');
-        card.style.display = (catCard === categoria || categoria === 'todos') ? 'block' : 'none';
+        card.hidden = catCard !== categoria && categoria !== 'todos';
     });
 }
 

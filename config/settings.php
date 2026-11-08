@@ -22,6 +22,8 @@ return [
     'direccion_completa' => 'Calle Miguel Delibes, Madrid',
     'telefono' => '1234567890',
     'email' => 'joanpabloorozco@gmail.com',
+    'web' => 'https://hosteleriaqr.loveslife.biz',
+    'zona_horaria' => 'Europe/Madrid',
     'geo' => null,
     'horarios' => [
         'lun_vie' => '8:00 - 21:00',
@@ -32,5 +34,8 @@ return [
         'tiktok' => '',
         'instagram' => '',
     ],
-    'logo' => 'views/public/img/local-qr.svg',
+    'logo' => 'logo/local-qr-horizontal.svg',
+    'logo_claro' => 'logo/local-qr-horizontal-claro.svg',
+    'logo_compacto' => 'logo/local-qr-compacto.svg',
+    'logo_ticket' => 'logo/local-qr-una-tinta.pbm',
 ];

@@ -103,6 +103,7 @@ $qr_base_url = rtrim($qr_base_url, '/') . '/';
 <script>
 (function () {
     var QR_BASE = <?php echo json_encode($qr_base_url); ?>;
+    var logoCompacto = <?php echo json_encode($settings['logo_compacto'], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>;
     var grid = document.getElementById('grid-qr-mesas');
 
     function deshabilitar(btn) {
@@ -164,20 +165,21 @@ $qr_base_url = rtrim($qr_base_url, '/') . '/';
                 '<style>' +
                 'body{margin:0;padding:20px;text-align:center;font-family:Arial,sans-serif;}' +
                 'h3{margin:0 0 15px;font-size:16px;}' +
-                'img{width:280px;height:280px;}' +
-                '@media print{body{display:flex;flex-direction:column;justify-content:center;align-items:center;height:100vh;}' +
+                '.logo{width:56px;height:56px;margin-bottom:12px;}.qr{width:280px;height:280px;max-width:100%;object-fit:contain;}' +
+                '@media print{body{display:flex;flex-direction:column;align-items:center;}' +
                 'h3{font-size:18px;}}' +
                 '</style></head><body>' +
+                '<img class="logo" alt="Local QR">' +
                 '<h3>' + titulo.replace(/\.png$/i, '') + '</h3>' +
-                '<img src="' + src + '" alt="QR">' +
+                '<img class="qr" src="' + src + '" alt="QR">' +
                 '</body></html>'
             );
-            ventana.document.close();
-            ventana.focus();
             ventana.onload = function () {
+                ventana.focus();
                 ventana.print();
             };
-            setTimeout(function () { ventana.print(); }, 500);
+            ventana.document.querySelector('.logo').src = new URL(logoCompacto, document.baseURI).href;
+            ventana.document.close();
         }
 
         function dibujarQR() {

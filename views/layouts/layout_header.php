@@ -76,7 +76,7 @@ $titulo_pagina = $titulos[$current_action] ?? $settings['nombre'] . ' - Restaura
     <meta name="author" content="<?php echo htmlspecialchars($settings['nombre_comercial']); ?>">
     <meta name="theme-color" content="#173c32">
     <link rel="canonical" href="<?php echo htmlspecialchars($url_canonica); ?>">
-    <link rel="icon" type="image/svg+xml" href="<?php echo htmlspecialchars($settings['logo']); ?>">
+    <link rel="icon" type="image/svg+xml" href="<?php echo htmlspecialchars($settings['logo_compacto']); ?>">
 
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="<?php echo htmlspecialchars($settings['nombre']); ?>">
@@ -127,7 +127,10 @@ $titulo_pagina = $titulos[$current_action] ?? $settings['nombre'] . ' - Restaura
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="views/public/style.css">
-    <link rel="stylesheet" href="views/public/design.css?v=6">
+    <link rel="stylesheet" href="views/public/design.css?v=7">
+    <?php if ($current_action === 'inicio'): ?>
+        <link rel="stylesheet" href="views/public/inicio.css?v=2">
+    <?php endif; ?>
 </head>
 <body class="page-<?php echo htmlspecialchars($current_action); ?>" data-carrito-activo="<?php echo $mostrar_carrito ? '1' : '0'; ?>">
 <a class="skip-link" href="#contenido">Saltar al contenido</a>
@@ -135,12 +138,7 @@ $titulo_pagina = $titulos[$current_action] ?? $settings['nombre'] . ' - Restaura
 <nav class="navbar navbar-expand-lg navbar-dark bg-dark border-bottom border-warning border-1 py-3">
     <div class="container">
         <a class="navbar-brand d-flex align-items-center text-decoration-none" href="index.php">
-            <img src="<?php echo htmlspecialchars($settings['logo']); ?>" alt="Logo de <?php echo htmlspecialchars($settings['nombre']); ?>" class="rounded-circle border border-warning me-3" width="50" height="50">
-            <div class="lh-1">
-                <span class="text-white fw-bold text-uppercase fs-5"><?php echo htmlspecialchars($settings['nombre']); ?></span>
-                <br>
-                <span class="text-warning text-uppercase" style="font-size: 0.7rem; letter-spacing: 2px;">comida tradicional</span>
-            </div>
+            <img src="<?php echo htmlspecialchars($settings['logo_claro']); ?>" alt="<?php echo htmlspecialchars($settings['nombre'] . ' · ' . $settings['eslogan']); ?>" class="brand-logo" width="519" height="160">
         </a>
         
         <button class="navbar-toggler border-warning" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Abrir navegación">

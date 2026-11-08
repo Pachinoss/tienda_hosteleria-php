@@ -138,24 +138,13 @@ button,input,select,textarea {
     border-bottom:1px solid #ffffff20!important;
     background:var(--ink-deep)!important;
 }
-.navbar-brand img {
-    width:48px;
-    height:48px;
-    object-fit:contain;
-    background:white;
-    border:0!important;
-    padding:3px;
-}
-.navbar-brand .fs-5 {
-    font-size:1.1rem!important;
-    letter-spacing:-.02em;
-    text-transform:none!important;
-}
-.navbar-brand .text-warning {
-    font-size:.68rem!important;
-    letter-spacing:.14em!important;
-    display:inline-block;
-    margin-top:8px;
+.navbar-brand .brand-logo,.footer-brand-logo {
+    display:block;
+    width:clamp(172px,22vw,212px);
+    height:auto;
+    max-width:100%;
+    border-radius:0;
+    margin:0;
 }
 .navbar .nav-link {
     font-size:.875rem!important;
@@ -985,9 +974,6 @@ footer a:hover {
     .navbar .nav-link {
         padding:12px!important;
     }
-    .navbar-brand .fs-5 {
-        font-size:1rem!important;
-    }
     .story-section {
         gap:36px;
         padding:64px 24px;
@@ -1183,14 +1169,6 @@ footer a:hover {
     }
     .hero-actions {
         gap:16px;
-    }
-    .navbar-brand img {
-        width:36px;
-        height:36px;
-        margin-right:8px!important;
-    }
-    .navbar-brand .fs-5 {
-        font-size:.85rem!important;
     }
     .grid-productos {
         grid-template-columns:repeat(2,minmax(0,1fr));

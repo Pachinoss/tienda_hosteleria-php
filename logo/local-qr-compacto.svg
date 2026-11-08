@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" role="img" aria-labelledby="localqr-compact-title">
+  <title id="localqr-compact-title">Local QR</title>
+  <desc>Campana de servicio sobre un marco inspirado en el escaneo QR.</desc>
+<rect width="128" height="128" rx="30" fill="#183c32"/>
+<path d="M22 39V24q0-2 2-2h15m50 0h15q2 0 2 2v15M22 89v15q0 2 2 2h15" fill="none" stroke="#edba64" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<g fill="#f8f9f6">
+  <circle cx="64" cy="48" r="4"/>
+  <path d="M39 80c0-13.8 11.2-25 25-25s25 11.2 25 25H39Z"/>
+  <rect x="34" y="84" width="60" height="5" rx="2.5"/>
+</g>
+<g fill="#edba64"><rect x="88" y="88" width="7" height="7" rx="1.25"/><rect x="99" y="99" width="7" height="7" rx="1.25"/></g>
+</svg>
