@@ -4,7 +4,7 @@ if (PHP_SAPI !== 'cli') { http_response_code(404); exit; }
 
 function startupRequest(array $query): array {
     $code = 'chdir(' . var_export(dirname(__DIR__), true) . ');'
-        . 'foreach (["APP_ENV_FILE" => "", "APP_ENV" => "production", "DB_HOST" => "127.0.0.1", "DB_PORT" => "1", "DB_SOCKET" => "", "DB_NAME" => "startup_unavailable", "DB_USER" => "fixture", "DB_PASS" => ""] as $key => $value) putenv("$key=$value");'
+        . 'foreach (["APP_ENV_FILE" => "", "APP_ENV" => "production", "OPERACIONES_ENABLED" => "0", "DB_HOST" => "127.0.0.1", "DB_PORT" => "1", "DB_SOCKET" => "", "DB_NAME" => "startup_unavailable", "DB_USER" => "fixture", "DB_PASS" => ""] as $key => $value) putenv("$key=$value");'
         . '$_GET = ' . var_export($query, true) . ';'
         . 'register_shutdown_function(function () { fwrite(STDERR, "\nSTATUS=" . (http_response_code() ?: 200)); });'
         . 'require "index.php";';
@@ -37,4 +37,16 @@ if (($data['success'] ?? null) !== false || !str_contains($errors, 'STATUS=503')
 }
 [$html, $errors] = startupRequest(['action' => 'modo_caja']);
 if (trim($errors) !== 'STATUS=302') throw new RuntimeException('La ruta privada abrió la BD antes de autenticar');
+[$html, $errors] = startupRequest(['action' => 'operaciones', 'view' => 'admin']);
+if ($html !== '' || trim($errors) !== 'STATUS=302') throw new RuntimeException('Operaciones desactivadas no redirige sin abrir la BD');
+[$json, $errors] = startupRequest(['action' => 'modo_caja', 'pos_action' => 'panel_servicio']);
+$data = json_decode($json, true, 512, JSON_THROW_ON_ERROR);
+if (($data['success'] ?? null) !== false || trim($errors) !== 'STATUS=401') {
+    throw new RuntimeException('El panel de servicio abrió la BD o no rechazó una sesión ausente');
+}
+foreach (['fin_de_dia','ultimo_cierre','obtener_mapa','guardar_mapa'] as $posAction) {
+    [$json,$errors]=startupRequest(['action'=>'modo_caja','pos_action'=>$posAction]);
+    $data=json_decode($json,true,512,JSON_THROW_ON_ERROR);
+    if (($data['success'] ?? null)!==false || trim($errors)!=='STATUS=401') throw new RuntimeException('Ruta de caja sin protección previa: '.$posAction);
+}
 echo "OK: portada, mesa, login y privacidad sin BD; carta y AJAX con 503; acceso privado sin conexión.\n";

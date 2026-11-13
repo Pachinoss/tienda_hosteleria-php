@@ -97,7 +97,9 @@ $titulo_pagina = $titulos[$current_action] ?? $settings['nombre'] . ' - Restaura
         "name": "<?php echo htmlspecialchars($settings['nombre']); ?>",
         "image": "<?php echo htmlspecialchars($url_logo); ?>",
         "servesCuisine": "Tradicional",
+        <?php if (!empty($settings['telefono'])): ?>
         "telephone": "<?php echo htmlspecialchars($settings['telefono']); ?>",
+        <?php endif; ?>
         "email": "<?php echo htmlspecialchars($settings['email']); ?>",
         "address": {
             "@type": "PostalAddress",
@@ -127,7 +129,7 @@ $titulo_pagina = $titulos[$current_action] ?? $settings['nombre'] . ' - Restaura
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="views/public/style.css">
-    <link rel="stylesheet" href="views/public/design.css?v=7">
+    <link rel="stylesheet" href="views/public/design.css?v=10">
     <?php if ($current_action === 'inicio'): ?>
         <link rel="stylesheet" href="views/public/inicio.css?v=2">
     <?php endif; ?>

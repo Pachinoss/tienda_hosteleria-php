@@ -1,5 +1,13 @@
 # SQL de la aplicación
 
+## Cierre de caja y mapa de mesas (12/11/2026)
+
+Para estas dos funciones, ejecutar únicamente `sql/cierre_y_mapa_workbench.sql` en MySQL Workbench con la base del negocio seleccionada, después de exportar un respaldo. Crea las tablas `cierres_caja` y `mapa_mesas` y comprueba sus motores junto a `ventas`: deben ser InnoDB. No elimina ventas al importar ni cambia las mesas existentes. El cierre y el guardado compartido del mapa necesitan estas tablas; la app no las instala automáticamente. El archivo se ha probado dos veces seguidas en una base de ensayo aislada, junto con las pruebas de cierre concurrente y rollback. No se ha aplicado a la base del negocio.
+
+Actualización local del 13/11/2026: se ha aplicado `sql/cierre_y_mapa_workbench.sql` a la base configurada en este equipo. Faltaban `cierres_caja` y `mapa_mesas`; `ventas` ya era InnoDB. Se verificó que las 33 filas de ventas permanecían idénticas y se guardó un respaldo previo en `logs/ventas_antes_cierres_20261113_150736.sql`. No se ha ejecutado un cierre real ni se ha aplicado este cambio en el alojamiento remoto.
+
+La ampliación de operaciones usa su propio archivo `sql/operaciones_workbench.sql`; no es necesario importar los archivos históricos para estas dos funciones. Su acceso se ha retirado de la caja y, mientras esté desactivada, la URL antigua redirige a la caja sin mostrar el centro vacío.
+
 Los archivos SQL están en `sql/`. Para actualizar la estructura existente está `sql/novedades.sql`; para retirar la columna 3D está `sql/eliminar_modelo_3d.sql`. Son operaciones distintas: no importar todos los archivos juntos.
 
 | Archivo | Uso |

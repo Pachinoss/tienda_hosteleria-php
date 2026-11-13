@@ -26,7 +26,9 @@
 <section id="contacto" class="container visit-section">
     <div class="visit-details"><span class="eyebrow">Dónde estamos</span><h2>Ven a visitarnos.</h2>
         <address><?php echo htmlspecialchars($settings['direccion_completa']); ?></address>
+        <?php if (!empty($settings['telefono'])): ?>
         <a class="contact-phone" href="tel:<?php echo htmlspecialchars(preg_replace('/[^+0-9]/', '', $settings['telefono'])); ?>"><?php echo htmlspecialchars($settings['telefono']); ?></a>
+        <?php endif; ?>
         <a class="contact-email" href="mailto:<?php echo htmlspecialchars($settings['email']); ?>"><?php echo htmlspecialchars($settings['email']); ?></a>
         <dl class="opening-hours"><div><dt>Lunes a viernes</dt><dd><?php echo htmlspecialchars($settings['horarios']['lun_vie']); ?></dd></div><div><dt>Sábado</dt><dd><?php echo htmlspecialchars($settings['horarios']['sab']); ?></dd></div><div><dt>Domingo</dt><dd><?php echo htmlspecialchars($settings['horarios']['dom']); ?></dd></div></dl>
         <a class="btn btn-dark" href="https://www.google.com/maps/search/?api=1&amp;query=<?php echo rawurlencode($settings['direccion_completa']); ?>" target="_blank" rel="noopener noreferrer">Cómo llegar <i class="fas fa-arrow-up-right-from-square ms-2" aria-hidden="true"></i></a>

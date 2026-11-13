@@ -369,17 +369,23 @@ button,input,select,textarea {
     display:block;
 }
 /* Carta y detalle */
+.dish-glossary { margin: 16px 0; padding: 16px; text-align: left; background: #eaf0e8; border-radius: 12px; }
+.dish-glossary h3 { margin: 0 0 8px; font-family: inherit; font-size: 1rem; }
+.dish-glossary summary { min-height: 44px; padding: 10px 0; cursor: pointer; font-weight: 600; }
+.dish-glossary summary:focus-visible { outline: 3px solid #946016; outline-offset: 2px; }
+.dish-glossary p { margin: 8px 0; font-size: .9rem; overflow-wrap: anywhere; }
+.dish-glossary .dish-glossary-note { font-size: .8rem; color: #42574a; }
 .catalog-heading {
-    padding:10px 0 32px;
+    padding:0 0 8px;
     max-width:850px;
 }
 .catalog-heading>span {
     font-size:.75rem!important;
     letter-spacing:.12em!important;
 }
-.catalog-heading h2 {
-    font-size:clamp(2.75rem,5vw,4.2rem);
-    margin:16px 0!important;
+.catalog-heading h1 {
+    font-size:clamp(1.9rem,4vw,2.8rem);
+    margin:0 0 10px;
 }
 .catalog-intro {
     color:var(--muted);
@@ -398,19 +404,19 @@ button,input,select,textarea {
     margin-right:6px;
 }
 .barra-categorias-sticky {
-    padding:16px 0 18px;
+    padding:8px 0;
     background:var(--paper);
     box-shadow:none;
     border-bottom:1px solid var(--line);
-    margin-bottom:32px;
+    margin-bottom:16px;
 }
 .barra-categorias-sticky .form-control {
     max-width:560px;
     background:white;
     border-radius:12px;
-    height:52px;
+    height:44px;
     padding-left:18px;
-    margin-bottom:14px;
+    margin-bottom:0;
 }
 .categorias-scroll {
     gap:8px!important;
@@ -418,11 +424,11 @@ button,input,select,textarea {
 .cat-scroll {
     border-radius:30px;
     font-size:.85rem;
-    min-height:40px;
+    min-height:44px;
     padding:8px 18px;
 }
 .seccion-categoria {
-    scroll-margin-top:155px;
+    scroll-margin-top:calc(var(--catalog-tools-height, 130px) + 12px);
     margin-bottom:44px!important;
 }
 .seccion-categoria>h2 {
@@ -1052,11 +1058,27 @@ footer a:hover {
     .visit-details {
         padding:30px 24px;
     }
-    .catalog-heading h2 {
-        font-size:2.8rem;
+    .page-listar .page-content {
+        padding-top:16px;
+        padding-bottom:100px;
     }
-    .catalog-heading {
-        padding-bottom:16px;
+    .page-listar .table-context {
+        padding:8px 10px;
+        margin-bottom:0;
+        font-size:.8rem;
+        line-height:1.5;
+    }
+    .page-listar .card-img-wrapper {
+        height:140px;
+    }
+    .page-listar .card-producto .card-body {
+        padding:16px;
+    }
+    .page-listar .card-producto .card-text {
+        display:-webkit-box;
+        -webkit-box-orient:vertical;
+        -webkit-line-clamp:2;
+        overflow:hidden;
     }
     .card-img-wrapper {
         height:210px;
@@ -1203,8 +1225,27 @@ footer a:hover {
 #modalNotificacion .text-dark {
     color:white!important;
 }
-.page-listar .catalog-heading h2 {
+.page-listar .catalog-heading h1 {
     color:var(--ink)!important;
+}
+.page-listar .catalog-heading,
+.page-listar .item-catalogo,
+.page-listar .card-body {
+    min-width:0;
+}
+.page-listar .btn-flotante-pedido {
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    flex-wrap:wrap;
+    gap:4px;
+    bottom:max(12px,env(safe-area-inset-bottom));
+}
+.page-listar :focus-visible {
+    outline:3px solid #946016;
+    outline-offset:3px;
+    scroll-margin-top:calc(var(--catalog-tools-height, 130px) + 12px);
+    scroll-margin-bottom:100px;
 }
 /* Mantener el importe como una sola unidad legible en el ticket. */
 .ticket-body td.text-end,

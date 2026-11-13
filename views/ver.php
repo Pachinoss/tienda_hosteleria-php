@@ -8,7 +8,15 @@
  * es el propietario ofrece "Añadir al Pedido" (mantiene la mesa si aplica).
  * ============================================================================
  */
-require_once 'views/layouts/layout_header.php'; ?>
+require_once 'views/layouts/layout_header.php';
+require_once __DIR__ . '/../config/glosario_helpers.php';
+$glosario_producto = glosarioParaProducto(
+    (int)$this->producto->id,
+    (string)$this->producto->nombre,
+    (string)$this->producto->descripcion,
+    require __DIR__ . '/../config/glosario.php'
+);
+?>
 <div class="row justify-content-center">
     <div class="col-md-8">
         <div class="card shadow">
@@ -18,6 +26,7 @@ require_once 'views/layouts/layout_header.php'; ?>
             <div class="card-body text-center">
                 <h2 class="card-title"><?php echo htmlspecialchars($this->producto->nombre); ?></h2>
                 <p class="card-text lead fs-5"><?php echo htmlspecialchars($this->producto->descripcion); ?></p>
+                <?php require __DIR__ . '/partials/glosario_producto.php'; ?>
                 <h3 class="text-success">Precio: <?php echo formatoPrecio($this->producto->precio); ?></h3>
                 <hr>
                 

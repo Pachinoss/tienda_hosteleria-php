@@ -1,0 +1,106 @@
+<?php
+declare(strict_types=1);
+if (PHP_SAPI!=='cli') { http_response_code(404); exit; }
+require __DIR__.'/../modules/operaciones/Schema.php';
+require __DIR__.'/../modules/operaciones/Domain.php';
+function checkOps(bool $condition,string $message): void { if (!$condition) throw new RuntimeException($message); }
+function failsOps(callable $fn,int $status=422): void { try { $fn(); } catch (OperacionesError $e) { checkOps($e->status===$status,'Estado inesperado: '.$e->getMessage()); return; } throw new RuntimeException('Se aceptó una operación inválida'); }
+$db=$opsDb ?? new PDO('sqlite::memory:',null,null,[PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION]);
+$db->exec('CREATE TABLE productos(id INTEGER PRIMARY KEY,nombre TEXT,descripcion TEXT,precio TEXT,categoria TEXT,imagen TEXT)');
+$db->exec("INSERT INTO productos VALUES (1,'Plato ficticio','Descripción de prueba','4.00','platos',''),(2,'Bebida ficticia','Descripción de prueba','2.50','bebidas','')");
+$db->exec('CREATE TABLE mesas(id INTEGER PRIMARY KEY,numero INTEGER)'); $db->exec('INSERT INTO mesas VALUES(1,1),(2,2)');
+$db->exec('CREATE TABLE pedidos_mesas(id INTEGER PRIMARY KEY,mesa_id INTEGER)');
+OperacionesSchema::install($db); OperacionesSchema::install($db);
+$store=new OperacionesStore($db); $ops=new OperacionesDomain($store); $manager=['id'=>'owner','role'=>'gerente','name'=>'Gestión ficticia']; $kitchen=['id'=>'cook','role'=>'cocina','name'=>'Cocina ficticia']; $room=['id'=>'room','role'=>'sala','name'=>'Sala ficticia'];
+$call=fn($cmd,$data,$actor=null,$token='',$key=null)=>$ops->execute($cmd,$data,$actor,$key ?? bin2hex(random_bytes(16)),$token);
+checkOps(OperacionesDomain::cents('1,05')===105,'Céntimos incorrectos'); failsOps(fn()=>OperacionesDomain::cents('1.005'));
+$stock=$call('stock.save',['name'=>'Ingrediente ficticio','unit'=>'unidad','pack_units'=>10,'pack_cost'=>100],$manager)['id'];
+$call('stock.adjust',['id'=>$stock,'delta'=>10,'reason'=>'Entrada ficticia'],$manager);
+$meta=['id'=>1,'version'=>0,'available'=>true,'station'=>'cocina','recipe'=>[['stock'=>$stock,'units'=>1]],'tags'=>['recogida'],'reviewed'=>true];
+$call('product.save',$meta,$manager);
+failsOps(fn()=> $call('product.save',$meta,$kitchen),403);
+$opened=$call('service.open',['table'=>1],$manager); $service=$opened['id'];
+failsOps(fn()=> $call('service.open',['table'=>1],$manager),409);
+$member1=$call('join',['invite'=>$opened['invite'],'alias'=>'A'])['token'];
+$member2=$call('join',['invite'=>$opened['invite'],'alias'=>'B'])['token'];
+$v=$store->get('service',$service)['version'];
+$line=$call('cart.set',['version'=>$v,'product'=>'1','quantity'=>2,'options'=>[],'note'=>'Nota ficticia'],null,$member1)['id'];
+failsOps(fn()=> $call('cart.set',['version'=>$v,'product'=>'2','quantity'=>1],null,$member2),409);
+$v=$store->get('service',$service)['version'];
+failsOps(fn()=> $call('cart.set',['version'=>$v,'line'=>$line,'product'=>'1','quantity'=>1],null,$member2),403);
+$call('cart.set',['version'=>$v,'product'=>'2','quantity'=>1],null,$member2);
+$v=$store->get('service',$service)['version']; $key=bin2hex(random_bytes(16));
+$order=$call('order.send',['version'=>$v],null,$member1,$key);
+checkOps($order===$call('order.send',['version'=>$v],null,$member1,$key),'Reintento no recupera pedido original');
+failsOps(fn()=> $call('order.send',['version'=>$v],null,$member2),409);
+checkOps($store->get('stock',$stock)['quantity']===8,'Existencias incorrectas');
+$s=$store->get('service',$service); checkOps(count($s['lines'])===2 && $ops->balance($s)['total']===1050,'Pedido perdido o total incorrecto');
+foreach ($s['lines'] as $l) {
+    $current=$store->get('service',$service);
+    if ($l['station']==='barra') continue;
+    $call('line.state',['service'=>$service,'version'=>$current['version'],'line'=>$l['id'],'state'=>'preparando'],$kitchen);
+    $current=$store->get('service',$service);
+    $call('line.state',['service'=>$service,'version'=>$current['version'],'line'=>$l['id'],'state'=>'listo'],$kitchen);
+    $current=$store->get('service',$service);
+    failsOps(fn()=> $call('line.state',['service'=>$service,'version'=>$current['version'],'line'=>$l['id'],'state'=>'servido'],$kitchen),403);
+    $call('line.state',['service'=>$service,'version'=>$current['version'],'line'=>$l['id'],'state'=>'servido'],$room);
+}
+$notice=$call('notice.create',['type'=>'cuenta'],null,$member1)['id'];
+checkOps($notice===$call('notice.create',['type'=>'cuenta'],null,$member2)['id'],'Avisos repetidos');
+$call('notice.state',['id'=>$notice,'state'=>'recibido'],$room); $call('notice.state',['id'=>$notice,'state'=>'resuelto'],$room);
+$card=$call('customer.create',['name'=>'Cliente ficticio','consent'=>true],$manager)['card'];
+$s=$store->get('service',$service); $payKey=bin2hex(random_bytes(16));
+$first=['service'=>$service,'version'=>$s['version'],'amount'=>350,'method'=>'efectivo','people'=>3,'part'=>1];
+$paid=$call('pay',$first,$manager,'',$payKey); checkOps($paid===$call('pay',$first,$manager,'',$payKey),'Cobro duplicado');
+failsOps(fn()=> $call('pay',$first,$manager),409);
+$s=$store->get('service',$service); $call('pay',['service'=>$service,'version'=>$s['version'],'amount'=>700,'method'=>'tarjeta','card'=>$card],$manager);
+$s=$store->get('service',$service); checkOps($s['closed'] && $ops->balance($s)['due']===0,'No cierra cuenta pagada');
+failsOps(fn()=> $call('cart.set',['version'=>$s['version'],'product'=>'1','quantity'=>1],null,$member1),403);
+$call('refund',['service'=>$service,'version'=>$s['version'],'amount'=>1050,'method'=>'tarjeta','reason'=>'Devolución ficticia'],$manager);
+checkOps($store->get('customer',hash('sha256',$card))['points']===0,'Devolución no compensa puntos');
+$call('feedback',['food'=>4,'attention'=>5,'comment'=>'Prueba','help'=>false],null,$member1);
+failsOps(fn()=> $call('feedback',['food'=>4,'attention'=>5],null,$member1),409);
+$user=$call('staff.save',['name'=>'Cocinero ficticio','username'=>'cocina.prueba','password'=>'SoloParaPruebas123!','role'=>'cocina','active'=>true],$manager)['id'];
+checkOps($ops->login('cocina.prueba','SoloParaPruebas123!')['id']===$user,'Login individual no funciona');
+$u=$store->get('staff',$user); $session=['logueado'=>true,'qr_staff'=>$user,'qr_auth_version'=>$u['auth_version']];
+checkOps($ops->actor($session)['role']==='cocina','Rol no efectivo');
+$call('staff.save',['id'=>$user,'name'=>'Cocinero ficticio','username'=>'cocina.prueba','role'=>'cocina','active'=>false],$manager);
+failsOps(fn()=> $ops->actor($session),401);
+$role=$call('role.save',['name'=>'Jefe de cocina de prueba','base'=>'cocina','active'=>true],$manager)['id'];
+failsOps(fn()=> $call('role.save',['name'=>'No autorizado','base'=>'gerente'],$room),403);
+$customUser=$call('staff.save',['name'=>'Personal de prueba','username'=>'personal.prueba','password'=>'SoloParaPruebas123!','role'=>$role,'active'=>true],$manager)['id'];
+$u=$ops->login('personal.prueba','SoloParaPruebas123!');
+$customSession=['logueado'=>true,'qr_staff'=>$customUser,'qr_auth_version'=>$u['auth_version'],'qr_role_version'=>$u['role_version']];
+checkOps($ops->actor($customSession)['role']==='cocina','El rol personalizado no hereda los permisos correctos');
+$r=$store->get('role',$role); $call('role.save',['id'=>$role,'version'=>$r['version'],'name'=>$r['name'],'base'=>'barra','active'=>true],$manager);
+failsOps(fn()=> $ops->actor($customSession),401);
+$state=$ops->adminState($kitchen); checkOps(!isset($state['catalog'],$state['staff'],$state['report']) && !isset($state['services'][0]['payments']),'Datos financieros expuestos a cocina');
+$report=$ops->report(); checkOps(array_sum(array_map(fn($d)=>$d['efectivo']+$d['tarjeta'],$report['days']))===0,'Conciliación neta incorrecta');
+// Recogida, cupos y reversión de existencias.
+$slot=$call('slot.save',['at'=>(new DateTimeImmutable('+2 hours',new DateTimeZone('Europe/Madrid')))->format('Y-m-d\TH:i'),'capacity'=>1],$manager)['id'];
+$pickup=$call('pickup.create',['slot'=>$slot,'name'=>'Cliente de prueba','items'=>[['product'=>'1','quantity'=>1]]]);
+failsOps(fn()=> $call('pickup.create',['slot'=>$slot,'name'=>'Otro','items'=>[['product'=>'1','quantity'=>1]]]),409);
+$s=$store->get('service',$pickup['id']); $call('pickup.state',['id'=>$s['id'],'version'=>$s['version'],'state'=>'cancelado','reason'=>'Prueba'],$manager);
+checkOps($store->get('stock',$stock)['quantity']===8,'Cancelación de recogida no repone reserva');
+checkOps((int)$db->query('SELECT COUNT(*) FROM productos')->fetchColumn()===2 && (int)$db->query('SELECT COUNT(*) FROM pedidos_mesas')->fetchColumn()===0,'Se modificaron registros históricos');
+// Horario local, turno que cruza medianoche y cierre excepcional.
+$call('settings.save',['open'=>true,'hours'=>[['day'=>1,'start'=>'20:00','end'=>'02:00']],'closed_dates'=>[]],$manager);
+$at=fn($date)=>(new DateTimeImmutable($date,new DateTimeZone('Europe/Madrid')))->getTimestamp();
+checkOps($ops->accepting($at('2026-11-09 21:00')) && $ops->accepting($at('2026-11-10 01:00')) && !$ops->accepting($at('2026-11-10 03:00')),'Turno nocturno incorrecto');
+$call('settings.save',['open'=>true,'closed_dates'=>['2026-11-10']],$manager);
+checkOps(!$ops->accepting($at('2026-11-10 01:00')),'Cierre excepcional ignorado');
+$call('settings.save',['open'=>true,'hours'=>[],'closed_dates'=>[]],$manager);
+// Un fallo en la segunda reserva revierte también el consumo de la primera.
+$again=$call('service.open',['table'=>1],$manager); $againToken=$call('join',['invite'=>$again['invite'],'alias'=>'Ensayo rollback'])['token'];
+$s=$store->get('service',$again['id']); $call('cart.set',['version'=>$s['version'],'product'=>'1','quantity'=>1],null,$againToken);
+$s=$store->get('service',$again['id']); $call('cart.set',['version'=>$s['version'],'product'=>'1','quantity'=>99],null,$againToken);
+$s=$store->get('service',$again['id']); failsOps(fn()=> $call('order.send',['version'=>$s['version']],null,$againToken));
+checkOps($store->get('stock',$stock)['quantity']===8 && count($store->get('service',$again['id'])['cart'])===2 && $store->get('service',$again['id'])['lines']===[],'Reserva parcial o borrador perdido tras fallo');
+$call('product.save',['id'=>2,'version'=>0,'station'=>'barra','groups'=>[['id'=>'tamano','name'=>'Tamaño','min'=>1,'max'=>1,'values'=>[['id'=>'grande','name'=>'Grande','cents'=>50]]]]],$manager);
+$s=$store->get('service',$again['id']); failsOps(fn()=> $call('cart.set',['version'=>$s['version'],'product'=>'2','quantity'=>1],null,$againToken));
+$call('cart.set',['version'=>$s['version'],'product'=>'2','quantity'=>1,'options'=>['tamano'=>['grande']]],null,$againToken);
+$public=$ops->publicState($againToken); $last=array_values($public['service']['cart']);
+checkOps($last[2]['unit_price']===300 && !isset($last[0]['unit_cost']) && !isset($last[0]['recipe']),'Opciones o filtrado de costes incorrectos');
+checkOps($public['catalog'][0]['name']==='Plato ficticio' && !isset($public['catalog'][0]['draft']),'Borrador editorial aplicado a otra receta o expuesto públicamente');
+$q=$db->prepare('SELECT COUNT(*) FROM qr_requests WHERE response LIKE ?'); $q->execute(['%'.$againToken.'%']); checkOps((int)$q->fetchColumn()===0,'Token conservado en caché de reintentos');
+echo "OK: operaciones aisladas, roles, dos comensales, conflictos, pedido idempotente, cocina/sala, avisos, pagos parciales, devolución, puntos, valoración y cupos de recogida.\n";

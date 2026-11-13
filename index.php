@@ -46,21 +46,31 @@ if ($es_https) {
 }
 session_start();
 require_once 'config/helpers.php';
+require_once __DIR__ . '/modules/operaciones/App.php';
+
 
 // Procesar Login
 if (isset($_POST['btn_login'])) {
     if (!validarTokenCsrf($_POST['_token'] ?? '')) {
         $error_login = "Token de seguridad inválido";
     } else {
-        $admin_user = appEnv('ADMIN_USER') ?: 'dueño';
-        $admin_pass = appEnv('ADMIN_PASS') ?: '1234';
+        $admin_user = appEnv('ADMIN_USER') ?: '';
+        $admin_pass = appEnv('ADMIN_PASS') ?: '';
+        $staff = null;
+        if (OperacionesApp::enabled()) {
+            try { $staff = OperacionesApp::domain()->login((string)($_POST['usuario'] ?? ''),(string)($_POST['password'] ?? '')); }
+            catch (Throwable $e) { /* El propietario conserva su acceso configurado si la ampliación falla. */ }
+        }
+        $owner_ok = $admin_user !== '' && $admin_pass !== '' && ($_POST['usuario'] ?? '') === $admin_user
+            && (password_get_info($admin_pass)['algoName'] !== 'unknown' ? password_verify((string)($_POST['password'] ?? ''),$admin_pass) : hash_equals($admin_pass,(string)($_POST['password'] ?? '')));
 
-        if ($_POST['usuario'] === $admin_user && hash_equals($admin_pass, $_POST['password'])) {
-            if ($app_env === 'production') {
-                session_regenerate_id(true);
-            }
+        if ($owner_ok || $staff) {
+            session_regenerate_id(true);
+            unset($_SESSION['qr_staff'],$_SESSION['qr_auth_version'],$_SESSION['qr_role_version']);
+            if (!$owner_ok) { $_SESSION['qr_staff']=$staff['id']; $_SESSION['qr_auth_version']=$staff['auth_version']; $_SESSION['qr_role_version']=$staff['role_version'] ?? 0; }
             $_SESSION['logueado'] = true;
             $_SESSION['login_time'] = time();
+            if (!$owner_ok) { header('Location: index.php?action=operaciones&view=admin'); exit; }
         } else {
             $error_login = "Usuario o contraseña incorrectos";
         }
@@ -85,6 +95,12 @@ if (isset($_GET['action']) && $_GET['action'] == 'logout') {
     exit;
 }
 
+// La caducidad de sesión también se comprueba antes de las rutas ampliadas.
+if (in_array($_GET['action'] ?? '', ['operaciones','ops_api'], true)) {
+    OperacionesApp::run(($_GET['action'] ?? '')==='ops_api');
+    exit;
+}
+
 // Cargar controladores (Rutas relativas limpiadas para el hosting)
 require_once 'controllers/productoController.php';
 require_once 'controllers/CarritoController.php';
@@ -96,6 +112,37 @@ if (isset($_GET['mesa'])) {
 
  $action = isset($_GET['action']) ? $_GET['action'] : 'inicio'; 
  $id = isset($_GET['id']) ? $_GET['id'] : null;
+if ($action==='modo_caja' && in_array($_GET['pos_action'] ?? '',['obtener_mapa','guardar_mapa'],true)) {
+    require_once __DIR__.'/controllers/MapaMesasController.php';
+    (new MapaMesasController())->responder($_GET['pos_action']==='guardar_mapa'); exit;
+}
+if ($action==='modo_caja' && in_array($_GET['pos_action'] ?? '',['fin_de_dia','ultimo_cierre'],true)) {
+    $cierre_escritura=$_GET['pos_action']==='fin_de_dia';
+    $cierre_error=null;$cierre_status=200;
+    if (($_SESSION['logueado'] ?? false)!==true) {$cierre_status=401;$cierre_error='Accede de nuevo a gestión.';}
+    elseif (($_SERVER['REQUEST_METHOD'] ?? 'GET')!==($cierre_escritura?'POST':'GET')) {$cierre_status=405;$cierre_error='Método no permitido.';header('Allow: '.($cierre_escritura?'POST':'GET'));}
+    elseif ($cierre_escritura && !validarTokenCsrf($_SERVER['HTTP_X_CSRF_TOKEN'] ?? '')) {$cierre_status=403;$cierre_error='Actualiza la página para renovar el formulario.';}
+    if ($cierre_error!==null) {http_response_code($cierre_status);header('Content-Type: application/json');echo json_encode(['success'=>false,'error'=>$cierre_error]);exit;}
+}
+if (OperacionesApp::enabled() && in_array($action,['add','quitar','eliminarDeCarrito','vaciarCarrito','confirmar_pedido','obtener_carrito'],true)) {
+    http_response_code(409); header('Content-Type: application/json');
+    echo json_encode(['success'=>false,'error'=>'Utiliza la carta actual y el QR temporal de tu mesa.']); exit;
+}
+if (OperacionesApp::enabled() && in_array($action,['listar','ver'],true) && !isset($_SESSION['logueado'])) {
+    OperacionesApp::run(false); exit;
+}
+if (!empty($_SESSION['qr_staff']) && in_array($action,['nuevo','editar','borrar','modo_caja','anadir_mesa','eliminar_mesa','generar_qrs'],true)) {
+    try { $es_admin_ampliado=OperacionesApp::domain()->actor($_SESSION)['role']==='gerente'; }
+    catch (Throwable $e) { $es_admin_ampliado=false; }
+    if (!$es_admin_ampliado) { header('Location: index.php?action=operaciones&view=admin'); exit; }
+}
+
+// Panel de solo lectura: autenticar antes de conectar y evitar modelos con DDL automático.
+if ($action === 'modo_caja' && ($_GET['pos_action'] ?? '') === 'panel_servicio') {
+    require_once __DIR__ . '/controllers/ServicioController.php';
+    (new ServicioController())->estado();
+    exit;
+}
 
 // Las páginas informativas no necesitan abrir la base de datos.
 $acciones_privadas = ['nuevo', 'editar', 'borrar', 'modo_caja', 'anadir_mesa', 'eliminar_mesa', 'generar_qrs'];
@@ -124,6 +171,19 @@ if (in_array($action, $acciones_carrito, true)) {
     $carritoController = new CarritoController();
 }
 if ($action === 'modo_caja' && isset($_GET['pos_action'])) {
+    if (OperacionesApp::enabled() && !in_array($_GET['pos_action'],['estado_pos','fin_de_dia','ultimo_cierre'],true)) {
+        try {
+            $ops=OperacionesApp::domain();
+            $selected=(int)($_GET['pos_action']==='seleccionar_mesa'?($_GET['id'] ?? 0):($_SESSION['mesa_id'] ?? 0));
+            foreach ($ops->store->all('service') as $service) if (!$service['closed'] && $service['table']===$selected) {
+                http_response_code(409); header('Content-Type: application/json');
+                echo json_encode(['success'=>false,'error'=>'Esta mesa está en Operaciones. Gestiónala desde el centro de operaciones para no mezclar cuentas.']); exit;
+            }
+        } catch (Throwable $e) {
+            http_response_code(503); header('Content-Type: application/json');
+            echo json_encode(['success'=>false,'error'=>'No se puede comprobar el estado de Operaciones. No se ha modificado la cuenta.']); exit;
+        }
+    }
     $posController = new PosController();
 }
 
@@ -140,6 +200,7 @@ if ($action === 'modo_caja' && isset($_GET['pos_action'])) {
         case 'estado_pos': $posController->estadoPos(); break;
         case 'comanda_pdf': $posController->comandaPdf(); break;
         case 'fin_de_dia': $posController->finDeDia(); break;
+        case 'ultimo_cierre': $posController->ultimoCierre(); break;
     }
 }
 

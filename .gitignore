@@ -41,3 +41,5 @@ dist/
 !database/sql/buengusto_2.sql
 !database/sql/internet.sql
 !database/sql/eliminar_modelo_3d.sql
+!database/sql/operaciones_workbench.sql
+!database/sql/cierre_y_mapa_workbench.sql

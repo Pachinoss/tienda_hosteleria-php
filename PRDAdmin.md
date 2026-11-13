@@ -2,7 +2,8 @@
 
 **Fecha:** 9 de noviembre de 2026.  
 **Versión:** 1.0.  
-**Estado:** propuesta pendiente de implementación.  
+**Estado:** ejecución iniciada el 11 de noviembre de 2026; primer incremento local del panel de servicio. Véase [estado de ejecución](docs/PRDAdmin_ESTADO.md).
+
 **Origen:** [mejoras.md](mejoras.md).
 
 ## 1. Objetivo

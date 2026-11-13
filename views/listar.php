@@ -49,10 +49,8 @@ foreach ($productos_por_cat as $cat => $rows) {
     </div>
 <?php else: ?>
     <div class="catalog-heading">
-        <span class="text-warning text-uppercase fw-bold small" style="letter-spacing: 3px;">COMIDA TRADICIONAL · HECHA PARA DISFRUTAR</span>
-        <h2 class="fw-bold display-5 text-dark mt-2">Algo rico te espera.</h2>
-        <p class="catalog-intro">Explora la carta y prepara tu pedido a tu ritmo.</p>
-        <p class="table-context"><?php echo $mesa_cliente ? '<i class="fas fa-chair" aria-hidden="true"></i> Mesa ' . (int)$mesa_cliente . ' · Tu pedido se comparte con esta mesa' : '¿Estás en el local? Escanea el QR de tu mesa para enviar tu pedido.'; ?></p>
+        <h1 class="text-dark">Nuestra carta</h1>
+        <p class="table-context"><?php echo $mesa_cliente ? '<i class="fas fa-chair" aria-hidden="true"></i> Mesa ' . (int)$mesa_cliente . ' · Carrito compartido con esta mesa' : '<strong>Estás viendo la carta.</strong> Puedes preparar tu selección. Para enviarla, escanea el QR de tu mesa.'; ?></p>
 
         <button type="button" id="btn-ver-pedido-flotante" class="btn btn-warning shadow fw-semibold btn-flotante-pedido oculto">
             <i class="fas fa-shopping-bag me-2"></i> <span class="btn-flotante-texto">Ver mi Pedido</span>
@@ -67,12 +65,13 @@ foreach ($productos_por_cat as $cat => $rows) {
         <input type="search" id="buscador-carta" class="form-control" placeholder="Busca un plato, un ingrediente…" aria-label="Buscar platos">
     </div>
     <div class="d-flex gap-2 overflow-auto pb-1 categorias-scroll">
-        <button type="button" class="btn btn-dark fw-semibold cat-scroll active" data-target="inicio-catalogo">🍽️ Todos</button>
+        <button type="button" class="btn btn-dark fw-semibold cat-scroll active" data-target="inicio-catalogo" aria-pressed="true">🍽️ Todos</button>
         <?php foreach ($cats as $cat): ?>
-            <button type="button" class="btn btn-outline-dark fw-semibold cat-scroll" data-target="seccion-<?php echo htmlspecialchars($cat['slug']); ?>"><?php echo $cat['emoji'] . ' ' . htmlspecialchars($cat['label']); ?></button>
+            <button type="button" class="btn btn-outline-dark fw-semibold cat-scroll" data-target="seccion-<?php echo htmlspecialchars($cat['slug']); ?>" aria-pressed="false"><?php echo $cat['emoji'] . ' ' . htmlspecialchars($cat['label']); ?></button>
         <?php endforeach; ?>
     </div>
 </div>
+<p id="resultados-carta" class="visually-hidden" role="status" aria-live="polite" aria-atomic="true"></p>
 
 <div id="sin-resultados" class="empty-state" hidden role="status"><i class="fas fa-magnifying-glass" aria-hidden="true"></i><h2>No encontramos ese plato</h2><p>Prueba con otro nombre o vuelve a ver la carta completa.</p><button type="button" class="btn btn-dark" id="limpiar-busqueda">Ver toda la carta</button></div>
 <?php if (empty($productos_por_cat)): ?><div class="empty-state"><h2>La carta estará disponible pronto</h2><p>Consulta al personal para conocer los platos disponibles.</p></div><?php endif; ?>

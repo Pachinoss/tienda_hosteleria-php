@@ -67,8 +67,10 @@ document.addEventListener("DOMContentLoaded", () => {
                 finalVisible = fr.top < alturaVista;
             }
             btnFlotante.classList.toggle('oculto', finalVisible);
+            btnFlotante.inert = finalVisible;
             if (btnVerPedidoFinal) {
                 btnVerPedidoFinal.classList.toggle('oculto', !finalVisible);
+                btnVerPedidoFinal.inert = !finalVisible;
             }
         };
         window.addEventListener('scroll', actualizarBotonFlotante, { passive: true });
@@ -119,13 +121,8 @@ document.addEventListener("DOMContentLoaded", () => {
     function actualizarBotonFlotanteTotal(total) {
         if (!btnFlotanteTotal) return;
         const t = parseFloat(total || 0);
-        if (t > 0) {
-            btnFlotanteTotal.style.display = 'inline';
-            btnFlotanteTotal.textContent = ' · ' + fmtPrecio(t);
-        } else {
-            btnFlotanteTotal.style.display = 'none';
-            btnFlotanteTotal.textContent = '';
-        }
+        btnFlotanteTotal.style.display = 'inline';
+        btnFlotanteTotal.textContent = ' · ' + fmtPrecio(t);
     }
 
     function renderDrawer() {
@@ -190,6 +187,9 @@ document.addEventListener("DOMContentLoaded", () => {
         syncBadges(data.count || 0);
         actualizarSteppers(data.cantidades || {});
         actualizarBotonFlotanteTotal(data.total);
+        const count = Number(data.count || 0);
+        const resumen = 'Ver pedido: ' + count + (count === 1 ? ' unidad, ' : ' unidades, ') + fmtPrecio(data.total || 0);
+        [btnFlotante, enlaceCarritoNavbar, document.getElementById('btn-ver-pedido-final-btn')].forEach(boton => boton?.setAttribute('aria-label', resumen));
         if (drawerAbierto) renderDrawer();
     }
 
@@ -281,7 +281,17 @@ document.addEventListener("DOMContentLoaded", () => {
                 sec.style.display = visibles ? '' : 'none';
             });
             const vacio = document.getElementById('sin-resultados');
-            if (vacio) vacio.hidden = !enBusqueda || Array.from(document.querySelectorAll('.item-catalogo')).some(item => item.style.display !== 'none');
+            const cantidad = Array.from(document.querySelectorAll('.item-catalogo')).filter(item => item.style.display !== 'none').length;
+            if (vacio) vacio.hidden = !enBusqueda || cantidad > 0;
+            const resultados = document.getElementById('resultados-carta');
+            if (resultados) resultados.textContent = enBusqueda ? cantidad + (cantidad === 1 ? ' plato encontrado' : ' platos encontrados') : '';
+            document.querySelectorAll('.cat-scroll').forEach(boton => {
+                const activo = !enBusqueda && boton.dataset.target === 'inicio-catalogo';
+                boton.setAttribute('aria-pressed', String(activo));
+                boton.classList.toggle('active', activo);
+                boton.classList.toggle('btn-dark', activo);
+                boton.classList.toggle('btn-outline-dark', !activo);
+            });
         });
     }
 
@@ -291,16 +301,23 @@ document.addEventListener("DOMContentLoaded", () => {
     const seccionesCarta = document.querySelectorAll('.seccion-categoria');
     const botonesCategoria = document.querySelectorAll('.cat-scroll');
     if (seccionesCarta.length && botonesCategoria.length) {
+        const barraCategorias = document.getElementById('barra-categorias');
+        const actualizarAlturaBarra = () => document.documentElement.style.setProperty('--catalog-tools-height', barraCategorias.getBoundingClientRect().height + 'px');
+        actualizarAlturaBarra();
+        if (typeof ResizeObserver !== 'undefined') new ResizeObserver(actualizarAlturaBarra).observe(barraCategorias);
+        else window.addEventListener('resize', actualizarAlturaBarra);
+        const activarCategoria = targetId => botonesCategoria.forEach(b => {
+            const activo = b.getAttribute('data-target') === targetId;
+            b.classList.toggle('active', activo);
+            b.classList.toggle('btn-dark', activo);
+            b.classList.toggle('btn-outline-dark', !activo);
+            b.setAttribute('aria-pressed', String(activo));
+        });
         const observerCategorias = new IntersectionObserver((entries) => {
             if (document.body.classList.contains('modo-busqueda')) return;
             entries.forEach(entry => {
                 if (entry.isIntersecting) {
-                    botonesCategoria.forEach(b => {
-                        const activo = b.getAttribute('data-target') === entry.target.id;
-                        b.classList.toggle('active', activo);
-                        b.classList.toggle('btn-dark', activo);
-                        b.classList.toggle('btn-outline-dark', !activo);
-                    });
+                    activarCategoria(entry.target.id);
                 }
             });
         }, { rootMargin: '-25% 0px -70% 0px', threshold: 0 });
@@ -309,11 +326,17 @@ document.addEventListener("DOMContentLoaded", () => {
         botonesCategoria.forEach(b => {
             b.addEventListener('click', () => {
                 const targetId = b.getAttribute('data-target');
+                if (buscadorCarta?.value) {
+                    buscadorCarta.value = '';
+                    buscadorCarta.dispatchEvent(new Event('input'));
+                }
+                activarCategoria(targetId);
+                const behavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth';
                 if (targetId === 'inicio-catalogo') {
-                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                    window.scrollTo({ top: 0, behavior });
                 } else {
                     const sec = document.getElementById(targetId);
-                    if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    if (sec) window.scrollTo({ top: sec.getBoundingClientRect().top + window.scrollY - barraCategorias.getBoundingClientRect().height - 12, behavior });
                 }
             });
         });
@@ -385,7 +408,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
                     const success = !!(data && data.success);
                     btnConfirmarDrawer.disabled = false;
-                    btnConfirmarDrawer.innerHTML = '<i class="fas fa-credit-card me-1"></i> Ver y Confirmar Pedido';
+                    btnConfirmarDrawer.innerHTML = '<i class="fas fa-paper-plane me-1" aria-hidden="true"></i> Enviar pedido a cocina';
                     const modalNotifInstance = bootstrap.Modal.getOrCreateInstance(modalNotifElement);
                     modalNotifInstance.show();
 
@@ -404,7 +427,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 })
                 .catch(() => {
                     btnConfirmarDrawer.disabled = false;
-                    btnConfirmarDrawer.innerHTML = '<i class="fas fa-credit-card me-1"></i> Ver y Confirmar Pedido';
+                    btnConfirmarDrawer.innerHTML = '<i class="fas fa-paper-plane me-1" aria-hidden="true"></i> Enviar pedido a cocina';
                     if (notifIcono) notifIcono.innerHTML = '<i class="fas fa-exclamation-triangle text-warning" style="font-size: 4rem;"></i>';
                     if (notifMensaje) notifMensaje.innerHTML = '<p class="text-white mb-0">El servidor no ha enviado una respuesta válida. Inténtalo más tarde.</p>';
                     bootstrap.Modal.getOrCreateInstance(modalNotifElement).show();
@@ -542,9 +565,9 @@ document.addEventListener("DOMContentLoaded", () => {
             })[c]);
         }
 
-        function abrirPdfImprimir(pdfBase64, titulo) {
+        function abrirPdfImprimir(pdfBase64, titulo, ventanaPreparada = null) {
             if (!pdfBase64) return false;
-            const ventana = window.open('', '_blank', 'width=400,height=600');
+            const ventana = ventanaPreparada || window.open('', '_blank', 'width=400,height=600');
             if (!ventana) return false;
             ventana.document.write(
                 '<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8">' +
@@ -631,7 +654,7 @@ document.addEventListener("DOMContentLoaded", () => {
         const btnFinDia = document.getElementById('btn-fin-dia');
         if (btnFinDia) {
             btnFinDia.addEventListener('click', function() {
-                abrirConfirmacionCaja('fin_dia', '¿Generar el informe Fin de Día? Se abrirá el PDF en tamaño ticket y se descargará el archivo ESC/POS con las ventas de hoy.');
+                abrirConfirmacionCaja('fin_dia', '¿Cerrar las ventas de hoy? Se guardará e imprimirá solo el PDF y se retirarán de ventas únicamente las filas incluidas. Puedes recuperar el PDF desde Último cierre.');
             });
         }
 
@@ -795,73 +818,68 @@ document.addEventListener("DOMContentLoaded", () => {
         }
 
         // ====================================================
-        // 4.2 FIN DE DÍA (PDF TICKET + ESC/POS)
+        // 4.2 FIN DE DÍA: PDF archivado y retirada atómica de ventas.
         // ====================================================
-        function ejecutarFinDeDia() {
-            fetch('index.php?action=modo_caja&pos_action=fin_de_dia')
-                .then(r => r.text())
-                .then(text => {
-                    let data;
-                    try {
-                        data = JSON.parse(text);
-                    } catch (e) {
-                        console.error('Respuesta no JSON del servidor:', text.slice(0, 500));
-                        mostrarNotificacionCaja('error', 'El servidor devolvió un error: ' + text.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 120), false);
-                        return;
-                    }
-
-                    if (!data.success) {
-                        mostrarNotificacionCaja('error', data.error || 'No se pudo generar el informe.', false);
-                        return;
-                    }
-
-                    function descargarBase64(b64, nombre, mime) {
-                        try {
-                            const bin = atob(b64);
-                            const bytes = new Uint8Array(bin.length);
-                            for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-                            const blob = new Blob([bytes], { type: mime });
-                            const url = URL.createObjectURL(blob);
-                            const enlace = document.createElement('a');
-                            enlace.href = url;
-                            enlace.download = nombre;
-                            document.body.appendChild(enlace);
-                            enlace.click();
-                            document.body.removeChild(enlace);
-                            URL.revokeObjectURL(url);
-                        } catch (e) {
-                            console.error('Error al descargar ' + nombre, e);
-                        }
-                    }
-
-                    if (data.pdf_base64) {
-                        descargarBase64(data.pdf_base64, 'fin_de_dia_' + data.fecha + '.pdf', 'application/pdf');
-
-                        const ventana = window.open('', '_blank', 'width=400,height=600');
-                        if (ventana) {
-                            ventana.document.write(
-                                '<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8">' +
-                                '<title>Fin de Día - Local QR</title>' +
-                                '<style>body{margin:0;}object{width:100%;height:100vh;border:none;}</style>' +
-                                '</head><body>' +
-                                '<object data="data:application/pdf;base64,' + data.pdf_base64 + '" type="application/pdf" width="100%" height="100%"></object>' +
-                                '<script>window.onload=function(){setTimeout(function(){window.print();},600);};</' + 'script>' +
-                                '</body></html>'
-                            );
-                            ventana.document.close();
-                            ventana.focus();
-                        }
-                    }
-
-                    if (data.escpos_base64) {
-                        descargarBase64(data.escpos_base64, 'fin_de_dia_' + data.fecha + '.bin', 'application/octet-stream');
-                    }
-
-                    mostrarNotificacionCaja('success', 'Informe Fin de Día generado. Total: ' + fmtPrecio(data.total) + (data.pdf_error ? ' (PDF no disponible: ' + data.pdf_error.slice(0, 60) + ')' : ''), false);
-                })
-                .catch(() => mostrarNotificacionCaja('error', 'No se pudo conectar con el servidor (¿vendrá bien subido vendor/?).', false));
+        let cerrandoDia = false;
+        let claveCierreMemoria = null;
+        function claveCierrePendiente() {
+            if (claveCierreMemoria) return claveCierreMemoria;
+            try { claveCierreMemoria = sessionStorage.getItem('localqr.cierre-pendiente'); } catch {}
+            if (!claveCierreMemoria) {
+                claveCierreMemoria = Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2,'0')).join('');
+                try { sessionStorage.setItem('localqr.cierre-pendiente', claveCierreMemoria); } catch {}
+            }
+            return claveCierreMemoria;
         }
-
+        function entregarPdfCierre(data, ventana) {
+            const bytes = Uint8Array.from(atob(data.pdf_base64), c => c.charCodeAt(0));
+            const url = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }));
+            const link = document.createElement('a');
+            link.href = url; link.download = 'fin_de_dia_' + data.fecha + '_' + data.cierre_id + '.pdf';
+            document.body.append(link); link.click(); link.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 60000);
+            abrirPdfImprimir(data.pdf_base64, 'Fin de día - Local QR', ventana);
+        }
+        async function ejecutarFinDeDia() {
+            if (cerrandoDia) return;
+            cerrandoDia = true;
+            const ventana = window.open('', '_blank', 'width=400,height=600');
+            if (ventana) ventana.document.body.textContent = 'Preparando el cierre PDF…';
+            if (btnFinDia) btnFinDia.disabled = true;
+            let respuestaRecibida = false;
+            try {
+                const response = await fetch('index.php?action=modo_caja&pos_action=fin_de_dia', {
+                    method: 'POST', headers: { 'X-CSRF-Token': document.querySelector('meta[name="csrf-token"]')?.content || '', 'Content-Type': 'application/x-www-form-urlencoded', Accept: 'application/json' },
+                    body: new URLSearchParams({ clave: claveCierrePendiente() })
+                });
+                const data = await response.json();
+                respuestaRecibida = true;
+                if (!response.ok || !data.success || !data.pdf_base64) {
+                    // Un rechazo confirmado permite un intento nuevo. Un fallo de red
+                    // conserva la clave para recuperar el resultado sin volver a borrar.
+                    if (response.status >= 400 && response.status < 500) { claveCierreMemoria = null; try { sessionStorage.removeItem('localqr.cierre-pendiente'); } catch {} }
+                    throw new Error(data.error || 'No se ha confirmado el cierre.');
+                }
+                claveCierreMemoria = null;
+                try { sessionStorage.removeItem('localqr.cierre-pendiente'); } catch {}
+                entregarPdfCierre(data, ventana);
+                mostrarNotificacionCaja('success', 'Cierre PDF guardado. Total: ' + fmtPrecio(data.total) + '. Se han retirado ' + data.ventas_retiradas + ' líneas de ventas de hoy. Las mesas y pedidos abiertos no se han modificado.', false);
+            } catch (error) {
+                if (ventana && !ventana.closed) ventana.close();
+                const ayuda = respuestaRecibida ? '' : ' No se pudo confirmar la respuesta. Reintenta o consulta Último cierre para comprobar si se guardó el PDF.';
+                mostrarNotificacionCaja('error', error.message + ayuda, false);
+            } finally { cerrandoDia = false; if (btnFinDia) btnFinDia.disabled = false; }
+        }
+        document.getElementById('btn-ultimo-cierre')?.addEventListener('click', async () => {
+            const ventana = window.open('', '_blank', 'width=400,height=600');
+            if (ventana) ventana.document.body.textContent = 'Recuperando el PDF del último cierre…';
+            try {
+                const response = await fetch('index.php?action=modo_caja&pos_action=ultimo_cierre', { cache: 'no-store', headers: { Accept: 'application/json' } });
+                const data = await response.json();
+                if (!response.ok || !data.success || !data.pdf_base64) throw new Error(data.error || 'No se pudo recuperar el PDF.');
+                entregarPdfCierre(data, ventana);
+            } catch (error) { if (ventana && !ventana.closed) ventana.close(); mostrarNotificacionCaja('error', error.message, false); }
+        });
         // ====================================================
         // 4.1 ACTUALIZACIÓN AUTOMÁTICA (POLLING) SIN RECARGAR
         // ====================================================
@@ -897,6 +915,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
                 if (esSeleccionada) card.classList.add('seleccionada');
             });
+            document.dispatchEvent(new CustomEvent('pos:mesas', { detail: mesas }));
         }
 
         function aplicarTicket(ticketHtml, totalMesa, mesaActiva) {

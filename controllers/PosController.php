@@ -10,11 +10,11 @@
  *  - quitar_de_mesa    : quita 1 unidad (libera la mesa si queda vacia).
  *  - cobrar_mesa       : registra las lineas en ventas y libera la mesa.
  *  - liberar_mesa      : borra el pedido y libera la mesa sin cobrar.
- *  - fin_de_dia        : genera informe del dia en PDF ticket + ESC/POS.
+ *  - fin_de_dia        : genera y archiva PDF; retira solo las ventas incluidas.
  *
- * PDF y ESC/POS (Fin de Día) se generan de forma autonoma, sin librerias:
- * escribir el PDF a mano en generarPdfFinDeDia() y la trama ESC/POS en
- * generarEscPosFinDeDia().
+ * Los PDF se generan de forma autónoma, sin librerías:
+ * el cierre usa generarPdfFinDeDia() y el generador compartido
+ * generarPdfTicket().
  * El ticket se renderiza con el helper compartido renderTicketHtml().
  * ============================================================================
  */
@@ -23,6 +23,7 @@ require_once __DIR__ . '/../config/helpers.php';
 require_once __DIR__ . '/../models/MesaModel.php';
 require_once __DIR__ . '/../models/PedidoModel.php';
 require_once __DIR__ . '/../models/VentasModel.php';
+require_once __DIR__ . '/../models/CierreCajaModel.php';
 require_once __DIR__ . '/../models/producto.php';
 
 class PosController {
@@ -217,45 +218,33 @@ class PosController {
     }
 
     public function finDeDia() {
-        header('Content-Type: application/json');
-
+        header('Content-Type: application/json; charset=utf-8');
+        header('Cache-Control: no-store');
         try {
-            $fecha = date('Y-m-d');
-            $items = $this->ventasModel->ventasDelDia($fecha);
-            $total = $this->ventasModel->totalDelDia($fecha);
-
-            if (empty($items)) {
-                echo json_encode(['success' => false, 'error' => 'No hay ventas registradas hoy.']);
-                exit;
-            }
-
-            $pdf_base64 = null;
-            $pdf_error = null;
-            try {
-                $pdf_base64 = $this->generarPdfFinDeDia($items, $total, $fecha);
-            } catch (Throwable $e) {
-                error_log("finDeDia PDF: " . $e->getMessage());
-                $pdf_error = $e->getMessage();
-            }
-
-            $escpos_base64 = $this->generarEscPosFinDeDia($items, $total, $fecha);
-
-            echo json_encode([
-                'success' => true,
-                'fecha' => $fecha,
-                'total' => number_format($total, 2, '.', ''),
-                'items' => $items,
-                'pdf_base64' => $pdf_base64,
-                'pdf_error' => $pdf_error,
-                'escpos_base64' => $escpos_base64,
-            ]);
-        } catch (Throwable $e) {
-            error_log("finDeDia: " . $e->getMessage());
-            echo json_encode(['success' => false, 'error' => 'Error interno al generar el informe: ' . $e->getMessage()]);
+            $fecha=(new DateTimeImmutable('now',new DateTimeZone('Europe/Madrid')))->format('Y-m-d');
+            $result=(new CierreCajaModel($this->db))->cerrar(
+                (string)($_POST['clave'] ?? ''),$fecha,
+                fn($items,$total,$day)=>$this->generarPdfFinDeDia($items,$total,$day)
+            );
+            echo json_encode($result,JSON_THROW_ON_ERROR|JSON_UNESCAPED_UNICODE);
+        } catch(CierreCajaError $e) {
+            http_response_code($e->status);echo json_encode(['success'=>false,'error'=>$e->getMessage()]);
+        } catch(Throwable $e) {
+            error_log('finDeDia: cierre no disponible');http_response_code(503);
+            echo json_encode(['success'=>false,'error'=>'No se ha confirmado el cierre. Recupera Último cierre o reintenta con la misma operación. Si es la primera vez, comprueba la instalación SQL de cierres.']);
         }
         exit;
     }
 
+    public function ultimoCierre() {
+        header('Content-Type: application/json; charset=utf-8');header('Cache-Control: no-store');
+        try {
+            $last=(new CierreCajaModel($this->db))->ultimo();
+            if (!$last) {http_response_code(404);echo json_encode(['success'=>false,'error'=>'Todavía no hay cierres guardados.']);}
+            else echo json_encode($last,JSON_THROW_ON_ERROR);
+        }catch(Throwable $e){http_response_code(503);echo json_encode(['success'=>false,'error'=>'No se pudo recuperar el PDF. Comprueba la instalación SQL de cierres.']);}
+        exit;
+    }
     private function generarPdfFinDeDia($items, $total, $fecha) {
         $tam_base = 8.5;
 
@@ -306,48 +295,6 @@ class PosController {
         return str_replace(['\\', '(', ')'], ['\\\\', '\\(', '\\)'], $convertido);
     }
 
-    private function generarEscPosFinDeDia($items, $total, $fecha) {
-        $out = "\x1B\x40"; // ESC @ inicializar
-
-        $out .= "\x1B\x61\x01"; // centrar
-        $logo = $this->logoTicket();
-        if ($logo) {
-            $out .= "\x1D\x76\x30\x00" . pack('vv', $logo['bytes_fila'], $logo['alto']) . $logo['pixeles'] . "\x0A";
-        } else {
-            $out .= "\x1D\x21\x11" . $this->textoEscPos("Local QR") . "\x0A\x1D\x21\x00";
-        }
-        $out .= $this->textoEscPos("Informe Fin de Día") . "\x0A";
-        $out .= $this->textoEscPos("Fecha: " . date('d/m/Y', strtotime($fecha))) . "\x0A\x0A";
-
-        $out .= "\x1B\x61\x00"; // izquierda
-        $out .= $this->textoEscPos(str_repeat('-', 32)) . "\x0A";
-        $out .= "\x1B\x45\x01"; // negrita ON
-        $out .= $this->textoEscPos($this->padEscPos("Producto", 16) . $this->padEscPos("Cant", 6) . $this->padEscPosR("Importe", 10)) . "\x0A";
-        $out .= "\x1B\x45\x00"; // negrita OFF
-        $out .= $this->textoEscPos(str_repeat('-', 32)) . "\x0A";
-
-        foreach ($items as $it) {
-            $nombre = $this->padEscPos($it['nombre'], 32);
-            $cant = "x" . (int)$it['cantidad'];
-            $importe = "€" . number_format((float)$it['precio'] * (int)$it['cantidad'], 2);
-            $out .= $this->textoEscPos($nombre) . "\x0A";
-            $out .= $this->textoEscPos("  " . $this->padEscPos($cant, 10) . $this->padEscPosR($importe, 20)) . "\x0A";
-        }
-
-        $out .= $this->textoEscPos(str_repeat('-', 32)) . "\x0A";
-        $out .= "\x1B\x61\x02"; // derecha
-        $out .= "\x1B\x45\x01";
-        $out .= $this->textoEscPos("TOTAL: €" . number_format($total, 2)) . "\x0A";
-        $out .= "\x1B\x45\x00";
-
-        $out .= "\x1B\x61\x01"; // centrar
-        $out .= $this->textoEscPos("Gracias por su compra") . "\x0A";
-        $out .= "\x0A\x0A\x0A";
-        $out .= "\x1D\x56\x42"; // corte parcial
-
-        return base64_encode($out);
-    }
-
     private function generarPdfComanda($items, $numero) {
         $tam_base = 8.5;
         $settings = require __DIR__ . '/../config/settings.php';
@@ -362,7 +309,9 @@ class PosController {
         }
 
         $lineas = [];
-        foreach ([$settings['direccion_completa'], 'Tel. ' . $settings['telefono'], $settings['web']] as $dato) {
+        $datosContacto = [$settings['direccion_completa'], $settings['web']];
+        if (!empty($settings['telefono'])) array_splice($datosContacto, 1, 0, ['Tel. ' . $settings['telefono']]);
+        foreach ($datosContacto as $dato) {
             foreach ($this->envolverTextoTicket($dato, 38) as $linea) {
                 $lineas[] = [$linea, $tam_base, false, 'center'];
             }

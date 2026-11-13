@@ -2,7 +2,8 @@
 
 **Fecha:** 9 de noviembre de 2026.  
 **Versión:** 1.0.  
-**Estado:** propuestas para validar; no implementadas.  
+**Estado:** ejecución iniciada el 11 de noviembre de 2026; base técnica local de I-03, desactivada hasta validar contenido. Véase [estado de ejecución](docs/PRDIdeas_ESTADO.md).
+
 **Origen:** [mejoras.md](mejoras.md), apartado «Ideas innovadoras que probaría».
 
 ## 1. Objetivo y enfoque

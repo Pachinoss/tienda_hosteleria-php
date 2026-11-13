@@ -48,13 +48,15 @@ $total_inicio = $mesa_activa_id ? $pedidoModel->totalPorMesa($mesa_activa_id) : 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="<?php echo htmlspecialchars(generarTokenCsrf(),ENT_QUOTES,'UTF-8'); ?>">
     <title>Modo Caja - Local QR</title>
     <link rel="icon" type="image/svg+xml" href="<?php echo htmlspecialchars($settings['logo_compacto']); ?>">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="views/public/style.css">
-    <link rel="stylesheet" href="views/public/design.css?v=7">
-    <link rel="stylesheet" href="views/public/caja.css?v=1">
+    <link rel="stylesheet" href="views/public/design.css?v=10">
+    <link rel="stylesheet" href="views/public/caja.css?v=4">
+    <link rel="stylesheet" href="views/public/mapa-mesas.css?v=1">
 </head>
 <body class="page-modo_caja">
 
@@ -68,12 +70,14 @@ $total_inicio = $mesa_activa_id ? $pedidoModel->totalPorMesa($mesa_activa_id) : 
             <button type="button" class="btn btn-outline-warning btn-sm" data-bs-toggle="modal" data-bs-target="#modalAjustes">
                 <i class="fas fa-cog me-1"></i> Ajustes
             </button>
+            <button type="button" class="btn btn-outline-light btn-sm" data-bs-toggle="modal" data-bs-target="#modalServicio">Servicio</button>
+            <button type="button" class="btn btn-outline-light btn-sm" data-bs-toggle="modal" data-bs-target="#modalMapaMesas">Mapa de mesas</button>
             <a href="index.php" class="btn btn-outline-light btn-sm"><i class="fas fa-sign-out-alt me-1"></i> Volver a la web</a>
         </div>
     </div>
 
     <div class="pos-editor-bar" id="pos-editor-bar" hidden>
-        <div><strong>Editando la distribución</strong><small>Arrastra los encabezados o usa las flechas. Ajusta el ancho y la altura de cada panel.</small></div>
+        <div><strong>Editando la distribución</strong><small>Arrastra cada cabecera para mover. Arrastra los bordes o las esquinas para cambiar el tamaño.</small></div>
         <div class="d-flex flex-wrap gap-2">
             <button type="button" class="btn btn-outline-secondary btn-sm" id="pos-layout-reset">Distribución original</button>
             <button type="button" class="btn btn-outline-secondary btn-sm" id="pos-layout-cancel">Cancelar</button>
@@ -203,19 +207,16 @@ $total_inicio = $mesa_activa_id ? $pedidoModel->totalPorMesa($mesa_activa_id) : 
         </div>
     </div>
 
-    <template id="pos-panel-editor">
-        <div class="pos-panel-editor" hidden>
-            <div class="pos-panel-handle" data-panel-handle><i class="fas fa-grip-vertical" aria-hidden="true"></i> <strong data-panel-title></strong></div>
-            <div class="pos-panel-editor-tools">
-                <button type="button" class="btn btn-outline-secondary btn-sm" data-panel-move="-1" aria-label="Mover antes" title="Mover antes">←</button>
-                <button type="button" class="btn btn-outline-secondary btn-sm" data-panel-move="1" aria-label="Mover después" title="Mover después">→</button>
-                <label class="pos-width-control">Ancho <select class="form-select form-select-sm" data-panel-width></select></label>
-                <label>Altura <select class="form-select form-select-sm" data-panel-height>
-                    <option value="auto">Automática</option><option value="baja">Compacta</option><option value="media">Media</option><option value="alta">Amplia</option>
-                </select></label>
-            </div>
-        </div>
-    </template>
+    <p class="visually-hidden" id="pos-edit-help">Usa las flechas para mover el panel. Mayúsculas y flechas cambian su tamaño. Escape cancela el arrastre actual.</p>
+    <p class="pos-layout-notice" id="pos-layout-status" role="status" aria-live="polite"></p>
+    <?php require __DIR__.'/partials/mapa_mesas.php'; ?>
+
+    <div class="modal fade" id="modalServicio" tabindex="-1" aria-labelledby="modalServicioTitulo" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-scrollable"><div class="modal-content">
+            <div class="modal-header"><h2 class="modal-title fs-5" id="modalServicioTitulo">Resumen del servicio</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar resumen"></button></div>
+            <div class="modal-body"><?php require __DIR__ . '/partials/panel_servicio.php'; ?></div>
+        </div></div>
+    </div>
 
     <!-- MODAL DE CONFIRMACIÓN POS -->
     <div class="modal fade" id="modalConfirmacionPos" tabindex="-1" aria-hidden="true" data-bs-backdrop="static">
@@ -306,10 +307,12 @@ $total_inicio = $mesa_activa_id ? $pedidoModel->totalPorMesa($mesa_activa_id) : 
                             <small class="text-warning text-uppercase fw-bold">Dirección</small>
                             <div><?php echo htmlspecialchars($settings['direccion_completa']); ?></div>
                         </li>
+                        <?php if (!empty($settings['telefono'])): ?>
                         <li>
                             <small class="text-warning text-uppercase fw-bold">Teléfono</small>
                             <div><a href="tel:<?php echo htmlspecialchars(preg_replace('/[^+0-9]/', '', $settings['telefono'])); ?>" class="text-white text-decoration-none"><?php echo htmlspecialchars($settings['telefono']); ?></a></div>
                         </li>
+                        <?php endif; ?>
                         <li>
                             <small class="text-warning text-uppercase fw-bold">Email</small>
                             <div><a href="mailto:<?php echo htmlspecialchars($settings['email']); ?>" class="text-white text-decoration-none"><?php echo htmlspecialchars($settings['email']); ?></a></div>
@@ -339,7 +342,10 @@ $total_inicio = $mesa_activa_id ? $pedidoModel->totalPorMesa($mesa_activa_id) : 
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="views/public/main.js?v=9"></script>
-    <script src="views/public/caja.js?v=1"></script>
+    <script src="views/public/main.js?v=11"></script>
+    <script src="views/public/caja-layout.js?v=1"></script>
+    <script src="views/public/caja.js?v=3"></script>
+    <script src="views/public/servicio.js?v=1"></script>
+    <script src="views/public/mapa-mesas.js?v=1"></script>
 </body>
 </html>

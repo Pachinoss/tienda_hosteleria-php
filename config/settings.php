@@ -20,7 +20,8 @@ return [
     'ciudad' => 'Madrid',
     'codigo_postal' => '',
     'direccion_completa' => 'Calle Miguel Delibes, Madrid',
-    'telefono' => '1234567890',
+    // Mantener vacío hasta disponer de un teléfono confirmado por el negocio.
+    'telefono' => '',
     'email' => 'joanpabloorozco@gmail.com',
     'web' => 'https://hosteleriaqr.loveslife.biz',
     'zona_horaria' => 'Europe/Madrid',

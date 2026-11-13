@@ -12,32 +12,12 @@
     const editorBar = document.getElementById('pos-editor-bar');
     const modal = document.getElementById('modalAjustes');
     const settingsButton = document.querySelector('[data-bs-target="#modalAjustes"]');
-    const template = document.getElementById('pos-panel-editor');
-
+    const geometry = window.LocalQRLayout;
+    const keys = [...panels.keys()];
+    const defaultLayout = () => geometry.defaults(grid.clientWidth < 700);
+    const validLayout = value => geometry.migrate(value, keys);
     const colors = { verde: '#183c32', azul: '#143c62', negro: '#17191c', amarillo: '#725012' };
     const lightening = [0, .28, .55, .82];
-    const minWidth = { productos: 4, pedido: 4, mesas: 2 };
-    const heights = { auto: '', baja: '24rem', media: '34rem', alta: '44rem' };
-    const defaultLayout = () => ({
-        order: ['productos', 'pedido', 'mesas'],
-        widths: { productos: 6, pedido: 4, mesas: 2 },
-        heights: { productos: 'auto', pedido: 'auto', mesas: 'auto' }
-    });
-
-    function validLayout(value) {
-        if (!value || !Array.isArray(value.order) || value.order.length !== panels.size ||
-            new Set(value.order).size !== panels.size || !value.order.every(key => panels.has(key))) return null;
-        const layout = defaultLayout();
-        layout.order = value.order.slice();
-        for (const key of panels.keys()) {
-            const width = value.widths?.[key];
-            const height = value.heights?.[key];
-            if (Number.isInteger(width) && width >= minWidth[key] && width <= 12) layout.widths[key] = width;
-            if (Object.hasOwn(heights, height)) layout.heights[key] = height;
-        }
-        return layout;
-    }
-
     function readSettings() {
         let saved;
         try { saved = JSON.parse(localStorage.getItem(storageKey)); } catch { saved = null; }
@@ -51,10 +31,13 @@
 
     const settings = readSettings();
     let draft = null;
-    let dragged = null;
+    let gesture = null;
+    let selected = null;
+    const frames = new Map();
 
     function saveSettings() {
-        try { localStorage.setItem(storageKey, JSON.stringify(settings)); } catch { /* La caja sigue disponible si el navegador bloquea el almacenamiento. */ }
+        try { localStorage.setItem(storageKey, JSON.stringify(settings)); return true; }
+        catch { return false; }
     }
 
     function rgb(hex) {
@@ -130,109 +113,146 @@
         });
     }
 
+    function limits() {
+        return [Math.min(140, grid.clientWidth / 3) / Math.max(1, grid.clientWidth), Math.min(120, grid.clientHeight / 3) / Math.max(1, grid.clientHeight)];
+    }
+
+    function select(key) {
+        selected = key;
+        panels.forEach((panel, id) => panel.style.zIndex = id === key ? '2' : '1');
+        frames.forEach((frame, id) => { frame.style.zIndex = id === key ? '22' : '20'; frame.classList.toggle('pos-frame-selected', id === key); });
+    }
+
     function applyLayout() {
         const layout = draft || settings.layout || defaultLayout();
-        grid.toggleAttribute('data-pos-custom-layout', !!(draft || settings.layout));
-        for (const [index, key] of layout.order.entries()) {
-            const panel = panels.get(key);
-            if (grid.children[index] !== panel) grid.insertBefore(panel, grid.children[index] || null);
-            panel.style.setProperty('--pos-span', layout.widths[key]);
-            panel.style.setProperty('--pos-height', heights[layout.heights[key]]);
-            const controls = panel.querySelector('.pos-panel-editor');
-            controls.querySelector('[data-panel-width]').value = layout.widths[key];
-            controls.querySelector('[data-panel-height]').value = layout.heights[key];
-            controls.querySelector('[data-panel-move="-1"]').disabled = index === 0;
-            controls.querySelector('[data-panel-move="1"]').disabled = index === layout.order.length - 1;
+        const [minW, minH] = limits();
+        for (const key of keys) {
+            const r = geometry.fit(layout.rects[key], minW, minH);
+            for (const target of [panels.get(key), frames.get(key)].filter(Boolean)) {
+                target.style.left = (r.x * grid.clientWidth + 4) + 'px';
+                target.style.top = (r.y * grid.clientHeight + 4) + 'px';
+                target.style.width = Math.max(1, r.w * grid.clientWidth - 8) + 'px';
+                target.style.height = Math.max(1, r.h * grid.clientHeight - 8) + 'px';
+            }
         }
     }
 
-    function movePanel(key, nextIndex) {
-        if (!draft || nextIndex < 0 || nextIndex >= draft.order.length) return;
-        const index = draft.order.indexOf(key);
-        if (index === nextIndex) return;
-        draft.order.splice(index, 1);
-        draft.order.splice(nextIndex, 0, key);
-        applyLayout();
-        panels.get(key).querySelector('[data-panel-handle]').focus({ preventScroll: true });
+    function announce(key) {
+        const r = draft.rects[key];
+        document.getElementById('pos-layout-status').textContent = panels.get(key).dataset.panelLabel + ': ancho ' + Math.round(r.w * 100) + ' %, alto ' + Math.round(r.h * 100) + ' %.';
     }
 
-    function clearDrag() {
-        dragged = null;
-        panels.forEach(panel => panel.classList.remove('pos-drop-target'));
+    function endGesture(restore = false) {
+        if (!gesture) return;
+        if (restore && draft) draft.rects[gesture.key] = gesture.before;
+        const { target, pointerId } = gesture;
+        gesture = null;
+        if (target.hasPointerCapture(pointerId)) target.releasePointerCapture(pointerId);
+        body.classList.remove('pos-arrastrando');
+        applyLayout();
+    }
+
+    function startGesture(event, key, edge) {
+        if (!draft || (event.pointerType === 'mouse' && event.button !== 0)) return;
+        event.preventDefault();
+        select(key);
+        event.currentTarget.focus({ preventScroll: true });
+        gesture = { key, edge, x: event.clientX, y: event.clientY, before: { ...draft.rects[key] }, target: event.currentTarget, pointerId: event.pointerId };
+        event.currentTarget.setPointerCapture(event.pointerId);
+        body.classList.add('pos-arrastrando');
+    }
+
+    function keyboard(event, key, edge) {
+        if (!draft || !['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(event.key)) return;
+        event.preventDefault(); select(key);
+        const pixels = event.altKey ? 1 : 10;
+        const dx = (event.key === 'ArrowRight' ? pixels : event.key === 'ArrowLeft' ? -pixels : 0) / Math.max(1, grid.clientWidth);
+        const dy = (event.key === 'ArrowDown' ? pixels : event.key === 'ArrowUp' ? -pixels : 0) / Math.max(1, grid.clientHeight);
+        const [minW, minH] = limits();
+        const action = edge === 'move' && event.shiftKey ? 'se' : edge;
+        draft.rects[key] = geometry.change(draft.rects[key], action, dx, dy, minW, minH);
+        applyLayout(); announce(key);
     }
 
     for (const [key, panel] of panels) {
-        const controls = template.content.firstElementChild.cloneNode(true);
-        const handle = controls.querySelector('[data-panel-handle]');
-        const width = controls.querySelector('[data-panel-width]');
-        const height = controls.querySelector('[data-panel-height]');
-        controls.querySelector('[data-panel-title]').textContent = panel.dataset.panelLabel;
-        handle.tabIndex = -1;
-        for (let columns = minWidth[key]; columns <= 12; columns++) {
-            width.add(new Option(`${columns} / 12`, columns));
+        const frame = document.createElement('div');
+        frame.className = 'pos-edit-frame'; frame.hidden = true;
+        frame.dataset.posFrame = key;
+        const handle = document.createElement('div');
+        handle.className = 'pos-panel-handle'; handle.tabIndex = 0;
+        handle.setAttribute('role', 'button');
+        handle.setAttribute('aria-label', 'Mover ' + panel.dataset.panelLabel);
+        handle.setAttribute('aria-describedby', 'pos-edit-help');
+        handle.textContent = panel.dataset.panelLabel;
+        handle.addEventListener('pointerdown', e => startGesture(e, key, 'move'));
+        handle.addEventListener('keydown', e => keyboard(e, key, 'move'));
+        frame.append(handle);
+        const names = { n:'arriba', s:'abajo', e:'derecha', w:'izquierda', ne:'esquina superior derecha', nw:'esquina superior izquierda', se:'esquina inferior derecha', sw:'esquina inferior izquierda' };
+        for (const [edge, name] of Object.entries(names)) {
+            const grip = document.createElement('div');
+            grip.className = 'pos-resize-grip pos-resize-' + edge;
+            grip.tabIndex = 0; grip.dataset.resize = edge;
+            grip.setAttribute('role', 'button');
+            grip.setAttribute('aria-label', 'Ajustar ' + panel.dataset.panelLabel + ' desde ' + name);
+            grip.setAttribute('aria-describedby', 'pos-edit-help');
+            grip.addEventListener('pointerdown', e => startGesture(e, key, edge));
+            grip.addEventListener('keydown', e => keyboard(e, key, edge));
+            frame.append(grip);
         }
-        panel.prepend(controls);
-        controls.addEventListener('click', event => {
-            const button = event.target.closest('[data-panel-move]');
-            if (draft && button) movePanel(key, draft.order.indexOf(key) + Number(button.dataset.panelMove));
+        frame.addEventListener('pointermove', event => {
+            if (!gesture || event.pointerId !== gesture.pointerId) return;
+            const [minW, minH] = limits();
+            draft.rects[key] = geometry.change(gesture.before, gesture.edge,
+                (event.clientX - gesture.x) / Math.max(1, grid.clientWidth), (event.clientY - gesture.y) / Math.max(1, grid.clientHeight), minW, minH);
+            applyLayout();
         });
-        width.addEventListener('change', () => { if (draft) { draft.widths[key] = Number(width.value); applyLayout(); } });
-        height.addEventListener('change', () => { if (draft) { draft.heights[key] = height.value; applyLayout(); } });
-        handle.addEventListener('dragstart', event => {
-            if (!draft) { event.preventDefault(); return; }
-            dragged = key;
-            event.dataTransfer.effectAllowed = 'move';
-            event.dataTransfer.setData('text/plain', key);
-        });
-        handle.addEventListener('dragend', clearDrag);
-        panel.addEventListener('dragover', event => {
-            if (!draft || !dragged || dragged === key) return;
-            event.preventDefault();
-            event.dataTransfer.dropEffect = 'move';
-            panels.forEach(target => target.classList.toggle('pos-drop-target', target === panel));
-        });
-        panel.addEventListener('drop', event => {
-            if (!draft || !dragged) return;
-            event.preventDefault();
-            movePanel(dragged, draft.order.indexOf(key));
-            clearDrag();
-        });
+        frame.addEventListener('pointerup', () => { if (gesture) { announce(key); endGesture(); } });
+        frame.addEventListener('pointercancel', () => endGesture(true));
+        frame.addEventListener('lostpointercapture', () => endGesture());
+        frames.set(key, frame); grid.append(frame);
+        panel.addEventListener('pointerdown', () => { if (!draft) select(key); });
+        panel.addEventListener('focusin', () => { if (!draft) select(key); });
     }
 
     function setEditing(editing) {
+        endGesture();
         body.classList.toggle('pos-edicion', editing);
         editorBar.hidden = !editing;
         settingsButton.disabled = editing;
-        panels.forEach(panel => {
-            const controls = panel.querySelector('.pos-panel-editor');
-            controls.hidden = !editing;
-            controls.querySelector('[data-panel-handle]').draggable = editing;
-            [...panel.children].filter(child => child !== controls).forEach(child => { child.inert = editing; });
-        });
-        applyLayout();
+        panels.forEach((panel, key) => { panel.inert = editing; frames.get(key).hidden = !editing; });
+        requestAnimationFrame(applyLayout);
         if (!editing) settingsButton.focus();
     }
 
+    document.addEventListener('keydown', event => {
+        if (event.key === 'Escape' && gesture) { event.preventDefault(); endGesture(true); }
+    });
     document.getElementById('pos-layout-edit').addEventListener('click', () => {
         draft = validLayout(settings.layout) || defaultLayout();
         const dialog = bootstrap.Modal.getInstance(modal);
         modal.addEventListener('hidden.bs.modal', () => {
             setEditing(true);
-            document.getElementById('pos-layout-save').focus();
+            frames.get(selected || keys[0]).querySelector('.pos-panel-handle').focus();
         }, { once: true });
         dialog.hide();
     });
-    document.getElementById('pos-layout-reset').addEventListener('click', () => { if (draft) { draft = defaultLayout(); applyLayout(); } });
-    document.getElementById('pos-layout-cancel').addEventListener('click', () => { draft = null; clearDrag(); setEditing(false); });
+    document.getElementById('pos-layout-reset').addEventListener('click', () => { if (draft) { endGesture(); draft = defaultLayout(); applyLayout(); } });
+    document.getElementById('pos-layout-cancel').addEventListener('click', () => { endGesture(); draft = null; setEditing(false); });
     document.getElementById('pos-layout-save').addEventListener('click', () => {
         if (!draft) return;
-        settings.layout = JSON.stringify(draft) === JSON.stringify(defaultLayout()) ? null : draft;
-        saveSettings();
-        draft = null;
-        clearDrag();
-        setEditing(false);
+        endGesture();
+        const anterior = settings.layout;
+        settings.layout = structuredClone(draft);
+        if (!saveSettings()) {
+            settings.layout = anterior;
+            document.getElementById('pos-layout-status').textContent = 'No se pudo guardar. Permite el almacenamiento local del navegador o cancela para conservar la distribución anterior.';
+            return;
+        }
+        draft = null; setEditing(false);
+        document.getElementById('pos-layout-status').textContent = 'Distribución guardada en este navegador.';
     });
-
+    if (typeof ResizeObserver !== 'undefined') new ResizeObserver(() => { endGesture(); applyLayout(); }).observe(grid);
+    else window.addEventListener('resize', () => { endGesture(); applyLayout(); });
     theme.value = settings.theme;
     color.value = settings.color;
     theme.addEventListener('change', () => { settings.theme = theme.value; applyTheme(); saveSettings(); });

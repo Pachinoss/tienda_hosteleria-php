@@ -29,8 +29,8 @@
                     Panadería y restaurante de comida tradicional en el corazón de Madrid. Tradición, sabor y calidad artesanal desde nuestro origen hasta tu mesa.
                 </p>
                 <div class="d-flex gap-3 mt-3 fs-4">
-                    <?php foreach ($settings['redes'] as $red => $url): ?>
-                    <a href="<?php echo htmlspecialchars($url ?: '#'); ?>" <?php if ($url === ''): ?>onclick="return false;"<?php else: ?>target="_blank" rel="noopener noreferrer"<?php endif; ?> aria-label="<?php echo htmlspecialchars(ucfirst($red) . ' de ' . $settings['nombre']); ?>" class="text-warning text-decoration-none me-3"><i class="fab fa-<?php echo htmlspecialchars($red); ?>"></i></a>
+                    <?php foreach (array_filter($settings['redes']) as $red => $url): ?>
+                    <a href="<?php echo htmlspecialchars($url); ?>" target="_blank" rel="noopener noreferrer" aria-label="<?php echo htmlspecialchars(ucfirst($red) . ' de ' . $settings['nombre']); ?>" class="text-warning text-decoration-none me-3"><i class="fab fa-<?php echo htmlspecialchars($red); ?>"></i></a>
                     <?php endforeach; ?>
                 </div>
             </div>
@@ -170,14 +170,15 @@
             <span class="text-dark fw-bold">Total</span>
             <strong class="fs-5 text-warning" id="carrito-drawer-total" aria-live="polite">0,00 €</strong>
         </div>
-        <button type="button" id="carrito-drawer-ver" class="btn btn-warning w-100 fw-bold text-uppercase shadow-sm">
-            <i class="fas fa-credit-card me-1"></i> Confirmar Pedido
+        <p class="small text-muted mb-2">Enviar el pedido no realiza ningún cobro. El pago se gestiona con el personal.</p>
+        <button type="button" id="carrito-drawer-ver" class="btn btn-warning w-100 fw-bold shadow-sm" <?php if (!$mesa_cliente): ?>disabled<?php endif; ?>>
+            <i class="fas fa-paper-plane me-1" aria-hidden="true"></i> Enviar pedido a cocina
         </button>
     </div>
 </aside>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-<script src="views/public/main.js?v=8"></script>
+<script src="views/public/main.js?v=10"></script>
 
 </body>
 </html>
