@@ -1,0 +1,29 @@
+.mesa-bienvenida{max-width:720px;margin:25px auto 48px;text-align:center;color:#183c32}
+.mesa-bienvenida[hidden]{display:none!important}
+.mesa-etiqueta{display:inline-block;border:1px solid #dce3dc;border-radius:30px;padding:6px 20px;font-size:.8rem;letter-spacing:.14em;text-transform:uppercase;background:#fff}
+.mesa-bienvenida h1{font-family:Georgia,serif;font-size:clamp(3rem,9vw,5rem);font-weight:400;line-height:1.05;letter-spacing:-.04em;margin:24px 0 18px}
+.mesa-bienvenida h1 em{font-weight:400;color:#98621c}
+.mesa-intro{max-width:460px;margin:0 auto 30px;color:#637069;line-height:1.7}
+.mesa-acciones{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.mesa-accion{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-width:0;min-height:155px;padding:22px 14px;border:1px solid #dce3dc;border-radius:18px;background:#fff;color:#183c32;text-decoration:none;cursor:pointer;box-shadow:0 8px 24px #183c3206;font:inherit;transition:transform .15s,box-shadow .15s}
+.mesa-accion:hover{transform:translateY(-2px);box-shadow:0 10px 28px #183c3214;color:#183c32}
+.mesa-accion:focus-visible,.mesa-social :focus-visible{outline:3px solid #98621c;outline-offset:4px}
+.mesa-accion>svg{width:30px;height:30px;fill:none;stroke:#98621c;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.mesa-accion strong{font-size:1.05rem;line-height:1.35}
+.mesa-accion small{font-size:.8rem;color:#637069;line-height:1.4}
+.mesa-accion:disabled{opacity:.6;cursor:wait}
+.mesa-menu{grid-column:1/-1;background:#183c32;color:#fff;border-color:#183c32;min-height:145px}
+.mesa-menu:hover{background:#102b24;color:#fff}
+.mesa-menu>svg{stroke:#edba64}.mesa-menu small{color:#edba64}
+.mesa-menu strong{font-size:1.35rem}
+.mesa-secundaria{background:#f1f3ec;min-height:135px;box-shadow:none}
+.mesa-mensaje{min-height:28px;margin:20px 0 8px;font-weight:600}
+.mesa-pie{color:#637069;font-size:.8rem;letter-spacing:.06em}
+.mesa-social{max-width:480px;width:calc(100% - 32px);padding:28px;border:1px solid #dce3dc;border-radius:18px;background:#f8f9f6;color:#183c32}
+.mesa-social::backdrop{background:#102b2480}
+.mesa-social h2{font-family:Georgia,serif;font-weight:400}
+.mesa-social textarea{display:block;width:100%;margin:8px 0 20px;border:1px solid #c6d4ca;border-radius:8px;padding:10px;box-sizing:border-box;font:inherit}
+.mesa-social-acciones{display:flex;gap:10px;flex-wrap:wrap}
+.mesa-social-acciones a,.mesa-social-acciones button{border:1px solid #183c32;border-radius:8px;padding:10px 14px;background:#183c32;color:white;font:inherit;text-decoration:none;cursor:pointer}
+@media(max-width:420px){.mesa-acciones{gap:10px}.mesa-accion{padding:20px 10px}.mesa-accion strong{font-size:.95rem}.mesa-accion small{font-size:.75rem}}
+@media(prefers-reduced-motion:reduce){.mesa-accion{transition:none}}

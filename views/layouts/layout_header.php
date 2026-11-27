@@ -54,6 +54,7 @@ $url_logo = $base_url . $settings['logo'];
 $titulos = [
     'inicio' => $settings['nombre'] . ' - Panadería y Restaurante de Comida Tradicional en Madrid',
     'listar' => 'Nuestra Carta - ' . $settings['nombre'],
+    'mesa' => 'Tu mesa - ' . $settings['nombre'],
     'ver' => 'Detalle del Producto - ' . $settings['nombre'],
     'login' => 'Acceso Propietario - ' . $settings['nombre'],
     'modo_caja' => 'Modo Caja - ' . $settings['nombre'],
@@ -152,9 +153,9 @@ $titulo_pagina = $titulos[$current_action] ?? $settings['nombre'] . ' - Restaura
                 
                 <?php if ($mesa_cliente): ?>
                     <li class="nav-item">
-                        <span class="nav-link text-warning fw-bold small text-uppercase">
+                        <a href="index.php?action=mesa&amp;mesa=<?php echo (int)$mesa_cliente; ?>" class="nav-link text-warning fw-bold small text-uppercase" aria-label="Abrir panel de mi mesa">
                             <i class="fas fa-chair me-1"></i> Mesa <?php echo $mesa_cliente; ?>
-                        </span>
+                        </a>
                     </li>
                 <?php endif; ?>
                 <li class="nav-item">

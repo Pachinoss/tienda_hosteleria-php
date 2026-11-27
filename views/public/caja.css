@@ -2,6 +2,15 @@
 html:has(> body.page-modo_caja) { height: 100%; overflow: hidden; }
 body.page-modo_caja { display: flex; flex-direction: column; height: 100dvh; min-height: 0; margin: 0; overflow: hidden; }
 .page-modo_caja > .top-bar { flex: 0 0 auto; min-height: 56px; height: auto; max-height: 25dvh; overflow: auto; }
+.caja-avisos{flex:0 0 auto;max-height:28dvh;overflow:auto;background:#f8f9f6;border-bottom:1px solid #dce3dc;padding:8px 16px;color:#183c32}
+.caja-avisos-cabecera{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.caja-avisos h2{font-weight:600;line-height:1.4;margin:0;font-family:inherit;font-size:1rem}
+.caja-avisos h2 span{display:inline-block;background:#183c32;color:white;border-radius:20px;padding:2px 9px}
+#caja-avisos-estado{margin:3px 0;font-size:.8rem}
+#caja-avisos-lista{display:flex;flex-wrap:wrap;gap:8px}
+.caja-aviso{display:flex;align-items:center;gap:12px;background:#fff1cc;border:1px solid #edba64;border-radius:10px;padding:8px 12px}
+.caja-aviso p{margin:0;font-weight:600;font-size:.9rem}
+.caja-aviso time{display:block;font-size:.75rem;font-weight:400}
 
 .servicio-panel { margin: 12px 16px; padding: 16px; border: 1px solid #c6d4ca; border-radius: 14px; background: #f8f9f6; color: #183c32; }
 .servicio-cabecera { display: flex; align-items: start; justify-content: space-between; gap: 12px; }

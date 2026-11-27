@@ -112,6 +112,16 @@ if (isset($_GET['mesa'])) {
 
  $action = isset($_GET['action']) ? $_GET['action'] : 'inicio'; 
  $id = isset($_GET['id']) ? $_GET['id'] : null;
+// Los QR antiguos siguen entrando al panel; la carta tiene acceso explícito.
+if ($action === 'listar' && isset($_GET['mesa']) && !isset($_GET['carta']) && ($_SESSION['logueado'] ?? false) !== true) {
+    header('Location: index.php?action=mesa&mesa='.(int)$_GET['mesa']); exit;
+}
+if (in_array($action, ['mesa','mesa_api'], true)) {
+    require_once __DIR__.'/controllers/MesaClienteController.php';
+    $mesaController = new MesaClienteController();
+    if ($action === 'mesa_api') $mesaController->api(); else $mesaController->panel();
+    exit;
+}
 if ($action==='modo_caja' && in_array($_GET['pos_action'] ?? '',['obtener_mapa','guardar_mapa'],true)) {
     require_once __DIR__.'/controllers/MapaMesasController.php';
     (new MapaMesasController())->responder($_GET['pos_action']==='guardar_mapa'); exit;

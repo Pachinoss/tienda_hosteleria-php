@@ -3,7 +3,7 @@
  * ============================================================================
  * VISTA GENERAR QRS — codigos QR por mesa (solo propietario)
  * ============================================================================
- * Lista todas las mesas con su URL de menu (?action=listar&mesa=N) y dibuja
+ * Lista todas las mesas con su panel de bienvenida (?action=mesa&mesa=N) y dibuja
  * el QR de cada una en un canvas con la libreria qrcode.js (CDN). Permite:
  *  - Imprimir el QR (abre una ventana con la imagen y la imprime).
  *  - Eliminar una mesa (AJAX -> action=eliminar_mesa, solo si esta libre).
@@ -59,7 +59,7 @@ $qr_base_url = rtrim($qr_base_url, '/') . '/';
                 <i class="fas fa-chair me-1"></i> Añadir Mesa
             </button>
         </div>
-        <p class="text-muted mb-4">Escanea o imprime estos códigos QR para que los clientes accedan al menú digital.</p>
+        <p class="text-muted mb-4">Escanea o imprime estos códigos QR para abrir el panel de mesa: carta, camarero, cuenta y redes sociales.</p>
 
         <?php if ($error_db): ?>
             <div class="alert alert-danger">No se pudo conectar a la base de datos.</div>
@@ -69,7 +69,7 @@ $qr_base_url = rtrim($qr_base_url, '/') . '/';
 
         <div class="row g-4" id="grid-qr-mesas">
             <?php foreach ($mesas as $mesa):
-                $mesa_url = $qr_base_url . 'index.php?action=listar&mesa=' . $mesa['numero'];
+                $mesa_url = $qr_base_url . 'index.php?action=mesa&mesa=' . $mesa['numero'];
             ?>
                 <div class="col-6 col-md-4 col-lg-3" data-qr-card data-mesa-id="<?php echo (int)$mesa['id']; ?>">
                     <div class="card border-0 shadow-sm text-center p-3 h-100">
@@ -192,7 +192,7 @@ $qr_base_url = rtrim($qr_base_url, '/') . '/';
     }
 
     function anadirMesaTarjeta(mesa) {
-        var url = QR_BASE + 'index.php?action=listar&mesa=' + mesa.numero;
+        var url = QR_BASE + 'index.php?action=mesa&mesa=' + mesa.numero;
         var div = document.createElement('div');
         div.className = 'col-6 col-md-4 col-lg-3';
         div.setAttribute('data-qr-card', '');

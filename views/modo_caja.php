@@ -55,7 +55,7 @@ $total_inicio = $mesa_activa_id ? $pedidoModel->totalPorMesa($mesa_activa_id) : 
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="views/public/style.css">
     <link rel="stylesheet" href="views/public/design.css?v=10">
-    <link rel="stylesheet" href="views/public/caja.css?v=4">
+    <link rel="stylesheet" href="views/public/caja.css?v=5">
     <link rel="stylesheet" href="views/public/mapa-mesas.css?v=1">
 </head>
 <body class="page-modo_caja">
@@ -76,6 +76,11 @@ $total_inicio = $mesa_activa_id ? $pedidoModel->totalPorMesa($mesa_activa_id) : 
         </div>
     </div>
 
+    <section class="caja-avisos" aria-labelledby="caja-avisos-titulo">
+        <div class="caja-avisos-cabecera"><h2 id="caja-avisos-titulo">Avisos de las mesas <span id="caja-avisos-total">0</span></h2><button type="button" class="btn btn-outline-dark btn-sm" id="caja-avisos-actualizar">Actualizar</button></div>
+        <p id="caja-avisos-estado" role="status" aria-live="polite">Conectando con las mesas…</p>
+        <div id="caja-avisos-lista" aria-live="polite" aria-relevant="additions removals"></div>
+    </section>
     <div class="pos-editor-bar" id="pos-editor-bar" hidden>
         <div><strong>Editando la distribución</strong><small>Arrastra cada cabecera para mover. Arrastra los bordes o las esquinas para cambiar el tamaño.</small></div>
         <div class="d-flex flex-wrap gap-2">
@@ -346,6 +351,7 @@ $total_inicio = $mesa_activa_id ? $pedidoModel->totalPorMesa($mesa_activa_id) : 
     <script src="views/public/caja-layout.js?v=1"></script>
     <script src="views/public/caja.js?v=3"></script>
     <script src="views/public/servicio.js?v=1"></script>
+    <script src="views/public/avisos-mesa.js?v=1"></script>
     <script src="views/public/mapa-mesas.js?v=1"></script>
 </body>
 </html>

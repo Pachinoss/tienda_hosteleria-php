@@ -10,6 +10,10 @@
     const csrf = document.querySelector('meta[name="csrf-token"]').content;
     let state = null, loading = false, pickupItems = [], search = '', tag = '', maxPrice = '', lang = 'es', mineOnly = false;
     const retries = new Map();
+    let mesaMenuVisible = new URL(location.href).searchParams.has('carta');
+    window.mesaOpsAviso = type => command('notice.create', {type});
+    const mesaMenu = document.getElementById('mesa-ver-menu');
+    if (mesaMenu) mesaMenu.addEventListener('click', event => { event.preventDefault(); mesaMenuVisible = true; render(); });
     const euro = n => new Intl.NumberFormat('es-ES',{style:'currency',currency:'EUR'}).format(n/100);
     const number = value => { if (!/^\d+(?:[.,]\d{1,2})?$/.test(String(value))) throw new Error('Introduce un importe con hasta dos decimales.'); const [a,b=''] = String(value).replace(',','.').split('.'); return Number(a)*100+Number(b.padEnd(2,'0')); };
     const normalize = s => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
@@ -200,6 +204,15 @@
     function exportReport(report){const rows=[['Fecha Madrid','Efectivo neto (centimos)','Tarjeta neta (centimos)','Devoluciones (centimos)'],...Object.entries(report.days).map(([day,v])=>[day,v.efectivo,v.tarjeta,v.refunds])];const csv='\uFEFF'+rows.map(row=>row.map(x=>'"'+String(x).replaceAll('"','""')+'"').join(';')).join('\r\n');const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));const link=e('a',{href:url,download:'cierre-operaciones.csv'});link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
     function renderPublic(){
         const service=state.service;
+        const panel = document.getElementById('mesa-panel');
+        const activeMesa = service && !service.closed && service.type === 'mesa';
+        if (panel) {
+            panel.hidden = !activeMesa || mesaMenuVisible;
+            document.getElementById('mesa-numero').textContent = service?.label || 'Tu mesa';
+            document.getElementById('ops-page-title').hidden = activeMesa && !mesaMenuVisible;
+        }
+        if (activeMesa && !mesaMenuVisible) return;
+        if (activeMesa) root.append(btn('Volver al panel de mi mesa', () => { mesaMenuVisible = false; render(); }));
         if(state.session_message)root.append(e('p',{class:'ops-alert'},state.session_message));
         if (!service || (service.closed && new URL(location.href).searchParams.has('invite'))) {
             root.append(e('p',{class:'ops-alert'},'Estás consultando la carta. Para pedir en mesa necesitas el QR temporal del servicio.'));
