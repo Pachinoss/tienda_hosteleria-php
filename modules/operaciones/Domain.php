@@ -6,6 +6,7 @@ final class OperacionesError extends RuntimeException {
     public function __construct(string $message, public int $status = 422) { parent::__construct($message); }
 }
 
+
 final class OperacionesDomain {
     private const ROLES = ['gerente','sala','cocina','barra','caja'];
     private const PERMISSIONS = [
